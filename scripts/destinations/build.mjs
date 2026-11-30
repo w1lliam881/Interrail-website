@@ -23,7 +23,12 @@ async function get(url, tries = 6) {
       continue;
     }
     if (!res.ok) throw new Error(`${res.status} ${url.slice(0, 120)}`);
-    return res.json();
+    try {
+      return JSON.parse(await res.text());
+    } catch {
+      console.log("  invalid JSON, retrying");
+      await sleep(8000);
+    }
   }
   throw new Error("gave up " + url.slice(0, 120));
 }
@@ -146,7 +151,16 @@ for (const group of chunks(pendingAround, 3)) {
   try {
     await aroundGroup(group);
   } catch {
-    for (const c of group) await aroundGroup([c]); // smaller query if the combined one times out
+    for (const c of group) {
+      try {
+        await aroundGroup([c]); // smaller query if the combined one times out
+      } catch {
+        console.log("  no notable places fetched for", c.id, "(left empty – shown as missing)");
+        cache.top[c.id] = [];
+        cache.done[`around-${c.id}`] = true;
+        save();
+      }
+    }
   }
   console.log("done around", group.map((c) => c.id).join(","));
 }
