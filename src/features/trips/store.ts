@@ -191,6 +191,11 @@ export const tripActions = {
   update(id: string, patch: Partial<Omit<Trip, "id" | "createdAt">>) {
     commit(all().map((t) => (t.id === id ? tripSchema.parse({ ...t, ...patch, updatedAt: now() }) : t)), id);
   },
+  /** Puts a deleted trip back (used by "Undo"). */
+  restore(trip: Trip) {
+    if (all().some((t) => t.id === trip.id)) return;
+    commit([trip, ...all()], trip.id);
+  },
   remove(id: string) {
     commit(all().filter((t) => t.id !== id), undefined, id);
   },

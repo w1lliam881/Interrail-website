@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowDown } from "lucide-react";
 import { formatDate, useI18n } from "@/i18n/provider";
 import { Photo } from "@/components/ui/photo";
+import { HeroSlideshow } from "./hero-slideshow";
 import { LineDiagram } from "@/components/trips/line-diagram";
 import { destinationById } from "@/features/destinations/data";
 import { dCountry, dLine, dName } from "@/features/destinations/util";
@@ -74,9 +75,10 @@ export function Landing() {
     <>
       {/* 1 · Cover */}
       <section className="relative h-[100svh] min-h-[560px] overflow-hidden bg-night text-white">
-        <Photo id="hero-landwasser" alt={t.hero.caption} priority sizes="100vw" className="absolute inset-0" imgClassName="scale-105 animate-[kenburns_24s_ease-out_forwards]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-night via-night/60 to-night/10 md:via-night/40" aria-hidden />
-        <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-14 sm:px-8 md:pb-20">
+        <HeroSlideshow slides={t.slides.items} labels={{ pause: t.slides.pause, play: t.slides.play, show: t.slides.show, credit: t.photo.by }} />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night via-night/60 to-night/20 md:via-night/35" aria-hidden />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-night/50 to-transparent" aria-hidden />
+        <div className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-20 sm:px-8 md:pb-24 [&_a]:pointer-events-auto">
           <Reveal>
             <p className="meta mb-5 text-sand">{t.hero.kicker}</p>
             <h1 className="max-w-4xl font-serif text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.95] tracking-tight">
@@ -93,7 +95,6 @@ export function Landing() {
             </div>
           </Reveal>
         </div>
-        <p className="meta absolute bottom-4 right-4 hidden text-white/55 sm:block">{t.hero.caption}</p>
       </section>
 
       {/* 2 · Departure board */}

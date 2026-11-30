@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+  async redirects() {
+    // Home and Map now live inside "My trips" / the trip view.
+    return [
+      { source: "/app", destination: "/app/trips", permanent: false },
+      { source: "/app/map", destination: "/app/trips", permanent: false },
+    ];
   },
 };
 

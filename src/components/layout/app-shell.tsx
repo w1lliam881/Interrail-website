@@ -2,72 +2,52 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Home, Luggage, Map } from "lucide-react";
+import { Compass, Luggage, Route } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
+import { useTrips } from "@/features/trips/store";
+import { latestTrip } from "@/features/trips/select";
+import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
-import { Logo } from "./logo";
-import { LanguageSwitch } from "./language-switch";
-import { AccountStatus, ImportBanner } from "./account-status";
+import { SiteHeader } from "./site-header";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const pathname = usePathname();
-  const n = t.app.nav;
+  const trips = useTrips();
+  const mine = trips?.length ? latestTrip(trips) : null;
   const items = [
-    { href: "/app", label: n.home, icon: Home },
-    { href: "/app/trips", label: n.trips, icon: Luggage },
-    { href: "/app/map", label: n.map, icon: Map },
-    { href: "/app/discover", label: n.discover, icon: Compass },
+    { href: "/app/discover", label: t.nav.discover, icon: Compass, active: pathname.startsWith("/app/discover") },
+    { href: "/app/trips", label: t.nav.trips, icon: Luggage, active: pathname === "/app/trips" || pathname === "/app/trips/new" },
+    {
+      href: mine ? `/app/trips/${mine.id}` : "/app/trips/new",
+      label: t.nav.myTrip,
+      icon: Route,
+      active: !!mine && pathname === `/app/trips/${mine.id}`,
+    },
   ];
-  const isActive = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-8">
-          <Logo href="/" />
-          <nav className="hidden items-center gap-1 md:flex" aria-label={t.a11y.appNav}>
-            {items.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={isActive(href) ? "page" : undefined}
-                className={cn(
-                  "relative px-3 py-2 text-sm transition-colors",
-                  isActive(href) ? "text-night after:absolute after:inset-x-3 after:-bottom-[9px] after:h-0.5 after:bg-signal" : "text-muted hover:text-night",
-                )}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex items-center gap-4">
-            <LanguageSwitch className="hidden sm:flex" />
-            <AccountStatus />
-          </div>
-        </div>
-        <ImportBanner />
-      </header>
-
-      <main className="pb-28 md:pb-16">{children}</main>
-
+      <SiteHeader />
+      <main className="pb-24 md:pb-16">{children}</main>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-paper/95 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-line bg-paper/95 backdrop-blur-md md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label={t.a11y.appNav}
       >
-        {items.map(({ href, label, icon: Icon }) => (
+        {items.map(({ href, label, icon: Icon, active }) => (
           <Link
-            key={href}
+            key={label}
             href={href}
-            aria-current={isActive(href) ? "page" : undefined}
-            className={cn("flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium", isActive(href) ? "text-signal" : "text-muted")}
+            aria-current={active ? "page" : undefined}
+            className={cn("flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors", active ? "text-signal" : "text-muted")}
           >
-            <Icon className="size-5" strokeWidth={isActive(href) ? 2.2 : 1.7} aria-hidden />
+            <Icon className="size-5" strokeWidth={active ? 2.1 : 1.6} aria-hidden />
             {label}
           </Link>
         ))}
       </nav>
+      <Toaster />
     </div>
   );
 }

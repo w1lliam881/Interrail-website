@@ -3,20 +3,23 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { Reorder, useDragControls } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowUp, GripVertical, Minus, Plus, Settings2, Trash2, X } from "lucide-react";
-import { formatCurrency, formatDate, useI18n } from "@/i18n/provider";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, Reorder, useDragControls } from "framer-motion";
+import { ArrowDown, ArrowLeft, ArrowUp, GripVertical, Minus, Plus, Trash2, X } from "lucide-react";
+import { formatDate, useI18n } from "@/i18n/provider";
 import { destinationById } from "@/features/destinations/data";
-import { dCountry, dName } from "@/features/destinations/util";
+import { dName } from "@/features/destinations/util";
 import { tripActions, useTrip } from "@/features/trips/store";
-import { buildRoute, haversineKm, routeDistanceKm, tripEndDate } from "@/features/trips/route";
+import { buildRoute, tripEndDate, type RoutePoint } from "@/features/trips/route";
 import type { Stop, Trip } from "@/features/trips/schema";
+import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { DestinationPickerSheet } from "./destination-picker";
 import { TripForm } from "./trip-form";
 import { SampleBadge } from "./sample-badge";
+import { DayByDay } from "./day-by-day";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
 
@@ -31,148 +34,172 @@ export function TripBuilder({ id }: { id: string }) {
         <Link href="/app/trips" className="mt-6 inline-block underline decoration-signal underline-offset-4">{t.app.builder.back}</Link>
       </div>
     );
-  return <Builder trip={trip} />;
+  return <Journey trip={trip} />;
 }
 
-function Builder({ trip }: { trip: Trip }) {
+function Journey({ trip }: { trip: Trip }) {
   const { t, locale } = useI18n();
-  const b = t.app.builder;
+  const j = t.journey;
   const router = useRouter();
   const [order, setOrder] = useState<Stop[]>(trip.stops);
+  const [mode, setMode] = useState<"route" | "days">("route");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [focus, setFocus] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const rowRefs = useRef(new Map<number, HTMLElement>());
 
   useEffect(() => setOrder(trip.stops), [trip.stops]);
 
   const route = useMemo(() => buildRoute({ ...trip, stops: order }), [trip, order]);
   const points = useMemo(() => route.map((p) => ({ lat: p.destination.lat, lon: p.destination.lon, label: dName(p.destination, locale) })), [route, locale]);
   const nights = order.reduce((a, s) => a + s.nights, 0);
-  const km = Math.round(routeDistanceKm(route) / 10) * 10;
   const inRoute = useMemo(() => new Set(order.map((s) => s.destinationId)), [order]);
-  const origin = destinationById[trip.originId];
-  const cover = route[1]?.destination ?? origin;
+  const cover = route[1]?.destination ?? route[0]?.destination;
+  const end = tripEndDate({ ...trip, stops: order });
 
-  const commitOrder = (next: Stop[]) => tripActions.reorderStops(trip.id, next);
+  const select = (i: number) => {
+    setSelected(i);
+    rowRefs.current.get(i)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  const removeStop = (s: Stop) => {
+    const before = trip.stops;
+    const name = dName(destinationById[s.destinationId], locale);
+    tripActions.removeStop(trip.id, s.id);
+    setSelected(null);
+    toast(j.removed(name), { actionLabel: j.undo, action: () => tripActions.reorderStops(trip.id, before) });
+  };
+
   const move = (i: number, dir: -1 | 1) => {
-    const j = i + dir;
-    if (j < 0 || j >= order.length) return;
+    const k = i + dir;
+    if (k < 0 || k >= order.length) return;
     const next = [...order];
-    [next[i], next[j]] = [next[j], next[i]];
+    [next[i], next[k]] = [next[k], next[i]];
     setOrder(next);
-    commitOrder(next);
+    tripActions.reorderStops(trip.id, next);
+  };
+
+  const deleteTrip = () => {
+    const snapshot = trip;
+    tripActions.remove(trip.id);
+    router.push("/app/trips");
+    toast(j.tripDeleted, { actionLabel: j.undo, action: () => tripActions.restore(snapshot) });
   };
 
   return (
-    <div className="mx-auto max-w-7xl lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:px-8">
-      {/* Map */}
-      <div className="sticky top-14 z-10 h-[38svh] border-b border-line lg:order-2 lg:top-20 lg:mt-8 lg:h-[calc(100svh-7rem)] lg:border">
-        <TripMap locale={locale} points={points} focus={focus} ariaLabel={trip.name} approxLabel={t.story.approx} className="h-full w-full" />
+    <div className="mx-auto max-w-7xl lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:px-8">
+      {/* Map – the journey, always in view */}
+      <div className="sticky top-16 z-10 h-[34svh] border-b border-line lg:order-2 lg:top-24 lg:mt-8 lg:h-[calc(100svh-8rem)] lg:rounded-sm lg:border">
+        <TripMap locale={locale} points={points} focus={selected} onSelect={select} ariaLabel={trip.name} approxLabel={t.story.approx} className="h-full w-full lg:rounded-sm" />
       </div>
 
-      <div className="px-4 pb-10 pt-6 sm:px-8 lg:order-1 lg:px-0 lg:pt-8">
-        <Link href="/app/trips" className="meta inline-flex items-center gap-1.5 text-muted hover:text-night">
-          <ArrowLeft className="size-3.5" aria-hidden /> {b.back}
+      <div className="px-4 pb-16 pt-6 sm:px-8 lg:order-1 lg:px-0 lg:pt-8">
+        <Link href="/app/trips" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-night">
+          <ArrowLeft className="size-4" aria-hidden /> {t.nav.trips}
         </Link>
 
-        {editing ? (
-          <div className="mt-4 rounded-sm bg-paper p-5 shadow-soft">
-            <h2 className="meta mb-4 text-muted">{t.app.form.edit}</h2>
-            <TripForm
-              initial={{ name: trip.name, startDate: trip.startDate, originId: trip.originId, budget: trip.budget, currency: trip.currency, preferences: trip.preferences }}
-              submitLabel={t.app.form.save}
-              onCancel={() => setEditing(false)}
-              onSubmit={(v) => {
-                tripActions.update(trip.id, v);
-                setEditing(false);
-              }}
-            />
-          </div>
-        ) : (
-          <header className="relative mt-4 overflow-hidden rounded-sm bg-night text-white">
-            {cover && <Photo id={cover.id} alt={dName(cover, locale)} sizes="(max-width: 1024px) 100vw, 50vw" className="absolute inset-0" />}
-            <div className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/50 to-night/10" aria-hidden />
-            <div className="relative flex min-h-56 flex-col justify-end p-5 sm:min-h-64 sm:p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                {trip.isSample && <SampleBadge light className="mb-2" />}
-                <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{trip.name}</h1>
-              </div>
-              <button onClick={() => setEditing(true)} className="mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-white/40 hover:bg-white/10" aria-label={t.app.form.edit}>
-                <Settings2 className="size-4" aria-hidden />
-              </button>
-            </div>
-            <p className="meta mt-3 flex flex-wrap gap-x-3 gap-y-1 text-white/70">
-              <span className="text-white">{formatDate(trip.startDate, locale, { day: "numeric", month: "short" })} – {formatDate(tripEndDate({ ...trip, stops: order }), locale, { day: "numeric", month: "short", year: "numeric" })}</span>
-              <span>{t.app.stats.stops(order.length)}</span>
-              <span>{t.app.stats.nights(nights)}</span>
-              {km > 0 && <span>{t.app.stats.km(km)}</span>}
-              {trip.budget > 0 && <span>{formatCurrency(trip.budget, trip.currency, locale)}</span>}
+        {/* Cover */}
+        <header className="relative mt-4 overflow-hidden rounded-sm bg-night text-white">
+          {cover && <Photo id={cover.id} alt={dName(cover, locale)} sizes="(max-width: 1024px) 100vw, 50vw" className="absolute inset-0" />}
+          <div className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/40 to-night/5" aria-hidden />
+          <div className="relative flex min-h-60 flex-col justify-end p-5 sm:min-h-72 sm:p-7">
+            {trip.isSample && <SampleBadge light className="mb-3 self-start" />}
+            <h1 className="font-serif text-4xl leading-[1.02] sm:text-5xl">{trip.name}</h1>
+            <p className="mt-3 text-white/75">
+              {formatDate(trip.startDate, locale, { day: "numeric", month: "long" })} – {formatDate(end, locale, { day: "numeric", month: "long", year: "numeric" })}
+              <span className="text-white/65"> · {j.cities(order.length)} · {t.app.stats.nights(nights)}</span>
             </p>
-            </div>
-          </header>
+            <button onClick={() => setEditing((v) => !v)} className="mt-4 self-start text-sm text-white/80 underline decoration-white/30 underline-offset-4 hover:decoration-white">
+              {j.edit}
+            </button>
+          </div>
+        </header>
+
+        <AnimatePresence initial={false}>
+          {editing && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+              <div className="mt-4 rounded-sm bg-paper p-5 shadow-soft">
+                <TripForm
+                  initial={{ name: trip.name, startDate: trip.startDate, originId: trip.originId, budget: trip.budget, currency: trip.currency, preferences: trip.preferences }}
+                  submitLabel={t.app.form.save}
+                  onCancel={() => setEditing(false)}
+                  onSubmit={(v) => {
+                    tripActions.update(trip.id, v);
+                    setEditing(false);
+                  }}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Mode switch */}
+        <div className="mt-8 flex border-b border-line" role="tablist">
+          {(["route", "days"] as const).map((m) => (
+            <button
+              key={m}
+              role="tab"
+              aria-selected={mode === m}
+              onClick={() => setMode(m)}
+              className={cn("relative -mb-px px-1 pb-3 mr-6 font-serif text-xl transition-colors", mode === m ? "text-night" : "text-muted hover:text-night")}
+            >
+              {m === "route" ? j.modeRoute : j.modeDays}
+              {mode === m && <motion.span layoutId="mode-underline" className="absolute inset-x-0 -bottom-px h-0.5 bg-signal" />}
+            </button>
+          ))}
+        </div>
+
+        {mode === "route" ? (
+          <section className="mt-6" aria-label={j.modeRoute}>
+            <RouteRow
+              refCb={(el) => el && rowRefs.current.set(0, el)}
+              point={route[0]}
+              selected={selected === 0}
+              onSelect={() => setSelected(0)}
+              label={j.departFrom(route[0] ? dName(route[0].destination, locale) : "")}
+              sub={formatDate(trip.startDate, locale, { weekday: "long", day: "numeric", month: "long" })}
+              dot="origin"
+            />
+            {order.length === 0 && <p className="py-6 pl-10 text-ink/70">{t.app.builder.empty}</p>}
+            <Reorder.Group axis="y" values={order} onReorder={setOrder} as="ol">
+              <AnimatePresence initial={false}>
+                {order.map((s, i) => (
+                  <StopRow
+                    key={s.id}
+                    stop={s}
+                    index={i}
+                    count={order.length}
+                    point={route[i + 1]}
+                    selected={selected === i + 1}
+                    onSelect={() => setSelected(i + 1)}
+                    refCb={(el) => el && rowRefs.current.set(i + 1, el)}
+                    onDragEnd={() => tripActions.reorderStops(trip.id, order)}
+                    onMove={(dir) => move(i, dir)}
+                    onRemove={() => removeStop(s)}
+                    tripId={trip.id}
+                  />
+                ))}
+              </AnimatePresence>
+            </Reorder.Group>
+            {order.length > 0 && (
+              <div className="relative flex items-center gap-4 pb-2 pl-1 pt-5">
+                <span className="relative z-10 size-3.5 shrink-0 rounded-full bg-signal" aria-hidden />
+                <p className="text-sm text-muted">{j.ends} · <span className="text-ink">{formatDate(end, locale, { weekday: "long", day: "numeric", month: "long" })}</span></p>
+              </div>
+            )}
+            <Button variant="signal" size="lg" className="mt-6 w-full sm:w-auto" onClick={() => setPickerOpen(true)}>
+              <Plus className="size-4" aria-hidden /> {t.app.builder.add}
+            </Button>
+            <p className="mt-8 max-w-md text-sm text-muted">{j.travelNote}</p>
+            {trip.isSample && <p className="mt-3 max-w-md text-sm text-muted">{t.sampleNote}</p>}
+          </section>
+        ) : (
+          <DayByDay trip={trip} route={route} onSelect={select} />
         )}
 
-        <section className="mt-10" aria-labelledby="route-h">
-          <div className="flex items-end justify-between">
-            <h2 id="route-h" className="meta text-signal">{b.route}</h2>
-          </div>
-
-          {/* Origin */}
-          {origin && (
-            <div className="mt-4 flex items-center gap-4 border-b border-line pb-4">
-              <span className="size-4 shrink-0 rounded-full border-[3px] border-night bg-paper" aria-hidden />
-              <div className="min-w-0 flex-1">
-                <p className="font-serif text-xl text-night">{dName(origin, locale)}</p>
-                <p className="meta text-muted">{b.origin} · {formatDate(trip.startDate, locale, { weekday: "short", day: "numeric", month: "short" })}</p>
-              </div>
-            </div>
-          )}
-
-          {order.length === 0 && <p className="py-8 text-ink/70">{b.empty}</p>}
-
-          <Reorder.Group axis="y" values={order} onReorder={setOrder} className="relative">
-            {order.map((s, i) => (
-              <StopRow
-                key={s.id}
-                stop={s}
-                index={i}
-                count={order.length}
-                arrival={route[i + 1]?.arrival}
-                kmFromPrev={route[i] && route[i + 1] ? Math.round(haversineKm(route[i].destination, route[i + 1].destination) / 10) * 10 : 0}
-                onDragEnd={() => commitOrder(order)}
-                onMove={(dir) => move(i, dir)}
-                onFocus={() => setFocus(i + 1)}
-                tripId={trip.id}
-              />
-            ))}
-          </Reorder.Group>
-
-          {order.length > 0 && (
-            <div className="flex items-center gap-4 py-4">
-              <span className="size-4 shrink-0 rounded-full bg-signal" aria-hidden />
-              <p className="meta text-muted">{b.ends} · <span className="text-ink">{formatDate(tripEndDate({ ...trip, stops: order }), locale, { weekday: "short", day: "numeric", month: "short" })}</span></p>
-            </div>
-          )}
-
-          <Button variant="signal" size="lg" className="mt-4 w-full sm:w-auto" onClick={() => setPickerOpen(true)}>
-            <Plus className="size-4" aria-hidden /> {b.add}
-          </Button>
-          <p className="mt-6 border-l-2 border-line pl-3 text-sm text-muted">{b.trainNote}</p>
-          {trip.isSample && <p className="mt-3 border-l-2 border-sand pl-3 text-sm text-muted">{t.sampleNote}</p>}
-        </section>
-
-        <div className="mt-14 border-t border-line pt-6">
-          <button
-            onClick={() => {
-              if (window.confirm(b.confirmDelete)) {
-                tripActions.remove(trip.id);
-                router.push("/app/trips");
-              }
-            }}
-            className="inline-flex items-center gap-2 text-sm text-muted hover:text-signal"
-          >
-            <Trash2 className="size-4" aria-hidden /> {b.deleteTrip}
+        <div className="mt-16 border-t border-line pt-6">
+          <button onClick={deleteTrip} className="inline-flex items-center gap-2 text-sm text-muted hover:text-signal">
+            <Trash2 className="size-4" aria-hidden /> {t.app.builder.deleteTrip}
           </button>
         </div>
       </div>
@@ -181,70 +208,104 @@ function Builder({ trip }: { trip: Trip }) {
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
         inRoute={inRoute}
-        onAdd={(destId) => tripActions.addStop(trip.id, destId)}
+        onAdd={(destId) => {
+          tripActions.addStop(trip.id, destId);
+          toast(j.added(dName(destinationById[destId], locale)));
+        }}
       />
     </div>
   );
 }
 
+/** Origin row (not reorderable). */
+function RouteRow({ point, label, sub, selected, onSelect, refCb }: {
+  point?: RoutePoint; label: string; sub: string; selected: boolean; onSelect: () => void; dot: "origin"; refCb: (el: HTMLElement | null) => void;
+}) {
+  if (!point) return null;
+  return (
+    <div ref={refCb} className="relative">
+      <span className="absolute bottom-0 left-[8px] top-1/2 w-0.5 bg-night/80" aria-hidden />
+      <button onClick={onSelect} className={cn("relative flex w-full items-center gap-4 rounded-sm py-3 pl-1 text-left transition-colors", selected && "bg-paper")}>
+        <span className="relative z-10 size-3.5 shrink-0 rounded-full border-[3px] border-night bg-bg" aria-hidden />
+        <span>
+          <span className="block text-ink">{label}</span>
+          <span className="block text-sm text-muted">{sub}</span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
 function StopRow({
-  stop, index, count, arrival, kmFromPrev, onDragEnd, onMove, onFocus, tripId,
+  stop, index, count, point, selected, onSelect, refCb, onDragEnd, onMove, onRemove, tripId,
 }: {
-  stop: Stop; index: number; count: number; arrival?: string; kmFromPrev: number;
-  onDragEnd: () => void; onMove: (dir: -1 | 1) => void; onFocus: () => void; tripId: string;
+  stop: Stop; index: number; count: number; point?: RoutePoint; selected: boolean; onSelect: () => void;
+  refCb: (el: HTMLElement | null) => void; onDragEnd: () => void; onMove: (dir: -1 | 1) => void; onRemove: () => void; tripId: string;
 }) {
   const { t, locale } = useI18n();
   const b = t.app.builder;
   const controls = useDragControls();
   const d = destinationById[stop.destinationId];
-  if (!d) return null;
+  if (!d || !point) return null;
   const name = dName(d, locale);
+  const leave = new Date(point.arrival + "T12:00:00Z");
+  leave.setUTCDate(leave.getUTCDate() + stop.nights);
+  const dates =
+    stop.nights > 0
+      ? `${formatDate(point.arrival, locale, { day: "numeric", month: "short" })} – ${formatDate(leave.toISOString().slice(0, 10), locale, { day: "numeric", month: "short" })}`
+      : formatDate(point.arrival, locale, { day: "numeric", month: "short" });
 
   return (
-    <Reorder.Item value={stop} dragListener={false} dragControls={controls} onDragEnd={onDragEnd} className="relative bg-bg" as="li">
-      <p className="meta ml-[7px] border-l-2 border-night py-2 pl-6 text-muted">{b.segment(kmFromPrev)}</p>
-      <div className="group flex items-center gap-3 border-b border-line pb-4 sm:gap-4">
-        <button
-          onPointerDown={(e) => controls.start(e)}
-          className="-ml-1 hidden cursor-grab touch-none text-muted hover:text-night active:cursor-grabbing sm:block"
-          aria-label={b.drag}
-        >
-          <GripVertical className="size-4" aria-hidden />
-        </button>
-        <button onClick={onFocus} className="flex min-w-0 flex-1 items-center gap-3 text-left sm:gap-4">
-          <span className="meta grid size-6 shrink-0 place-items-center rounded-full bg-night text-white">{index + 1}</span>
-          <Photo id={d.id} alt="" className="hidden size-14 shrink-0 sm:block [&>div]:rounded-sm" sizes="56px" />
+    <Reorder.Item
+      value={stop}
+      as="li"
+      dragListener={false}
+      dragControls={controls}
+      onDragEnd={onDragEnd}
+      ref={refCb}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -24, transition: { duration: 0.2 } }}
+      className="group relative list-none"
+    >
+      <span className="absolute bottom-0 left-[8px] top-0 w-0.5 bg-night/80" aria-hidden />
+      <div className={cn("relative flex items-center gap-3 rounded-sm py-3 pl-1 pr-1 transition-colors sm:gap-4", selected ? "bg-paper" : "hover:bg-paper/60")}>
+        <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white transition-colors", selected ? "bg-signal" : "bg-night")} aria-hidden>
+          {index + 1}
+        </span>
+        <button onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-3 text-left sm:gap-4">
+          <Photo id={d.id} alt="" className="size-14 shrink-0 sm:size-16 [&>div]:rounded-sm" sizes="64px" />
           <span className="min-w-0">
-            <span className="block truncate font-serif text-xl text-night">{name}</span>
-            <span className="meta block text-muted">
-              {dCountry(d, locale)}{arrival && ` · ${formatDate(arrival, locale, { day: "numeric", month: "short" })}`}
-            </span>
+            <span className="block truncate font-serif text-2xl leading-tight text-night">{name}</span>
+            <span className="block text-sm text-muted">{dates}</span>
           </span>
         </button>
-        <div className="flex items-center rounded-full border border-line" role="group" aria-label={t.story.nights(stop.nights)}>
-          <button className="grid size-8 place-items-center text-muted hover:text-night disabled:opacity-30" disabled={stop.nights <= 0} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights - 1 })} aria-label={`${b.nightsLess} – ${name}`}>
+        <div className="flex items-center" role="group" aria-label={t.story.nights(stop.nights)}>
+          <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-night/5 hover:text-night disabled:opacity-30" disabled={stop.nights <= 0} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights - 1 })} aria-label={`${b.nightsLess} – ${name}`}>
             <Minus className="size-3.5" aria-hidden />
           </button>
-          <span className="meta w-[4.5rem] whitespace-nowrap text-center text-ink" aria-live="polite">{t.story.nights(stop.nights)}</span>
-          <button className="grid size-8 place-items-center text-muted hover:text-night disabled:opacity-30" disabled={stop.nights >= 30} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights + 1 })} aria-label={`${b.nightsMore} – ${name}`}>
+          <span className="w-[4.25rem] whitespace-nowrap text-center text-sm text-ink" aria-live="polite">{t.story.nights(stop.nights)}</span>
+          <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-night/5 hover:text-night disabled:opacity-30" disabled={stop.nights >= 30} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights + 1 })} aria-label={`${b.nightsMore} – ${name}`}>
             <Plus className="size-3.5" aria-hidden />
           </button>
         </div>
-        <div className="flex flex-col">
-          <button className="text-muted hover:text-night disabled:opacity-20" disabled={index === 0} onClick={() => onMove(-1)} aria-label={`${b.moveUp} – ${name}`}>
-            <ArrowUp className="size-4" aria-hidden />
+        {/* Secondary controls: visible on hover/focus (always on touch screens) */}
+        <div className="flex items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
+          <button onPointerDown={(e) => controls.start(e)} className="hidden cursor-grab touch-none p-1 text-muted hover:text-night active:cursor-grabbing sm:block" aria-label={b.drag}>
+            <GripVertical className="size-4" aria-hidden />
           </button>
-          <button className="text-muted hover:text-night disabled:opacity-20" disabled={index === count - 1} onClick={() => onMove(1)} aria-label={`${b.moveDown} – ${name}`}>
-            <ArrowDown className="size-4" aria-hidden />
+          <div className="flex flex-col">
+            <button className="text-muted hover:text-night disabled:opacity-20" disabled={index === 0} onClick={() => onMove(-1)} aria-label={`${b.moveUp} – ${name}`}>
+              <ArrowUp className="size-3.5" aria-hidden />
+            </button>
+            <button className="text-muted hover:text-night disabled:opacity-20" disabled={index === count - 1} onClick={() => onMove(1)} aria-label={`${b.moveDown} – ${name}`}>
+              <ArrowDown className="size-3.5" aria-hidden />
+            </button>
+          </div>
+          <button className="p-1 text-muted hover:text-signal" onClick={onRemove} aria-label={`${b.remove} – ${name}`}>
+            <X className="size-4" aria-hidden />
           </button>
         </div>
-        <button
-          className="text-muted hover:text-signal"
-          onClick={() => window.confirm(b.confirmRemoveStop(name)) && tripActions.removeStop(tripId, stop.id)}
-          aria-label={`${b.remove} – ${name}`}
-        >
-          <X className="size-4" aria-hidden />
-        </button>
       </div>
     </Reorder.Item>
   );

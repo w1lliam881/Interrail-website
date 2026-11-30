@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useI18n } from "@/i18n/provider";
 import { tripActions, useTrips } from "@/features/trips/store";
-import { latestTrip } from "@/components/trips/trip-home";
+import { latestTrip } from "@/features/trips/select";
 import { DestinationBrowser } from "@/components/trips/destination-picker";
 
 export default function DiscoverPage() {

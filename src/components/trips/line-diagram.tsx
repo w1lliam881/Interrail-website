@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDate, useI18n } from "@/i18n/provider";
-import { haversineKm, type RoutePoint } from "@/features/trips/route";
+import type { RoutePoint } from "@/features/trips/route";
 import { dCountry, dName } from "@/features/destinations/util";
 import { cn } from "@/lib/utils";
 
@@ -12,13 +12,10 @@ export function LineDiagram({ points, className, compact = false }: { points: Ro
     <ol className={cn("relative", className)}>
       {points.map((p, i) => {
         const prev = points[i - 1];
-        const km = prev ? Math.round(haversineKm(prev.destination, p.destination) / 10) * 10 : 0;
         return (
           <li key={(p.stopId ?? "origin") + i} className="relative">
             {prev && (
-              <div className="relative ml-[7px] border-l-2 border-night py-2 pl-6">
-                <p className="meta text-muted">{t.app.builder.segment(km)}</p>
-              </div>
+              <div className="relative ml-[7px] h-7 border-l-2 border-night" aria-hidden />
             )}
             <div className="flex items-start gap-4">
               <span

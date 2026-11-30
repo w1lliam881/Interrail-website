@@ -57,6 +57,7 @@ export function TripMap({
   approxLabel,
   locale = "sv",
   controlsTop = false,
+  onSelect,
 }: {
   points: MapPoint[];
   focus?: number | null;
@@ -67,7 +68,13 @@ export function TripMap({
   locale?: string;
   /** Put attribution in the top-right corner (when the bottom edge is covered by UI). */
   controlsTop?: boolean;
+  /** Called with the point index when a marker is clicked. */
+  onSelect?: (index: number) => void;
 }) {
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
@@ -137,6 +144,9 @@ export function TripMap({
         node.className = "otr-stop";
         node.dataset.origin = i === 0 ? "true" : "false";
         node.innerHTML = `<span>${i === 0 ? "" : i}</span><em>${p.label.replace(/[<>&]/g, "")}</em>`;
+        node.addEventListener("click", () => onSelectRef.current?.(i));
+        if (onSelectRef.current) node.style.cursor = "pointer";
+        if (focusRef.current === i) node.classList.add("is-active");
         return new maplibre.Marker({ element: node }).setLngLat([p.lon, p.lat]).addTo(map);
       });
 
@@ -193,17 +203,19 @@ export function TripMap({
   // Fly to a focused stop (used by the scroll story).
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || focus == null || !points[focus]) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    map.flyTo({ center: [points[focus].lon, points[focus].lat], zoom: 5.2, duration: reduce ? 0 : 1600, essential: true });
+    if (!map) return;
     markersRef.current.forEach((m, i) => m.getElement().classList.toggle("is-active", i === focus));
-  }, [focus, points]);
+    if (focus == null || !points[focus]) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    map.flyTo({ center: [points[focus].lon, points[focus].lat], zoom: Math.max(map.getZoom(), 5.2), duration: reduce ? 0 : 1400, essential: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus]);
 
   return (
     <div className={cn("relative overflow-hidden bg-[#EFEBE1]", className)}>
       <div ref={el} className="h-full w-full" role="region" aria-label={ariaLabel} />
       {approxLabel && points.length > 1 && (
-        <p className="pointer-events-none absolute bottom-9 left-2 rounded-full bg-white/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-muted backdrop-blur">
+        <p className="pointer-events-none absolute left-2 top-2 rounded-full bg-white/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-muted backdrop-blur">
           {approxLabel}
         </p>
       )}

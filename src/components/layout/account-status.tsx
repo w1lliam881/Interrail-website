@@ -3,37 +3,21 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CircleUserRound } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { useAuth } from "@/features/auth/provider";
 import { importLocalTrips, localTripsForImport, retrySync, useSyncState } from "@/features/trips/store";
-import { cn } from "@/lib/utils";
 
-/** Save state + account entry point for the app header. */
-export function AccountStatus() {
+/** Only speaks up when something went wrong – saving is otherwise silent. */
+export function SyncError() {
   const { t } = useI18n();
-  const { user, enabled, ready } = useAuth();
-  const { state, mode } = useSyncState();
-
+  const { state } = useSyncState();
+  if (state !== "error") return null;
   return (
-    <div className="flex items-center gap-3">
-      <p className={cn("meta hidden items-center gap-1.5 sm:flex", state === "error" ? "text-signal" : "text-muted")} aria-live="polite">
-        <span className={cn("size-1.5 rounded-full", state === "error" ? "bg-signal" : state === "saving" ? "animate-pulse bg-sand" : "bg-sage")} aria-hidden />
-        {mode === "local" ? t.sync.local : state === "saving" ? t.sync.saving : state === "error" ? t.sync.error : t.sync.saved}
-        {state === "error" && (
-          <button onClick={retrySync} className="underline underline-offset-2">{t.sync.retry}</button>
-        )}
-      </p>
-      {enabled && ready && (
-        <Link
-          href={user ? "/app/profile" : "/login"}
-          className={cn("flex items-center gap-1.5 rounded-full text-sm", user ? "text-night" : "border border-night/20 px-3 py-1.5 hover:border-night")}
-          aria-label={user ? t.auth.account : t.auth.guest}
-        >
-          {user ? <CircleUserRound className="size-6" strokeWidth={1.5} aria-hidden /> : t.auth.guest}
-        </Link>
-      )}
-    </div>
+    <p className="meta flex items-center gap-1.5 text-signal" role="alert">
+      <span className="size-1.5 rounded-full bg-signal" aria-hidden />
+      <span className="hidden sm:inline">{t.sync.error}</span>
+      <button onClick={retrySync} className="underline underline-offset-2">{t.sync.retry}</button>
+    </p>
   );
 }
 
