@@ -23,6 +23,8 @@ export type Edge = {
   night?: boolean; // a night train is known to run on this corridor (often seasonal / not daily)
   confidence: Confidence;
   verified?: string; // ISO date when checked against an operator timetable
+  /** Intermediate points [lon, lat] (a → b) along the real line, so the map doesn't cut across water. Schematic. */
+  shape?: [number, number][];
 };
 
 const e = (a: string, b: string, min: number, max: number, transfers: number, reservation: Reservation, confidence: Confidence, extra: Partial<Edge> = {}): Edge => ({
@@ -31,8 +33,8 @@ const e = (a: string, b: string, min: number, max: number, transfers: number, re
 
 export const edges: Edge[] = [
   // Nordics & northern Germany
-  e("stockholm", "copenhagen", 315, 345, 0, "required", "medium"),
-  e("copenhagen", "hamburg", 280, 330, 0, "recommended", "medium"),
+  e("stockholm", "copenhagen", 315, 345, 0, "required", "medium", { shape: [[16.19, 58.59], [15.62, 58.41], [14.69, 57.65], [13.77, 56.16], [13.0, 55.61]] }),
+  e("copenhagen", "hamburg", 280, 330, 0, "recommended", "medium", { shape: [[11.85, 55.45], [10.38, 55.4], [9.75, 55.57], [9.43, 54.78], [9.98, 54.32]] }),
   e("hamburg", "berlin", 105, 130, 0, "no", "medium"),
   e("hamburg", "amsterdam", 315, 345, 0, "no", "medium"),
   e("hamburg", "munich", 345, 390, 0, "no", "medium"),
@@ -43,7 +45,7 @@ export const edges: Edge[] = [
   e("bruges", "paris", 150, 180, 1, "required", "medium", { via: "Bryssel / Brussels" }),
   e("paris", "lyon", 115, 125, 0, "required", "medium"),
   e("paris", "nice", 345, 375, 0, "required", "medium", { night: true }),
-  e("paris", "barcelona", 400, 420, 0, "required", "medium"),
+  e("paris", "barcelona", 400, 420, 0, "required", "medium", { shape: [[4.83, 45.76], [4.36, 43.83], [3.88, 43.6], [2.89, 42.7]] }),
   e("paris", "munich", 340, 380, 0, "required", "medium"),
   e("paris", "lucerne", 240, 270, 1, "required", "medium", { via: "Basel" }),
   e("lyon", "nice", 270, 300, 1, "recommended", "low", { via: "Marseille" }),
@@ -51,7 +53,7 @@ export const edges: Edge[] = [
   e("nice", "cinqueterre", 300, 360, 2, "no", "low", { via: "Ventimiglia, Genova" }),
   // Iberia
   e("barcelona", "seville", 330, 360, 0, "required", "medium"),
-  e("lisbon", "porto", 170, 195, 0, "required", "medium"),
+  e("lisbon", "porto", 170, 195, 0, "required", "medium", { shape: [[-8.43, 40.2], [-8.65, 40.64]] }),
   // Switzerland & Alps
   e("lucerne", "lauterbrunnen", 130, 150, 1, "no", "medium", { via: "Interlaken Ost" }),
   e("lucerne", "munich", 255, 285, 1, "no", "low", { via: "Zürich" }),
@@ -87,27 +89,27 @@ export const edges: Edge[] = [
   e("florence", "cinqueterre", 150, 180, 1, "no", "medium", { via: "Pisa" }),
   // ---- Expanded network (On The Rail 2.0). All indicative, low confidence until verified against timetables.
   // Scandinavia
-  e("stockholm", "gothenburg", 190, 215, 0, "required", "low"),
+  e("stockholm", "gothenburg", 190, 215, 0, "required", "low", { shape: [[15.11, 59.07], [13.85, 58.39], [12.29, 58.28]] }),
   e("stockholm", "uppsala", 38, 45, 0, "no", "low"),
-  e("stockholm", "are", 400, 450, 0, "required", "low", { night: true }),
+  e("stockholm", "are", 400, 450, 0, "required", "low", { night: true , shape: [[17.64, 59.86], [17.14, 60.67], [16.32, 62.39], [14.64, 63.18]] }),
   e("stockholm", "kiruna", 900, 1000, 0, "required", "low", { night: true }),
   e("kiruna", "abisko", 75, 90, 0, "no", "low"),
   e("uppsala", "are", 360, 410, 0, "required", "low", { night: true }),
   e("are", "trondheim", 150, 175, 0, "no", "low"),
-  e("gothenburg", "oslo", 225, 270, 0, "recommended", "low"),
+  e("gothenburg", "oslo", 225, 270, 0, "recommended", "low", { shape: [[11.93, 58.35], [11.38, 59.12], [10.93, 59.43]] }),
   e("gothenburg", "malmo", 155, 180, 0, "recommended", "low"),
   e("malmo", "copenhagen", 35, 40, 0, "no", "low"),
   e("malmo", "lund", 10, 15, 0, "no", "low"),
   e("copenhagen", "odense", 75, 90, 0, "recommended", "low"),
   e("odense", "aarhus", 90, 105, 0, "recommended", "low"),
-  e("oslo", "bergen", 400, 440, 0, "recommended", "low"),
+  e("oslo", "bergen", 400, 440, 0, "recommended", "low", { shape: [[10.25, 60.17], [8.95, 60.7], [7.5, 60.6], [6.42, 60.63]] }),
   e("oslo", "flam", 330, 360, 1, "recommended", "low", { via: "Myrdal" }),
   e("bergen", "flam", 165, 200, 1, "recommended", "low", { via: "Myrdal" }),
   e("oslo", "lillehammer", 125, 140, 0, "no", "low"),
   e("lillehammer", "trondheim", 260, 290, 0, "recommended", "low"),
   // UK & Channel
-  e("london", "paris", 135, 150, 0, "required", "low"),
-  e("london", "brussels", 120, 135, 0, "required", "low"),
+  e("london", "paris", 135, 150, 0, "required", "low", { shape: [[0.87, 51.14], [1.81, 50.9], [3.07, 50.64]] }),
+  e("london", "brussels", 120, 135, 0, "required", "low", { shape: [[0.87, 51.14], [1.81, 50.9], [3.07, 50.64]] }),
   e("london", "york", 110, 125, 0, "no", "low"),
   e("york", "edinburgh", 150, 165, 0, "no", "low"),
   e("london", "bath", 80, 95, 0, "no", "low"),

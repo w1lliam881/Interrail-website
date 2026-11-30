@@ -21,7 +21,7 @@ import dynamicImport from "next/dynamic";
 
 const DiscoverMap = dynamicImport(() => import("@/components/discover/discover-map").then((m) => m.DiscoverMap), {
   ssr: false,
-  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[#EFEBE1]" aria-busy="true" />,
+  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[#0E2433]" aria-busy="true" />,
 });
 
 /** A horizontal band of photos with varied heights – an editorial collection, not a grid of identical cards. */
@@ -88,13 +88,13 @@ export default function DiscoverPage() {
       {/* Lead theme as a cover */}
       <section className="relative h-[78svh] min-h-[520px] overflow-hidden text-white">
         <Photo id={lead.cover} alt={lead.title[locale]} priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} />
-        <div className="absolute inset-0 bg-gradient-to-t from-night via-night/40 to-night/10" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/40 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-14 sm:px-8 md:pb-20">
           <p className="text-sand">{dc.title}</p>
           <h1 className="mt-2 max-w-4xl font-serif text-[clamp(2.75rem,7vw,5.75rem)] leading-[0.95]">{lead.title[locale]}</h1>
           <p className="mt-5 max-w-xl text-lg text-white/80">{lead.intro[locale]}</p>
           <p className="mt-4 text-white/60">{lead.destinations.map((id) => dName(destinationById[id], locale)).join(" · ")}</p>
-          <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-signal px-6 py-3.5 font-medium hover:bg-[#9c3f1e]">
+          <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-rail px-6 py-3.5 font-medium hover:bg-[#a93a25]">
             {dc.makeTrip} <ArrowRight className="size-4" aria-hidden />
           </button>
         </div>

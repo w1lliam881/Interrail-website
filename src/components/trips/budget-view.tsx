@@ -14,7 +14,7 @@ const catColor: Record<ExpenseCategory, string> = {
   transport: "bg-night",
   accommodation: "bg-forest-light",
   food: "bg-sand",
-  activities: "bg-signal",
+  activities: "bg-rail",
   other: "bg-sage",
 };
 
@@ -153,7 +153,7 @@ function ExpenseForm({ trip, onDone }: { trip: Trip; onDone: () => void }) {
         <label className="col-span-2 text-xs text-muted sm:col-span-4">{b.description}<input className={field} maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
       </div>
       <label className="mt-3 flex items-center gap-2 text-sm text-ink">
-        <input type="checkbox" checked={isEstimate} onChange={(e) => setIsEstimate(e.target.checked)} className="size-4 accent-forest" /> {b.estimate}
+        <input type="checkbox" checked={isEstimate} onChange={(e) => setIsEstimate(e.target.checked)} className="size-4 accent-[#C4452D]" /> {b.estimate}
       </label>
       <div className="mt-4 flex gap-2">
         <Button type="submit" size="sm">{b.save}</Button>

@@ -11,6 +11,9 @@ import { z } from "zod";
 import { getSupabase } from "@/lib/supabase/client";
 import { tripSchema, type Activity, type Booking, type Expense, type PassRecord, type SavedRoute, type Stay, type Stop, type TrainDetail, type Trip, type TripInput } from "./schema";
 import { deleteTrip, fetchTrips, saveTrip } from "./remote";
+import { registerPlaces, type CustomPlace } from "@/features/destinations/registry";
+
+const registerAll = (trips: Trip[]) => trips.forEach((t) => registerPlaces(t.customPlaces));
 
 const KEY = "otr.trips.v1";
 /** Offline copy of a signed-in user's trips on their own device; removed on sign-out. */
@@ -33,7 +36,9 @@ function readLocal(): Trip[] {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = z.array(tripSchema).safeParse(raw ? JSON.parse(raw) : []);
-    return parsed.success ? parsed.data : [];
+    const trips = parsed.success ? parsed.data : [];
+    registerAll(trips);
+    return trips;
   } catch {
     return [];
   }
@@ -98,6 +103,7 @@ function saveOfflineCopy(trips: Trip[]) {
 }
 
 function commit(trips: Trip[], changedId?: string, deletedId?: string) {
+  registerAll(trips);
   cache = trips;
   emit();
   if (mode === "remote") saveOfflineCopy(trips);
@@ -135,6 +141,7 @@ export async function setTripBackend(userId: string | null) {
   if (!sb) return;
   try {
     const trips = await fetchTrips(sb);
+    registerAll(trips);
     known.clear();
     trips.forEach((t) => known.add(t.id));
     cache = trips;
@@ -213,7 +220,7 @@ export const tripActions = {
   create(input: TripInput, opts: { isSample?: boolean } = {}): Trip {
     const t: Trip = {
       ...input, travellers: input.travellers ?? 1, id: uid(), stops: [], isSample: opts.isSample ?? false,
-      trainDetails: [], pass: null, expenses: [], bookings: [], savedRoutes: [], stays: [], activities: [], createdAt: now(), updatedAt: now(),
+      trainDetails: [], pass: null, expenses: [], bookings: [], savedRoutes: [], stays: [], activities: [], customPlaces: [], createdAt: now(), updatedAt: now(),
     };
     commit([t, ...all()], t.id);
     return t;
@@ -228,6 +235,14 @@ export const tripActions = {
   },
   remove(id: string) {
     commit(all().filter((t) => t.id !== id), undefined, id);
+  },
+  /** Adds a place found via free search. It is remembered with the trip so the route can always resolve it. */
+  addCustomStop(id: string, place: CustomPlace, nights = 2) {
+    const t = all().find((x) => x.id === id);
+    if (!t) return;
+    registerPlaces([place]);
+    const customPlaces = t.customPlaces.some((p) => p.id === place.id) ? t.customPlaces : [...t.customPlaces, place];
+    this.update(id, { customPlaces, stops: [...t.stops, { id: uid(), destinationId: place.id, nights, note: "" }] });
   },
   addStop(id: string, destinationId: string, nights = 2) {
     const t = all().find((x) => x.id === id);

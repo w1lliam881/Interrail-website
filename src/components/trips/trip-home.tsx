@@ -35,7 +35,7 @@ function EmptyTrips() {
   return (
     <section className="relative min-h-[calc(100svh-4rem)] overflow-hidden text-white">
       <Photo id="hero-lagobianco" alt="Lago Bianco, Bernina" priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} />
-      <div className="absolute inset-0 bg-gradient-to-t from-night via-night/50 to-night/10" aria-hidden />
+      <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/50 to-deep/10" aria-hidden />
       <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl flex-col justify-end px-4 pb-28 sm:px-8 md:pb-20">
         <h1 className="max-w-3xl font-serif text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.95]">{t.app.empty.title}</h1>
         <p className="mt-5 max-w-lg text-lg text-white/80">{t.app.empty.body}</p>
@@ -76,7 +76,7 @@ function Collection({ lead, rest }: { lead: Trip; rest: Trip[] }) {
         {cover && (
           <Photo id={cover.id} alt={dName(cover, locale)} priority sizes="(max-width: 1280px) 100vw, 1280px" className="absolute inset-0" imgClassName="transition-transform duration-[1.4s] ease-out group-hover:scale-[1.03]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/25 to-transparent" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-t from-deep/90 via-deep/25 to-transparent" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10">
           <p className="flex flex-wrap items-center gap-3 text-sm text-sand">
             {t.app.home.inDays(days)}

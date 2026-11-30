@@ -143,6 +143,7 @@ function Journey({ trip }: { trip: Trip }) {
           onSelect={select}
           ariaLabel={trip.name}
           approxLabel={t.story.approx}
+          legGeometry={metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))}
           network={networkLines}
           showNetwork={net}
           className="h-full w-full"
@@ -160,7 +161,7 @@ function Journey({ trip }: { trip: Trip }) {
               key={k}
               onClick={() => setNet((n) => ({ ...n, [k]: !n[k] }))}
               aria-pressed={net[k]}
-              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors", net[k] ? "bg-night text-white" : "text-ink hover:bg-night/5")}
+              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors", net[k] ? "bg-night text-deep" : "text-ink hover:bg-deep/5")}
             >
               <span className={cn("h-0.5 w-4", k === "day" ? "bg-sand" : "border-t-2 border-dashed border-forest-light bg-transparent")} aria-hidden />
               {t.train.network[k]}
@@ -175,9 +176,9 @@ function Journey({ trip }: { trip: Trip }) {
         </Link>
 
         {/* Cover */}
-        <header className="relative mt-4 overflow-hidden rounded-sm bg-night text-white">
+        <header className="relative mt-4 overflow-hidden rounded-sm bg-night text-deep">
           {cover && <Photo id={cover.id} alt={dName(cover, locale)} sizes="(max-width: 1024px) 100vw, 50vw" className="absolute inset-0" />}
-          <div className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/40 to-night/5" aria-hidden />
+          <div className="absolute inset-0 bg-gradient-to-t from-deep/90 via-deep/40 to-deep/5" aria-hidden />
           <TripMenu trip={trip} light className="absolute right-3 top-3 z-10" />
           <div className="relative flex min-h-52 flex-col justify-end p-5 sm:p-6">
             {trip.isSample && <SampleBadge light className="mb-3 self-start" />}
@@ -225,7 +226,7 @@ function Journey({ trip }: { trip: Trip }) {
               className={cn("relative -mb-px mr-5 shrink-0 whitespace-nowrap px-1 pb-3 font-serif text-lg transition-colors sm:text-xl", mode === m ? "text-night" : "text-muted hover:text-night")}
             >
               {m === "route" ? j.modeRoute : m === "days" ? j.modeDays : m === "budget" ? t.budget.tab : t.bookings.tab}
-              {mode === m && <motion.span layoutId="mode-underline" className="absolute inset-x-0 -bottom-px h-0.5 bg-signal" />}
+              {mode === m && <motion.span layoutId="mode-underline" className="absolute inset-x-0 -bottom-px h-0.5 bg-rail" />}
             </button>
           ))}
         </div>
@@ -281,7 +282,7 @@ function Journey({ trip }: { trip: Trip }) {
             </Reorder.Group>
             {order.length > 0 && (
               <div className="relative flex items-center gap-4 pb-2 pl-1 pt-5">
-                <span className="relative z-10 size-3.5 shrink-0 rounded-full bg-signal" aria-hidden />
+                <span className="relative z-10 size-3.5 shrink-0 rounded-full bg-rail" aria-hidden />
                 <p className="text-sm text-muted">{j.ends} · <span className="text-ink">{formatDate(end, locale, { weekday: "long", day: "numeric", month: "long" })}</span></p>
               </div>
             )}
@@ -331,6 +332,10 @@ function Journey({ trip }: { trip: Trip }) {
           tripActions.addStop(trip.id, destId);
           toast(j.added(dName(destinationById[destId], locale)));
         }}
+        onAddCustom={(p) => {
+          tripActions.addCustomStop(trip.id, { id: p.id, name: p.name, country: p.country, cc: p.cc, lat: p.lat, lon: p.lon });
+          toast(j.added(p.name));
+        }}
       />
     </div>
   );
@@ -343,7 +348,7 @@ function RouteRow({ point, label, sub, selected, onSelect, refCb }: {
   if (!point) return null;
   return (
     <div ref={refCb} className="relative">
-      <span className="absolute bottom-0 left-[8px] top-1/2 w-0.5 bg-night/80" aria-hidden />
+      <span className="absolute bottom-0 left-[8px] top-1/2 w-0.5 bg-deep/80" aria-hidden />
       <button onClick={onSelect} className={cn("relative flex w-full items-center gap-4 rounded-sm py-3 pl-1 text-left transition-colors", selected && "bg-paper")}>
         <span className="relative z-10 size-3.5 shrink-0 rounded-full border-[3px] border-night bg-bg" aria-hidden />
         <span>
@@ -387,10 +392,10 @@ function StopRow({
       exit={{ opacity: 0, x: -24, transition: { duration: 0.2 } }}
       className="group relative list-none"
     >
-      <span className="absolute bottom-0 left-[8px] top-0 w-0.5 bg-night/80" aria-hidden />
+      <span className="absolute bottom-0 left-[8px] top-0 w-0.5 bg-deep/80" aria-hidden />
       <TravelCard trip={trip} from={prevId} to={stop.destinationId} date={point.arrival} />
       <div className={cn("relative flex items-center gap-3 rounded-sm py-3 pl-1 pr-1 transition-colors sm:gap-4", selected ? "bg-paper" : "hover:bg-paper/60")}>
-        <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white transition-colors", selected ? "bg-signal" : "bg-night")} aria-hidden>
+        <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white transition-colors", selected ? "bg-rail" : "bg-night")} aria-hidden>
           {index + 1}
         </span>
         <button onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-3 text-left sm:gap-4">
@@ -401,11 +406,11 @@ function StopRow({
           </span>
         </button>
         <div className="flex items-center" role="group" aria-label={t.story.nights(stop.nights)}>
-          <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-night/5 hover:text-night disabled:opacity-30" disabled={stop.nights <= 0} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights - 1 })} aria-label={`${b.nightsLess} – ${name}`}>
+          <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-deep/5 hover:text-night disabled:opacity-30" disabled={stop.nights <= 0} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights - 1 })} aria-label={`${b.nightsLess} – ${name}`}>
             <Minus className="size-3.5" aria-hidden />
           </button>
           <span className="w-[4.25rem] whitespace-nowrap text-center text-sm text-ink" aria-live="polite">{t.story.nights(stop.nights)}</span>
-          <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-night/5 hover:text-night disabled:opacity-30" disabled={stop.nights >= 30} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights + 1 })} aria-label={`${b.nightsMore} – ${name}`}>
+          <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-deep/5 hover:text-night disabled:opacity-30" disabled={stop.nights >= 30} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights + 1 })} aria-label={`${b.nightsMore} – ${name}`}>
             <Plus className="size-3.5" aria-hidden />
           </button>
         </div>

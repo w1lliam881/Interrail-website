@@ -14,6 +14,7 @@ import { dCountry, dLine, dName } from "@/features/destinations/util";
 import { buildRoute } from "@/features/trips/route";
 import { sampleRoute } from "@/features/trips/sample";
 import { themes } from "@/features/destinations/themes";
+import { evaluate } from "@/features/rail/engine";
 import type { Trip } from "@/features/trips/schema";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
@@ -36,6 +37,7 @@ const sampleTrip: Trip = {
   savedRoutes: [],
   stays: [],
   activities: [],
+  customPlaces: [],
   createdAt: "",
   updatedAt: "",
 };
@@ -56,7 +58,7 @@ function Reveal({ children, className, delay = 0 }: { children: React.ReactNode;
 }
 
 const Kicker = ({ children, light }: { children: React.ReactNode; light?: boolean }) => (
-  <p className={`meta mb-4 flex items-center gap-3 ${light ? "text-sand" : "text-[#9c3f1e]"}`}>
+  <p className={`meta mb-4 flex items-center gap-3 ${light ? "text-sand" : "text-signal"}`}>
     <span className="h-px w-8 bg-current" aria-hidden />
     {children}
   </p>
@@ -67,6 +69,7 @@ export function Landing() {
   const route = useMemo(() => buildRoute(sampleTrip), []);
   const mapPoints = useMemo(() => route.map((p) => ({ lat: p.destination.lat, lon: p.destination.lon, label: dName(p.destination, locale) })), [route, locale]);
   const [active, setActive] = useState(0);
+  const sampleLegs = useMemo(() => evaluate(route.map((p) => p.destination.id)).legs.map((l) => ({ coords: l.geometry, kind: l.status })), [route]);
   const chapterRefs = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
@@ -83,10 +86,10 @@ export function Landing() {
   return (
     <>
       {/* 1 · Cover */}
-      <section className="relative h-[100svh] min-h-[560px] overflow-hidden bg-night text-white">
+      <section className="relative h-[100svh] min-h-[560px] overflow-hidden bg-night text-deep">
         <HeroSlideshow slides={t.slides.items} labels={{ pause: t.slides.pause, play: t.slides.play, show: t.slides.show, credit: t.photo.by, prev: t.slides.prev, next: t.slides.next }} />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night via-night/60 to-night/20 md:via-night/35" aria-hidden />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-night/50 to-transparent" aria-hidden />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-deep via-deep/60 to-deep/20 md:via-deep/35" aria-hidden />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-deep/50 to-transparent" aria-hidden />
         <div className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-20 sm:px-8 md:pb-24 [&_a]:pointer-events-auto">
           <Reveal>
             <p className="meta mb-5 text-sand">{t.hero.kicker}</p>
@@ -95,7 +98,7 @@ export function Landing() {
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">{t.hero.body}</p>
             <div className="mt-8 flex flex-wrap items-center gap-5">
-              <Link href="/app" className="group inline-flex items-center gap-2 rounded-full bg-signal px-6 py-3.5 font-medium text-white transition-colors hover:bg-[#9c3f1e]">
+              <Link href="/app" className="group inline-flex items-center gap-2 rounded-full bg-rail px-6 py-3.5 font-medium text-white transition-colors hover:bg-[#a93a25]">
                 {t.hero.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
               <a href="#route" className="inline-flex items-center gap-2 text-white/85 underline-offset-4 hover:underline">
@@ -107,7 +110,7 @@ export function Landing() {
       </section>
 
       {/* 2 · Departure board */}
-      <section className="bg-night text-white" aria-label={t.board.title}>
+      <section className="bg-night text-deep" aria-label={t.board.title}>
         <div className="mx-auto max-w-7xl px-4 pb-14 sm:px-8">
           <div className="border-t border-white/15 pt-6">
             <div className="meta grid grid-cols-[5rem_1fr_4rem] gap-4 pb-3 text-white/65 sm:grid-cols-[8rem_1fr_6rem]">
@@ -155,7 +158,7 @@ export function Landing() {
         </div>
         <div className="mx-auto mt-10 max-w-7xl md:grid md:grid-cols-2 md:gap-12 md:px-8">
           <div className="sticky top-16 z-10 h-[42svh] border-y border-line md:top-20 md:h-[calc(100svh-7rem)] md:border">
-            <TripMap locale={locale} points={mapPoints} focus={active} interactive={false} ariaLabel={t.story.mapLabel} approxLabel={t.story.approx} className="h-full w-full" />
+            <TripMap locale={locale} points={mapPoints} legGeometry={sampleLegs} focus={active} interactive={false} ariaLabel={t.story.mapLabel} approxLabel={t.story.approx} className="h-full w-full" />
           </div>
           <div className="px-4 md:px-0">
             {route.map((p, i) => (
@@ -257,7 +260,7 @@ export function Landing() {
             <ul className="mt-8 space-y-3 border-t border-night/15 pt-6">
               {t.product.points.map((pt, i) => (
                 <li key={pt} className="flex gap-4 text-ink">
-                  <span className="meta mt-1 text-[#9c3f1e]">0{i + 1}</span>
+                  <span className="meta mt-1 text-signal">0{i + 1}</span>
                   {pt}
                 </li>
               ))}
@@ -295,7 +298,7 @@ export function Landing() {
       {/* 8 · Closing image */}
       <section className="relative h-[80svh] min-h-[480px] overflow-hidden text-white">
         <Photo id="hero-lagobianco" alt="Lago Bianco, Bernina" sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} caption="Lago Bianco, Bernina" />
-        <div className="absolute inset-0 bg-gradient-to-t from-night/80 via-night/20 to-transparent" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-t from-deep/80 via-deep/20 to-transparent" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-16 sm:px-8">
           <Reveal>
             <h2 className="max-w-3xl font-serif text-[clamp(2.5rem,6vw,5rem)] leading-[0.98]">

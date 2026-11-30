@@ -111,6 +111,11 @@ export const tripSchema = z.object({
   savedRoutes: z.array(savedRouteSchema).max(10).default([]),
   stays: z.array(staySchema).default([]),
   activities: z.array(activitySchema).default([]),
+  /** Places found via free search (OpenStreetMap/Photon) that this trip uses. */
+  customPlaces: z
+    .array(z.object({ id: z.string().max(40), name: z.string().max(120), country: z.string().max(80), cc: z.string().max(3), lat: z.number(), lon: z.number() }))
+    .max(40)
+    .default([]),
   bookings: z.array(bookingSchema).default([]),
   createdAt: z.string(),
   updatedAt: z.string(),

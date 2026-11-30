@@ -34,7 +34,7 @@ export default function NewTripPage() {
 }
 
 const chip = (on: boolean) =>
-  cn("rounded-full border px-3.5 py-1.5 text-sm transition-colors", on ? "border-night bg-night text-white" : "border-line bg-surface text-ink hover:border-night/40");
+  cn("rounded-full border px-3.5 py-1.5 text-sm transition-colors", on ? "border-night bg-night text-deep" : "border-line bg-surface text-ink hover:border-night/40");
 const field = "mt-1.5 w-full rounded-md border border-line bg-surface px-3 py-2.5 text-night outline-none focus:border-night";
 
 /** The planner: 1. your journey → 2. suggested routes (compare, explain) → 3. the journey workspace. */
@@ -99,7 +99,7 @@ function Planner() {
               <input type="date" className={field} value={startDate} onChange={(e) => setStartDate(e.target.value)} aria-invalid={!validDate} />
             </label>
             <label className="block text-sm text-muted sm:col-span-2">{p.nights} <span className="text-night">{p.nightsValue(prefs.nights)}</span>
-              <input type="range" min={3} max={30} value={prefs.nights} onChange={(e) => set("nights", Number(e.target.value))} className="mt-3 w-full accent-[#B34A25]" />
+              <input type="range" min={3} max={30} value={prefs.nights} onChange={(e) => set("nights", Number(e.target.value))} className="mt-3 w-full accent-[#C4452D]" />
             </label>
             <div className="text-sm text-muted">{p.travellers}
               <div className="mt-1.5 flex w-fit items-center rounded-md border border-line bg-surface">
@@ -201,7 +201,7 @@ function Planner() {
           <div className="mt-8">
             <DestinationBrowser inRoute={new Set(picked)} onAdd={(id) => setPicked((x) => [...x, id])} onRemove={(id) => setPicked((x) => x.filter((y) => y !== id))} addedLabel={t.wizard.chosen} />
           </div>
-          <div className="sticky bottom-20 z-20 mt-10 flex flex-wrap items-center justify-between gap-3 rounded-full bg-night py-2 pl-6 pr-2 text-white shadow-lift md:bottom-6">
+          <div className="sticky bottom-20 z-20 mt-10 flex flex-wrap items-center justify-between gap-3 rounded-full bg-night py-2 pl-6 pr-2 text-deep shadow-lift md:bottom-6">
             <span className="text-sm">{t.wizard.selected(picked.length)}</span>
             <Button
               variant="signal"

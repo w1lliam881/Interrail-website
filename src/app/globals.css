@@ -1,26 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #f4f1ea;
-  --color-paper: #faf8f3;
-  --color-surface: #ffffff;
-  --color-forest: #243d32;
-  --color-forest-light: #365a47;
-  --color-night: #14201a;
-  --color-sage: #78947a;
-  --color-mint: #d8e2d4;
-  --color-sand: #d9b98c;
-  --color-signal: #b34a25;
-  --color-ink: #26352d;
-  --color-muted: #66706a;
-  --color-line: #e2dfd5;
+  /* On The Rail – "Modern European Railway Editorial" (dark-first).
+     Core identity: midnight navy · warm ivory · railway red. Everything else is supporting. */
+  --color-deep: #0b1f2d;        /* midnight navy – page */
+  --color-bg: #0b1f2d;
+  --color-paper: #142c3b;       /* deep railway blue – panels */
+  --color-surface: #1a3547;     /* raised controls, inputs */
+  --color-ivory: #ebdfcd;       /* warm ivory – light panels */
+  --color-night: #f1e8da;       /* strongest foreground (headings, primary buttons) */
+  --color-ink: #d8cfc2;         /* body text */
+  --color-muted: #9aa8b2;       /* secondary text */
+  --color-line: #263f50;        /* hairlines */
+  --color-rail: #c4452d;        /* railway red – actions */
+  --color-signal: #e2714a;      /* railway red, text-safe on navy */
+  --color-sand: #d8c6aa;
+  --color-alpine: #6b8ca6;
+  --color-sage: #a7b99a;
+  --color-mint: #1e3a4c;        /* quiet tinted fill */
+  --color-forest: #b9cad8;      /* text on tinted fill */
+  --color-forest-light: #a7b99a;/* positive / confirmed */
+  --color-charcoal: #2e2e2e;
 
-  --font-serif: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-mono: var(--font-plexmono), ui-monospace, monospace;
 
-  --shadow-soft: 0 1px 2px rgb(20 32 26 / 0.05), 0 10px 30px -16px rgb(20 32 26 / 0.18);
-  --shadow-lift: 0 2px 6px rgb(20 32 26 / 0.08), 0 24px 50px -20px rgb(20 32 26 / 0.3);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 32px -18px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.3), 0 28px 60px -24px rgb(0 0 0 / 0.7);
 }
 
 html { scroll-behavior: smooth; }
@@ -33,28 +40,37 @@ body {
 }
 
 :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
+::selection { background: #c4452d; color: #fff; }
+html { color-scheme: dark; }
 
 /* Small uppercase metadata, like a departure board / photo caption */
-.meta { font-family: var(--font-jetbrains), monospace; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.meta { font-family: var(--font-plexmono), monospace; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* Map markers */
 .otr-stop { display: flex; align-items: center; gap: 6px; cursor: default; }
 .otr-stop span {
   display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
-  background: #243d32; color: #fff; font: 600 11px/1 var(--font-jetbrains); border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgb(20 32 26 / 0.3); transition: transform .25s ease, background .25s ease;
+  background: #c4452d; color: #fff; font: 600 11px/1 var(--font-plexmono); border: 2px solid #f1e8da;
+  box-shadow: 0 0 0 4px rgb(196 69 45 / 0.25), 0 2px 8px rgb(0 0 0 / 0.5); transition: transform .25s ease;
 }
-.otr-stop[data-origin="true"] span { width: 14px; height: 14px; background: #fff; border: 3px solid #243d32; }
+.otr-stop[data-origin="true"] span { width: 14px; height: 14px; background: #0b1f2d; border: 3px solid #f1e8da; box-shadow: none; }
 .otr-stop em {
-  font: 500 12px/1 var(--font-sans); font-style: normal; color: #14201a; background: rgb(250 248 243 / 0.9);
-  padding: 3px 6px; border-radius: 6px; white-space: nowrap;
+  font: 500 12px/1 var(--font-plex); font-style: normal; color: #f1e8da; background: rgb(11 31 45 / 0.88);
+  padding: 4px 7px; border-radius: 4px; white-space: nowrap; border: 1px solid #263f50;
 }
-.otr-stop.is-active span { background: #b34a25; transform: scale(1.25); }
+.otr-stop.is-active span { background: #f1e8da; color: #0b1f2d; transform: scale(1.25); }
 .otr-train {
   display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px;
-  background: #b34a25; color: #fff; border: 2px solid #fff; box-shadow: 0 3px 10px rgb(196 85 45 / 0.45);
+  background: #f1e8da; color: #c4452d; border: 2px solid #c4452d; box-shadow: 0 0 14px rgb(226 113 74 / 0.55);
 }
 .maplibregl-ctrl-attrib { font-size: 10px; }
+.maplibregl-ctrl-group { background: #142c3b !important; border: 1px solid #263f50; }
+.maplibregl-ctrl-group button + button { border-top-color: #263f50 !important; }
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(0.9); }
+.maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib { background: rgb(11 31 45 / 0.8) !important; color: #9aa8b2; }
+.maplibregl-ctrl-attrib a { color: #d8cfc2 !important; }
+input[type="date"], input[type="time"] { color-scheme: dark; }
+select option { background: #142c3b; color: #f1e8da; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -66,12 +82,12 @@ body {
 .otr-compact .otr-stop.is-active em { display: inline; }
 @keyframes slide-progress { from { width: 0; } to { width: 100%; } }
 .otr-stop em { display: flex; flex-direction: column; line-height: 1.15; padding: 4px 7px; box-shadow: 0 1px 4px rgb(20 32 26 / 0.15); }
-.otr-stop em b { font: 600 12px/1.15 var(--font-inter), sans-serif; }
-.otr-stop em small { font: 400 10px/1.2 var(--font-inter), sans-serif; color: #66706a; }
+.otr-stop em b { font: 600 12px/1.15 var(--font-plex), sans-serif; }
+.otr-stop em small { font: 400 10px/1.2 var(--font-plexmono), monospace; color: #9aa8b2; }
 .otr-pill {
-  font: 500 11px/1 var(--font-inter), sans-serif; color: #14201a; background: #faf8f3; border: 1px solid #e2dfd5;
-  padding: 4px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 1px 4px rgb(20 32 26 / 0.12); cursor: pointer;
+  font: 500 11px/1 var(--font-plexmono), monospace; color: #f1e8da; background: #142c3b; border: 1px solid #36576b;
+  padding: 4px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 6px rgb(0 0 0 / 0.4); cursor: pointer;
 }
-.otr-pill[data-night="true"] { background: #243d32; color: #f4f1ea; border-color: #243d32; }
-.otr-pill[data-rough="true"] { color: #b34a25; border-color: #b34a25; }
+.otr-pill[data-night="true"] { background: #0b1f2d; color: #d8c6aa; border-color: #d8c6aa; }
+.otr-pill[data-rough="true"] { color: #e2714a; border-color: #e2714a; border-style: dashed; }
 .otr-compact .otr-pill { display: none; }

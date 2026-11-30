@@ -37,7 +37,7 @@ export function PassSection({ trip, travelDays, tripDays }: { trip: Trip; travel
               const chosen = trip.pass?.type === s.option.id;
               return (
                 <li key={s.option.id} className={cn("relative flex flex-col rounded-md border p-4", chosen ? "border-forest bg-mint/50" : s.fit === "best" ? "border-night/30 bg-paper" : "border-line")}>
-                  <span className={cn("self-start rounded-full px-2 py-0.5 text-[11px] font-medium", s.fit === "best" ? "bg-signal text-white" : "bg-bg text-ink/80")}>{p.fits[s.fit]}</span>
+                  <span className={cn("self-start rounded-full px-2 py-0.5 text-[11px] font-medium", s.fit === "best" ? "bg-rail text-white" : "bg-bg text-ink/80")}>{p.fits[s.fit]}</span>
                   <p className="mt-3 text-xs text-muted">{p.globalPass}</p>
                   <p className="font-serif text-lg leading-snug text-night">{name(s.option)}</p>
                   <button

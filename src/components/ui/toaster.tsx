@@ -15,7 +15,7 @@ export function Toaster() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.25 }}
-            className="pointer-events-auto flex items-center gap-5 rounded-full bg-night py-2.5 pl-5 pr-2.5 text-sm text-white shadow-lift"
+            className="pointer-events-auto flex items-center gap-5 rounded-full bg-night py-2.5 pl-5 pr-2.5 text-sm text-deep shadow-lift"
           >
             <span>{t.message}</span>
             {t.action && (

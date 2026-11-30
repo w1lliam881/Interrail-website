@@ -7,6 +7,7 @@ import { Bookmark, BookmarkCheck, Check, Plus, Search, X } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { countryNames, destinationById, destinations, type Destination, type Tag } from "@/features/destinations/data";
 import { haversineKm } from "@/features/route/distance";
+import { photonAttribution, searchPlaces, type Place } from "@/features/places/photon";
 import { toggleSaved, useSaved } from "@/features/saved/store";
 import { dCountry, dLine, dName } from "@/features/destinations/util";
 import { Photo } from "@/components/ui/photo";
@@ -78,7 +79,7 @@ export function DestinationBrowser({
               key={tg ?? "all"}
               onClick={() => setTag(tg)}
               aria-pressed={tag === tg}
-              className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm", tag === tg ? "bg-night text-white" : "text-ink hover:bg-night/5")}
+              className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm", tag === tg ? "bg-night text-deep" : "text-ink hover:bg-deep/5")}
             >
               {tg ? t.tags[tg] : t.app.picker.all}
             </button>
@@ -118,7 +119,7 @@ export function DestinationBrowser({
                     aria-pressed={saved.includes(d.id)}
                     aria-label={`${saved.includes(d.id) ? t.guide.saved : t.guide.save} – ${dName(d, locale)}`}
                     style={{ zIndex: 2 }}
-                    className="absolute left-3 top-3 grid size-9 place-items-center rounded-full bg-night/40 text-white backdrop-blur hover:bg-night/60"
+                    className="absolute left-3 top-3 grid size-9 place-items-center rounded-full bg-deep/40 text-white backdrop-blur hover:bg-deep/60"
                   >
                     {saved.includes(d.id) ? <BookmarkCheck className="size-4 text-sand" aria-hidden /> : <Bookmark className="size-4" aria-hidden />}
                   </button>
@@ -131,7 +132,7 @@ export function DestinationBrowser({
                     aria-pressed={onRemove ? added : undefined}
                     className={cn(
                       "absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium shadow-soft transition-colors",
-                      added ? (onRemove ? "bg-signal text-white" : "bg-paper/90 text-muted") : "bg-white text-night hover:bg-signal hover:text-white",
+                      added ? (onRemove ? "bg-rail text-white" : "bg-paper/90 text-muted") : "bg-night text-deep hover:bg-rail hover:text-white",
                     )}
                   >
                     {added ? <Check className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />}
@@ -155,16 +156,64 @@ export function DestinationBrowser({
   );
 }
 
+/** Free search across Europe (Photon/OpenStreetMap) for places outside our curated list. */
+function AnywhereSearch({ inRoute, onAddCustom }: { inRoute: Set<string>; onAddCustom: (p: Place) => void }) {
+  const { t, locale } = useI18n();
+  const [q, setQ] = useState("");
+  const [list, setList] = useState<Place[]>([]);
+  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+  useEffect(() => {
+    if (q.trim().length < 2) return setList([]);
+    const ctrl = new AbortController();
+    const id = setTimeout(() => {
+      setState("loading");
+      searchPlaces(q, locale, ctrl.signal)
+        .then((r) => { setList(r); setState("idle"); })
+        .catch((e) => e.name !== "AbortError" && setState("error"));
+    }, 320);
+    return () => { clearTimeout(id); ctrl.abort(); };
+  }, [q, locale]);
+  return (
+    <section className="mt-14 rounded-lg border border-line bg-paper p-5" aria-labelledby="anywhere-h">
+      <h3 id="anywhere-h" className="font-serif text-2xl text-night">{t.search.anywhere}</h3>
+      <p className="mt-1 text-sm text-muted">{t.search.hint}</p>
+      <label className="relative mt-4 block">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+        <span className="sr-only">{t.search.anywhere}</span>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Gimmelwald, Matera, Kotor …" className="w-full rounded-full border border-line bg-surface py-2.5 pl-10 pr-4 text-night outline-none focus:border-night" />
+      </label>
+      {state === "loading" && <p className="mt-3 text-sm text-muted">{t.search.loading}</p>}
+      {state === "error" && <p className="mt-3 text-sm text-signal">{t.search.error}</p>}
+      <ul className="mt-3 divide-y divide-line">
+        {list.map((p) => {
+          const added = inRoute.has(p.id);
+          return (
+            <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
+              <span><span className="text-night">{p.name}</span> <span className="text-sm text-muted">{[p.region, p.country].filter(Boolean).join(", ")}</span></span>
+              <button disabled={added} onClick={() => onAddCustom(p)} className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line px-3 py-1.5 text-sm text-night hover:border-night disabled:opacity-50">
+                {added ? <Check className="size-3.5" aria-hidden /> : <Plus className="size-3.5" aria-hidden />} {added ? t.app.picker.inRoute : t.app.picker.add}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-[11px] text-muted">{photonAttribution}</p>
+    </section>
+  );
+}
+
 export function DestinationPickerSheet({
   open,
   onClose,
   inRoute,
   onAdd,
+  onAddCustom,
 }: {
   open: boolean;
   onClose: () => void;
   inRoute: Set<string>;
   onAdd: (id: string) => void;
+  onAddCustom?: (p: Place) => void;
 }) {
   const { t } = useI18n();
   useEffect(() => {
@@ -194,13 +243,14 @@ export function DestinationPickerSheet({
           <div className="sticky top-0 z-10 border-b border-line bg-bg/95 backdrop-blur">
             <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-8">
               <h2 className="font-serif text-2xl text-night">{t.app.picker.title}</h2>
-              <button onClick={onClose} className="grid size-10 place-items-center rounded-full hover:bg-night/5" aria-label={t.app.picker.close}>
+              <button onClick={onClose} className="grid size-10 place-items-center rounded-full hover:bg-deep/5" aria-label={t.app.picker.close}>
                 <X className="size-5" />
               </button>
             </div>
           </div>
           <div className="mx-auto max-w-6xl px-4 py-6 pb-24 sm:px-8">
             <DestinationBrowser inRoute={inRoute} onAdd={onAdd} />
+            {onAddCustom && <AnywhereSearch inRoute={inRoute} onAddCustom={onAddCustom} />}
           </div>
         </motion.div>
       )}

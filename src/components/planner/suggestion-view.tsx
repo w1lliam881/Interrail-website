@@ -51,7 +51,7 @@ export function SuggestionMap({ originId, s }: { originId: string; s: Suggestion
     [originId, s, locale, t],
   );
   const legs = useMemo(() => s.metrics.legs.map((l) => ({ label: l.status === "estimated" ? "?" : hours(l.minutes[0], l.minutes[1]).replace("≈ ", ""), night: l.night, rough: l.status === "estimated" })), [s, hours]);
-  return <TripMap locale={locale} points={pts} legs={legs} ariaLabel={t.planner.s2Title} approxLabel={t.story.approx} className="h-full w-full" />;
+  return <TripMap locale={locale} points={pts} legs={legs} legGeometry={s.metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))} ariaLabel={t.planner.s2Title} approxLabel={t.story.approx} className="h-full w-full" />;
 }
 
 export function SuggestionCard({ s, originId, selected, onSelect, onChoose }: { s: Suggestion; originId: string; selected: boolean; onSelect: () => void; onChoose: () => void }) {

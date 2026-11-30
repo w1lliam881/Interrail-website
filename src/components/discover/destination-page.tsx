@@ -65,13 +65,13 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
     <article>
       <header className="relative h-[72svh] min-h-[480px] overflow-hidden text-white">
         <Photo id={id} alt={name} priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} caption={name} />
-        <div className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-night/10" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/30 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-between px-4 pb-12 pt-6 sm:px-8 md:pb-16">
           <div className="flex items-center justify-between">
             <Link href="/app/discover" className="inline-flex items-center gap-1.5 text-sm text-white/85 hover:text-white">
               <ArrowLeft className="size-4" aria-hidden /> {dc.back}
             </Link>
-            <button onClick={() => toggleSaved(id)} aria-pressed={isSaved} className="inline-flex items-center gap-1.5 rounded-full bg-night/40 px-3.5 py-2 text-sm backdrop-blur hover:bg-night/60">
+            <button onClick={() => toggleSaved(id)} aria-pressed={isSaved} className="inline-flex items-center gap-1.5 rounded-full bg-deep/40 px-3.5 py-2 text-sm backdrop-blur hover:bg-deep/60">
               {isSaved ? <BookmarkCheck className="size-4 text-sand" aria-hidden /> : <Bookmark className="size-4" aria-hidden />} {isSaved ? g.saved : g.save}
             </button>
           </div>
@@ -99,7 +99,7 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
                     tripActions.addStop(trip.id, id);
                     toast(dc.added(name, trip.name), { actionLabel: dc.viewTrip, action: () => router.push(`/app/trips/${trip.id}`) });
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-3 text-sm font-medium text-white hover:bg-[#9c3f1e]"
+                  className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-3 text-sm font-medium text-white hover:bg-[#a93a25]"
                 >
                   <Plus className="size-4" aria-hidden /> {dc.addToTrip(trip.name)}
                 </button>

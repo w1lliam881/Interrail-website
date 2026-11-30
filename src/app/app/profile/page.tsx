@@ -48,7 +48,7 @@ export default function ProfilePage() {
           <dt className="meta text-muted">{p.language}</dt>
           <dd className="flex gap-1">
             {(["sv", "en"] as Locale[]).map((l) => (
-              <button key={l} onClick={() => setLocale(l)} aria-pressed={locale === l} className={cn("rounded-full px-3.5 py-1.5 text-sm", locale === l ? "bg-night text-white" : "text-ink hover:bg-night/5")}>
+              <button key={l} onClick={() => setLocale(l)} aria-pressed={locale === l} className={cn("rounded-full px-3.5 py-1.5 text-sm", locale === l ? "bg-night text-deep" : "text-ink hover:bg-deep/5")}>
                 {l === "sv" ? "Svenska" : "English"}
               </button>
             ))}
