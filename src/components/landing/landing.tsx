@@ -25,6 +25,7 @@ const sampleTrip: Trip = {
   currency: "SEK",
   preferences: [],
   stops: sampleRoute.stops.map((s, i) => ({ id: String(i), note: "", ...s })),
+  isSample: true,
   createdAt: "",
   updatedAt: "",
 };

@@ -16,6 +16,7 @@ import { Photo } from "@/components/ui/photo";
 import { Button } from "@/components/ui/button";
 import { DestinationPickerSheet } from "./destination-picker";
 import { TripForm } from "./trip-form";
+import { SampleBadge } from "./sample-badge";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
 
@@ -50,6 +51,7 @@ function Builder({ trip }: { trip: Trip }) {
   const km = Math.round(routeDistanceKm(route) / 10) * 10;
   const inRoute = useMemo(() => new Set(order.map((s) => s.destinationId)), [order]);
   const origin = destinationById[trip.originId];
+  const cover = route[1]?.destination ?? origin;
 
   const commitOrder = (next: Stop[]) => tripActions.reorderStops(trip.id, next);
   const move = (i: number, dir: -1 | 1) => {
@@ -87,20 +89,27 @@ function Builder({ trip }: { trip: Trip }) {
             />
           </div>
         ) : (
-          <header className="mt-3">
+          <header className="relative mt-4 overflow-hidden rounded-sm bg-night text-white">
+            {cover && <Photo id={cover.id} alt={dName(cover, locale)} sizes="(max-width: 1024px) 100vw, 50vw" className="absolute inset-0" />}
+            <div className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/50 to-night/10" aria-hidden />
+            <div className="relative flex min-h-56 flex-col justify-end p-5 sm:min-h-64 sm:p-6">
             <div className="flex items-start justify-between gap-4">
-              <h1 className="font-serif text-4xl leading-tight text-night sm:text-5xl">{trip.name}</h1>
-              <button onClick={() => setEditing(true)} className="mt-2 grid size-10 shrink-0 place-items-center rounded-full border border-line hover:border-night" aria-label={t.app.form.edit}>
+              <div>
+                {trip.isSample && <SampleBadge light className="mb-2" />}
+                <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{trip.name}</h1>
+              </div>
+              <button onClick={() => setEditing(true)} className="mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-white/40 hover:bg-white/10" aria-label={t.app.form.edit}>
                 <Settings2 className="size-4" aria-hidden />
               </button>
             </div>
-            <p className="meta mt-3 flex flex-wrap gap-x-3 gap-y-1 text-muted">
-              <span className="text-ink">{formatDate(trip.startDate, locale, { day: "numeric", month: "short" })} – {formatDate(tripEndDate({ ...trip, stops: order }), locale, { day: "numeric", month: "short", year: "numeric" })}</span>
+            <p className="meta mt-3 flex flex-wrap gap-x-3 gap-y-1 text-white/70">
+              <span className="text-white">{formatDate(trip.startDate, locale, { day: "numeric", month: "short" })} – {formatDate(tripEndDate({ ...trip, stops: order }), locale, { day: "numeric", month: "short", year: "numeric" })}</span>
               <span>{t.app.stats.stops(order.length)}</span>
               <span>{t.app.stats.nights(nights)}</span>
               {km > 0 && <span>{t.app.stats.km(km)}</span>}
               {trip.budget > 0 && <span>{formatCurrency(trip.budget, trip.currency, locale)}</span>}
             </p>
+            </div>
           </header>
         )}
 
@@ -150,6 +159,7 @@ function Builder({ trip }: { trip: Trip }) {
             <Plus className="size-4" aria-hidden /> {b.add}
           </Button>
           <p className="mt-6 border-l-2 border-line pl-3 text-sm text-muted">{b.trainNote}</p>
+          {trip.isSample && <p className="mt-3 border-l-2 border-sand pl-3 text-sm text-muted">{t.sampleNote}</p>}
         </section>
 
         <div className="mt-14 border-t border-line pt-6">

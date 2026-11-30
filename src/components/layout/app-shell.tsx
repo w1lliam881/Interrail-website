@@ -7,6 +7,7 @@ import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { LanguageSwitch } from "./language-switch";
+import { AccountStatus, ImportBanner } from "./account-status";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
@@ -40,8 +41,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
-          <LanguageSwitch />
+          <div className="flex items-center gap-4">
+            <LanguageSwitch className="hidden sm:flex" />
+            <AccountStatus />
+          </div>
         </div>
+        <ImportBanner />
       </header>
 
       <main className="pb-28 md:pb-16">{children}</main>

@@ -56,6 +56,7 @@ export function TripMap({
   ariaLabel,
   approxLabel,
   locale = "sv",
+  controlsTop = false,
 }: {
   points: MapPoint[];
   focus?: number | null;
@@ -64,6 +65,8 @@ export function TripMap({
   ariaLabel: string;
   approxLabel?: string;
   locale?: string;
+  /** Put attribution in the top-right corner (when the bottom edge is covered by UI). */
+  controlsTop?: boolean;
 }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
@@ -87,9 +90,10 @@ export function TripMap({
         center: [12, 50],
         zoom: 3.4,
         interactive,
-        attributionControl: { compact: true },
+        attributionControl: false,
         cooperativeGestures: interactive,
       });
+      map.addControl(new maplibre.AttributionControl({ compact: true }), controlsTop ? "top-right" : "bottom-right");
       if (interactive) map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
       mapRef.current = map;
       const compact = () => el.current?.classList.toggle("otr-compact", (el.current?.clientWidth ?? 999) < 560);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { formatDate, useI18n } from "@/i18n/provider";
 import { useTrips } from "@/features/trips/store";
 import { buildRoute } from "@/features/trips/route";
@@ -36,38 +37,52 @@ export default function MapPage() {
   const s = sel != null ? route[sel] : null;
   return (
     <div className="relative h-[calc(100svh-3.5rem-4.25rem)] md:h-[calc(100svh-3.5rem)]">
-      <TripMap locale={locale} points={points} focus={sel} ariaLabel={trip.name} approxLabel={t.story.approx} className="absolute inset-0" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 p-3 sm:p-5">
-        <div className="pointer-events-auto inline-block max-w-full rounded-sm bg-paper/95 p-3 shadow-soft backdrop-blur">
+      <TripMap locale={locale} points={points} focus={sel} ariaLabel={trip.name} controlsTop className="absolute inset-0" />
+      <div className="pointer-events-none absolute left-3 top-3 sm:left-5 sm:top-5">
+        <div className="pointer-events-auto rounded-sm bg-paper/95 px-4 py-3 shadow-soft backdrop-blur">
+          <p className="meta text-muted">{t.app.map.title}</p>
           <Link href={`/app/trips/${trip.id}`} className="font-serif text-xl text-night hover:text-signal">{trip.name}</Link>
-          <div className="mt-2 flex gap-1.5 overflow-x-auto" role="listbox" aria-label={t.app.map.select}>
-            {route.map((p, i) => (
-              <button
-                key={(p.stopId ?? "o") + i}
-                role="option"
-                aria-selected={sel === i}
-                onClick={() => setSel(i)}
-                className={cn("meta shrink-0 rounded-full border px-2.5 py-1", sel === i ? "border-signal bg-signal text-white" : "border-line text-ink hover:border-night")}
-              >
-                {i > 0 && `${i} · `}{dName(p.destination, locale)}
-              </button>
-            ))}
-          </div>
+          <p className="meta mt-1 text-muted">{t.story.approx}</p>
         </div>
       </div>
-      {s && (
-        <aside className="absolute inset-x-3 bottom-3 flex gap-4 rounded-sm bg-paper p-3 shadow-lift sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-96">
-          <Photo id={s.destination.id} alt={dName(s.destination, locale)} className="h-24 w-28 shrink-0 [&>div]:rounded-sm" sizes="112px" />
-          <div className="min-w-0">
+      <AnimatePresence>
+        {s && (
+          <motion.aside
+            key={sel}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            className="absolute inset-x-3 bottom-36 rounded-sm bg-paper p-4 shadow-lift sm:inset-x-auto sm:bottom-40 sm:left-5 sm:w-96"
+          >
             <p className="meta text-signal">
               {sel === 0 ? t.app.builder.origin : `${formatDate(s.arrival, locale, { day: "numeric", month: "short" })} · ${t.story.nights(s.nights)}`}
             </p>
-            <h2 className="font-serif text-2xl leading-tight text-night">{dName(s.destination, locale)}</h2>
+            <h2 className="font-serif text-3xl leading-tight text-night">{dName(s.destination, locale)}</h2>
             <p className="meta text-muted">{dCountry(s.destination, locale)}</p>
-            <p className="mt-1 line-clamp-2 text-sm text-ink/75">{dLine(s.destination, locale)}</p>
-          </div>
-        </aside>
-      )}
+            <p className="mt-2 text-sm text-ink/75">{dLine(s.destination, locale)}</p>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+      {/* Photo strip of stops */}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/60 to-transparent pb-3 pt-8">
+        <ul className="flex snap-x gap-2.5 overflow-x-auto px-3 sm:px-5" role="listbox" aria-label={t.app.map.select}>
+          {route.map((p, i) => (
+            <li key={(p.stopId ?? "o") + i} className="snap-start">
+              <button
+                role="option"
+                aria-selected={sel === i}
+                onClick={() => setSel(i)}
+                className={cn("group relative block h-24 w-32 overflow-hidden rounded-sm text-left ring-2 transition-all sm:w-40", sel === i ? "ring-signal" : "ring-transparent hover:ring-white/70")}
+              >
+                <Photo id={p.destination.id} alt="" className="absolute inset-0" imgClassName="transition-transform duration-500 group-hover:scale-105" sizes="160px" />
+                <span className="absolute inset-0 bg-gradient-to-t from-night/85 to-transparent" aria-hidden />
+                <span className="meta absolute left-2 top-2 text-white/80">{i === 0 ? "00" : String(i).padStart(2, "0")}</span>
+                <span className="absolute bottom-2 left-2 right-2 truncate font-serif text-lg text-white">{dName(p.destination, locale)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

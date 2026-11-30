@@ -61,12 +61,13 @@ export function DestinationBrowser({
       </div>
       {list.length === 0 && <p className="py-16 text-center text-muted">{t.app.picker.none}</p>}
       <ul className="mt-6 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((d) => {
+        {list.map((d, i) => {
           const added = inRoute.has(d.id);
+          const feature = i % 7 === 0;
           return (
-            <li key={d.id} className="group">
+            <li key={d.id} className={cn("group", feature && "sm:col-span-2")}>
               <div className="relative">
-                <Photo id={d.id} alt={dName(d, locale)} className="[&>div]:aspect-[4/3] [&>div]:rounded-sm" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 33vw" />
+                <Photo id={d.id} alt={dName(d, locale)} className={cn("[&>div]:rounded-sm", feature ? "[&>div]:aspect-[4/3] sm:[&>div]:aspect-[16/9]" : "[&>div]:aspect-[4/3]")} imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 33vw" />
                 {onAdd && (
                   <button
                     onClick={() => !added && onAdd(d.id)}
@@ -83,7 +84,7 @@ export function DestinationBrowser({
                 )}
               </div>
               <div className="mt-3 flex items-baseline justify-between gap-3">
-                <h3 className="font-serif text-2xl text-night">{dName(d, locale)}</h3>
+                <h3 className={cn("font-serif text-night", feature ? "text-3xl" : "text-2xl")}>{dName(d, locale)}</h3>
                 <p className="meta text-muted">{dCountry(d, locale)}</p>
               </div>
               <p className="mt-1 text-sm leading-relaxed text-ink/75">{dLine(d, locale)}</p>

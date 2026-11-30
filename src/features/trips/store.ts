@@ -1,44 +1,156 @@
 "use client";
 
 /**
- * Phase 2 persistence: trips live in this browser's localStorage.
- * Phase 3 replaces this module's internals with Supabase while keeping the same API.
+ * Trip store with two interchangeable backends:
+ *  - local:  this browser's localStorage (guests, or when Supabase isn't configured)
+ *  - remote: Supabase (signed-in users); writes are optimistic and debounced per trip.
+ * Components only use the hooks and `tripActions`, so the backend can change without UI rewrites.
  */
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
+import { getSupabase } from "@/lib/supabase/client";
 import { tripSchema, type Stop, type Trip, type TripInput } from "./schema";
+import { deleteTrip, fetchTrips, saveTrip } from "./remote";
 
 const KEY = "otr.trips.v1";
-const listeners = new Set<() => void>();
-let cache: Trip[] | null = null;
+type Mode = "local" | "remote";
+export type SyncState = "idle" | "saving" | "error";
 
-function read(): Trip[] {
-  if (cache) return cache;
+let mode: Mode = "local";
+let cache: Trip[] | null = null;
+let sync: SyncState = "idle";
+const known = new Set<string>(); // trip ids that exist remotely
+const pending = new Map<string, ReturnType<typeof setTimeout>>();
+const failed = new Set<string>();
+let chain: Promise<unknown> = Promise.resolve();
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+
+function readLocal(): Trip[] {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = z.array(tripSchema).safeParse(raw ? JSON.parse(raw) : []);
-    cache = parsed.success ? parsed.data : [];
+    return parsed.success ? parsed.data : [];
   } catch {
-    cache = [];
+    return [];
   }
-  return cache;
 }
-
-function write(trips: Trip[]) {
-  cache = trips;
+function writeLocal(trips: Trip[]) {
   try {
     localStorage.setItem(KEY, JSON.stringify(trips));
   } catch {}
-  listeners.forEach((l) => l());
 }
 
-const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2));
-const now = () => new Date().toISOString();
+function read(): Trip[] | null {
+  if (mode === "local" && cache === null) cache = readLocal();
+  return cache;
+}
+
+function setSync(s: SyncState) {
+  if (sync !== s) {
+    sync = s;
+    emit();
+  }
+}
+
+/** Serialises remote writes so the order of operations is preserved. */
+function enqueue(task: () => Promise<void>, id: string) {
+  setSync("saving");
+  chain = chain
+    .then(task)
+    .then(() => {
+      failed.delete(id);
+      if (!pending.size && !failed.size) setSync("idle");
+    })
+    .catch(() => {
+      failed.add(id);
+      setSync("error");
+    });
+}
+
+function persistRemote(id: string) {
+  const sb = getSupabase();
+  if (!sb) return;
+  clearTimeout(pending.get(id));
+  pending.set(
+    id,
+    setTimeout(() => {
+      pending.delete(id);
+      enqueue(async () => {
+        const t = cache?.find((x) => x.id === id);
+        if (!t) return;
+        await saveTrip(sb, t, known.has(id));
+        known.add(id);
+      }, id);
+    }, 400),
+  );
+  setSync("saving");
+}
+
+function commit(trips: Trip[], changedId?: string, deletedId?: string) {
+  cache = trips;
+  emit();
+  if (mode === "local") return writeLocal(trips);
+  if (changedId) persistRemote(changedId);
+  if (deletedId) {
+    clearTimeout(pending.get(deletedId));
+    pending.delete(deletedId);
+    const sb = getSupabase();
+    if (sb && known.has(deletedId)) enqueue(() => deleteTrip(sb, deletedId).then(() => void known.delete(deletedId)), deletedId);
+  }
+}
+
+/** Called by the auth layer whenever the session changes. */
+export async function setTripBackend(userId: string | null) {
+  const next: Mode = userId ? "remote" : "local";
+  if (next === "local") {
+    mode = "local";
+    cache = readLocal();
+    known.clear();
+    emit();
+    return;
+  }
+  mode = "remote";
+  cache = null;
+  emit();
+  const sb = getSupabase();
+  if (!sb) return;
+  try {
+    const trips = await fetchTrips(sb);
+    known.clear();
+    trips.forEach((t) => known.add(t.id));
+    cache = trips;
+    setSync("idle");
+  } catch {
+    cache = [];
+    setSync("error");
+  }
+  emit();
+}
+
+export function retrySync() {
+  [...failed].forEach((id) => persistRemote(id));
+}
+
+/** Trips saved in this browser while signed out (offered for import after sign-in). */
+export function localTripsForImport(): Trip[] {
+  return typeof window === "undefined" ? [] : readLocal();
+}
+
+export async function importLocalTrips() {
+  const local = readLocal();
+  if (mode !== "remote" || !local.length) return;
+  const existing = new Set((cache ?? []).map((t) => t.id));
+  const fresh = local.filter((t) => !existing.has(t.id));
+  commit([...fresh, ...(cache ?? [])]);
+  fresh.forEach((t) => persistRemote(t.id));
+  writeLocal([]);
+}
 
 function subscribe(l: () => void) {
   listeners.add(l);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
+    if (e.key === KEY && mode === "local") {
       cache = null;
       l();
     }
@@ -50,7 +162,7 @@ function subscribe(l: () => void) {
   };
 }
 
-/** Returns null during SSR / before hydration so callers can render a neutral state. */
+/** Returns null while loading (SSR, before hydration, or while fetching remote trips). */
 export function useTrips(): Trip[] | null {
   return useSyncExternalStore<Trip[] | null>(subscribe, read, () => null);
 }
@@ -60,30 +172,38 @@ export function useTrip(id: string) {
   return trips === null ? undefined : trips.find((t) => t.id === id) ?? null;
 }
 
+export function useSyncState(): { state: SyncState; mode: Mode } {
+  const state = useSyncExternalStore(subscribe, () => sync, () => "idle" as SyncState);
+  const m = useSyncExternalStore(subscribe, () => mode, () => "local" as Mode);
+  return { state, mode: m };
+}
+
+const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+const now = () => new Date().toISOString();
+const all = () => read() ?? [];
+
 export const tripActions = {
-  create(input: TripInput): Trip {
-    const t: Trip = { ...input, id: uid(), stops: [], createdAt: now(), updatedAt: now() };
-    write([t, ...read()]);
+  create(input: TripInput, opts: { isSample?: boolean } = {}): Trip {
+    const t: Trip = { ...input, id: uid(), stops: [], isSample: opts.isSample ?? false, createdAt: now(), updatedAt: now() };
+    commit([t, ...all()], t.id);
     return t;
   },
   update(id: string, patch: Partial<Omit<Trip, "id" | "createdAt">>) {
-    write(read().map((t) => (t.id === id ? tripSchema.parse({ ...t, ...patch, updatedAt: now() }) : t)));
+    commit(all().map((t) => (t.id === id ? tripSchema.parse({ ...t, ...patch, updatedAt: now() }) : t)), id);
   },
   remove(id: string) {
-    write(read().filter((t) => t.id !== id));
+    commit(all().filter((t) => t.id !== id), undefined, id);
   },
   addStop(id: string, destinationId: string, nights = 2) {
-    const t = read().find((x) => x.id === id);
-    if (!t) return;
-    const stop: Stop = { id: uid(), destinationId, nights, note: "" };
-    this.update(id, { stops: [...t.stops, stop] });
+    const t = all().find((x) => x.id === id);
+    if (t) this.update(id, { stops: [...t.stops, { id: uid(), destinationId, nights, note: "" }] });
   },
   updateStop(id: string, stopId: string, patch: Partial<Omit<Stop, "id">>) {
-    const t = read().find((x) => x.id === id);
+    const t = all().find((x) => x.id === id);
     if (t) this.update(id, { stops: t.stops.map((s) => (s.id === stopId ? { ...s, ...patch } : s)) });
   },
   removeStop(id: string, stopId: string) {
-    const t = read().find((x) => x.id === id);
+    const t = all().find((x) => x.id === id);
     if (t) this.update(id, { stops: t.stops.filter((s) => s.id !== stopId) });
   },
   reorderStops(id: string, stops: Stop[]) {

@@ -30,7 +30,7 @@ export function createSampleTrip(locale: Locale) {
     budget: locale === "sv" ? 14000 : 1300,
     currency: locale === "sv" ? "SEK" : "EUR",
     preferences: ["city", "culture", "food"],
-  });
+  }, { isSample: true });
   for (const s of sampleRoute.stops) tripActions.addStop(t.id, s.destinationId, s.nights);
   return t.id;
 }

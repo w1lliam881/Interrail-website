@@ -1,0 +1,16 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { getServerSupabase } from "@/lib/supabase/server";
+
+/** Exchanges the code from email confirmation / password reset links for a session. */
+export async function GET(request: NextRequest) {
+  const url = new URL(request.url);
+  const code = url.searchParams.get("code");
+  const next = url.searchParams.get("next") ?? "/app";
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/app";
+  const supabase = await getServerSupabase();
+  if (code && supabase) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) return NextResponse.redirect(new URL(safeNext, url.origin));
+  }
+  return NextResponse.redirect(new URL("/login?error=link", url.origin));
+}

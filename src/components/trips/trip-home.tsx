@@ -14,6 +14,7 @@ import type { Trip } from "@/features/trips/schema";
 import { Photo } from "@/components/ui/photo";
 import { Button, LinkButton } from "@/components/ui/button";
 import { LineDiagram } from "./line-diagram";
+import { SampleBadge } from "./sample-badge";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
 
@@ -66,7 +67,7 @@ function ActiveTrip({ trip }: { trip: Trip }) {
         {first && <Photo id={first.id} alt={dName(first, locale)} priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} caption={dName(first, locale)} />}
         <div className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/30 to-transparent" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-10 sm:px-8">
-          <p className="meta text-sand">{t.app.home.next} · {t.app.home.inDays(days)}</p>
+          <p className="meta flex flex-wrap items-center gap-2 text-sand">{t.app.home.next} · {t.app.home.inDays(days)} {trip.isSample && <SampleBadge light />}</p>
           <h1 className="mt-3 max-w-4xl font-serif text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.98]">{trip.name}</h1>
           <p className="meta mt-4 flex flex-wrap gap-x-4 gap-y-1 text-white/75">
             <span>{formatDate(trip.startDate, locale, { day: "numeric", month: "short" })} – {formatDate(tripEndDate(trip), locale, { day: "numeric", month: "short", year: "numeric" })}</span>
@@ -97,7 +98,7 @@ function ActiveTrip({ trip }: { trip: Trip }) {
           <TripMap locale={locale} points={points} ariaLabel={trip.name} approxLabel={t.story.approx} className="h-[50svh] w-full border border-line md:h-[560px]" />
         </section>
       </div>
-      <p className="meta mx-auto max-w-7xl px-4 text-muted sm:px-8">{t.app.localNotice}</p>
+      {trip.isSample && <p className="mx-auto max-w-7xl px-4 text-sm text-muted sm:px-8">{t.sampleNote}</p>}
     </>
   );
 }
@@ -120,30 +121,56 @@ export function TripsList() {
       ) : trips.length === 0 ? (
         <p className="py-16 text-ink/70">{t.app.trips.none}</p>
       ) : (
-        <ul>
-          {[...trips].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((trip) => {
-            const route = buildRoute(trip);
-            const nights = trip.stops.reduce((a, s) => a + s.nights, 0);
+        <>
+          {(() => {
+            const sorted = [...trips].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+            const [lead, ...rest] = sorted;
+            const leadRoute = buildRoute(lead);
+            const cover = leadRoute[1]?.destination ?? leadRoute[0]?.destination;
+            const leadNights = lead.stops.reduce((a, s) => a + s.nights, 0);
             return (
-              <li key={trip.id} className="border-b border-line">
-                <Link href={`/app/trips/${trip.id}`} className="group grid gap-4 py-6 sm:grid-cols-[1fr_auto] sm:items-center">
-                  <div>
-                    <p className="meta text-muted">
-                      {formatDate(trip.startDate, locale, { day: "numeric", month: "short", year: "numeric" })} · {t.app.stats.stops(trip.stops.length)} · {t.app.stats.nights(nights)}
+              <>
+                <Link href={`/app/trips/${lead.id}`} className="group relative mt-8 block h-[52svh] min-h-[360px] overflow-hidden rounded-sm text-white">
+                  {cover && <Photo id={cover.id} alt={dName(cover, locale)} sizes="(max-width: 1024px) 100vw, 1024px" className="absolute inset-0" imgClassName="transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />}
+                  <div className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/30 to-transparent" aria-hidden />
+                  <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                    <p className="meta flex flex-wrap items-center gap-2 text-sand">
+                      {formatDate(lead.startDate, locale, { day: "numeric", month: "short", year: "numeric" })} · {t.app.stats.stops(lead.stops.length)} · {t.app.stats.nights(leadNights)}
+                      {lead.isSample && <SampleBadge light />}
                     </p>
-                    <h2 className="mt-1 font-serif text-3xl text-night transition-colors group-hover:text-signal">{trip.name}</h2>
-                    <p className="mt-1 truncate text-sm text-ink/70">{route.map((p) => dName(p.destination, locale)).join(" → ")}</p>
-                  </div>
-                  <div className="flex -space-x-3">
-                    {route.slice(1, 6).map((p) => (
-                      <Photo key={p.destination.id} id={p.destination.id} alt="" className="size-14 [&>div]:rounded-full [&>div]:ring-2 [&>div]:ring-bg" sizes="56px" />
-                    ))}
+                    <h2 className="mt-2 font-serif text-4xl leading-tight sm:text-5xl">{lead.name}</h2>
+                    <p className="mt-2 truncate text-white/75">{leadRoute.map((p) => dName(p.destination, locale)).join(" → ")}</p>
                   </div>
                 </Link>
-              </li>
+                <ul className="mt-6">
+                  {rest.map((trip) => {
+                    const route = buildRoute(trip);
+                    const nights = trip.stops.reduce((a, s) => a + s.nights, 0);
+                    return (
+                      <li key={trip.id} className="border-b border-line">
+                        <Link href={`/app/trips/${trip.id}`} className="group grid gap-4 py-6 sm:grid-cols-[1fr_auto] sm:items-center">
+                          <div>
+                            <p className="meta flex flex-wrap items-center gap-2 text-muted">
+                              {formatDate(trip.startDate, locale, { day: "numeric", month: "short", year: "numeric" })} · {t.app.stats.stops(trip.stops.length)} · {t.app.stats.nights(nights)}
+                              {trip.isSample && <SampleBadge />}
+                            </p>
+                            <h2 className="mt-1 font-serif text-3xl text-night transition-colors group-hover:text-signal">{trip.name}</h2>
+                            <p className="mt-1 truncate text-sm text-ink/70">{route.map((p) => dName(p.destination, locale)).join(" → ")}</p>
+                          </div>
+                          <div className="flex -space-x-3">
+                            {route.slice(1, 6).map((p) => (
+                              <Photo key={p.destination.id} id={p.destination.id} alt="" className="size-14 transition-transform group-hover:-translate-y-0.5 [&>div]:rounded-full [&>div]:ring-2 [&>div]:ring-bg" sizes="56px" />
+                            ))}
+                          </div>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
             );
-          })}
-        </ul>
+          })()}
+        </>
       )}
       <p className="meta mt-8 text-muted">{t.app.localNotice}</p>
     </div>

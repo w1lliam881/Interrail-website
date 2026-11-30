@@ -19,6 +19,8 @@ export const tripSchema = z.object({
   currency: z.enum(currencyValues),
   preferences: z.array(z.enum(preferenceValues)).default([]),
   stops: z.array(stopSchema).max(40),
+  /** Sample trips are clearly labelled in the UI. */
+  isSample: z.boolean().default(false),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
