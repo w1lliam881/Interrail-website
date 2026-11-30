@@ -230,13 +230,15 @@ export function Landing() {
           </Reveal>
           <ul className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-3">
             {themes.slice(0, 3).map((th, i) => (
-              <Reveal key={th.id} delay={i * 0.08} className={i === 1 ? "md:mt-16" : ""}>
+              <li key={th.id} className={i === 1 ? "md:mt-16" : ""}>
+              <Reveal delay={i * 0.08}>
                 <Link href="/app/discover" className="group block">
                   <Photo id={th.cover} alt={th.title[locale]} className="[&>div]:aspect-[4/5] [&>div]:rounded-sm" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 768px) 100vw, 33vw" />
                   <h3 className="mt-4 font-serif text-3xl text-night group-hover:text-signal">{th.title[locale]}</h3>
                   <p className="mt-2 text-ink/75">{th.intro[locale]}</p>
                 </Link>
               </Reveal>
+              </li>
             ))}
           </ul>
           <Link href="/app/discover" className="mt-12 inline-flex items-center gap-2 font-medium text-night underline decoration-signal decoration-2 underline-offset-4 hover:text-signal">

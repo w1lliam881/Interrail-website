@@ -92,6 +92,8 @@ export const edges: Edge[] = [
   e("stockholm", "are", 400, 450, 0, "required", "low", { night: true }),
   e("stockholm", "kiruna", 900, 1000, 0, "required", "low", { night: true }),
   e("kiruna", "abisko", 75, 90, 0, "no", "low"),
+  e("uppsala", "are", 360, 410, 0, "required", "low", { night: true }),
+  e("are", "trondheim", 150, 175, 0, "no", "low"),
   e("gothenburg", "oslo", 225, 270, 0, "recommended", "low"),
   e("gothenburg", "malmo", 155, 180, 0, "recommended", "low"),
   e("malmo", "copenhagen", 35, 40, 0, "no", "low"),

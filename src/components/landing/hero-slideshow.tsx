@@ -17,7 +17,11 @@ const INTERVAL = 10_000;
  * Pauses when the tab is hidden; no autoplay or zoom with reduced motion.
  */
 export function HeroSlideshow({ slides, labels }: { slides: Slide[]; labels: { pause: string; play: string; show: (n: number) => string; credit: string; prev: string; next: string } }) {
-  const reduce = useReducedMotion();
+  // Read the motion preference only after mount so server and client render the same markup.
+  const prefersReduced = useReducedMotion();
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+  const reduce = hydrated && !!prefersReduced;
   const [index, setIndex] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);

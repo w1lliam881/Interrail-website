@@ -120,7 +120,8 @@ for (const [gi, group] of chunks(withQ, 50).entries()) await step(`wd-${gi}`, as
 //    demolished/closed ones, ranked by the number of Wikipedia articles about them.
 const TYPES = "wd:Q33506 wd:Q207694 wd:Q570116 wd:Q23413 wd:Q2977 wd:Q16560 wd:Q22698 wd:Q174782 wd:Q12280 wd:Q16970 wd:Q839954 wd:Q4989906 wd:Q1107656 wd:Q6017969 wd:Q43501 wd:Q23397 wd:Q34038 wd:Q8502 wd:Q39614";
 cache.top ??= {};
-const pendingAround = catalog.filter((x) => out[x.id]?.lat && !cache.done[`around-${x.id}`]);
+// SKIP_AROUND=1 finishes the build with the places fetched so far (re-run later to fill in the rest).
+const pendingAround = process.env.SKIP_AROUND ? [] : catalog.filter((x) => out[x.id]?.lat && !cache.done[`around-${x.id}`]);
 async function aroundGroup(group) {
   const blocks = group.map((c) => {
     const o = out[c.id];
