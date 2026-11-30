@@ -13,6 +13,8 @@ type TripRow = {
     arrives_time: string | null; operator: string | null; train_number: string | null; reservation_status: string | null; booking_reference: string | null;
   }[];
   interrail_passes: { pass_type: string; valid_from: string | null; notes: string }[];
+  expenses: { id: string; amount: number | string; currency: string; category: string; spent_on: string; description: string; is_estimate: boolean }[];
+  bookings: { id: string; kind: string; title: string; reference: string | null; notes: string; file_path: string | null; starts_on: string | null }[];
 };
 
 const hhmm = (v: string | null) => (v ? v.slice(0, 5) : "");
@@ -20,7 +22,7 @@ const hhmm = (v: string | null) => (v ? v.slice(0, 5) : "");
 export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
   const { data, error } = await sb
     .from("trips")
-    .select("id,name,start_date,origin_id,budget,currency,preferences,is_sample,created_at,updated_at,trip_stops(id,destination_id,position,nights,note),train_legs(id,from_destination,to_destination,travel_date,departs_time,arrives_time,operator,train_number,reservation_status,booking_reference),interrail_passes(pass_type,valid_from,notes)")
+    .select("id,name,start_date,origin_id,budget,currency,preferences,is_sample,created_at,updated_at,trip_stops(id,destination_id,position,nights,note),train_legs(id,from_destination,to_destination,travel_date,departs_time,arrives_time,operator,train_number,reservation_status,booking_reference),interrail_passes(pass_type,valid_from,notes),expenses(id,amount,currency,category,spent_on,description,is_estimate),bookings(id,kind,title,reference,notes,file_path,starts_on)")
     .order("updated_at", { ascending: false });
   if (error) throw error;
   return (data as TripRow[]).flatMap((r) => {
@@ -42,6 +44,13 @@ export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
           id: l.id, fromId: l.from_destination!, toId: l.to_destination!, date: l.travel_date!, departs: hhmm(l.departs_time), arrives: hhmm(l.arrives_time),
           operator: l.operator ?? "", trainNumber: l.train_number ?? "", reservation: (l.reservation_status ?? "") as "", bookingRef: l.booking_reference ?? "",
         })),
+      expenses: (r.expenses ?? []).map((x) => ({
+        id: x.id, amount: Number(x.amount), currency: x.currency, category: x.category, date: x.spent_on, description: x.description, isEstimate: x.is_estimate,
+      })),
+      bookings: (r.bookings ?? []).map((b) => ({
+        id: b.id, kind: b.kind, title: b.title, date: b.starts_on ?? "", reference: b.reference ?? "", notes: b.notes,
+        filePath: b.file_path ?? "", fileName: b.file_path ? b.file_path.split("/").pop()!.replace(/^[0-9a-f-]{36}-/, "") : "",
+      })),
       pass: r.interrail_passes?.[0] ? { type: r.interrail_passes[0].pass_type, validFrom: r.interrail_passes[0].valid_from ?? "", notes: r.interrail_passes[0].notes } : null,
     });
     return parsed.success ? [parsed.data] : [];
@@ -89,6 +98,22 @@ async function saveExtras(sb: SupabaseClient, t: Trip) {
         departs_time: d.departs || null, arrives_time: d.arrives || null, operator: d.operator || null, train_number: d.trainNumber || null,
         reservation_status: d.reservation || null, booking_reference: d.bookingRef || null, source: "manual", status: "confirmed",
       })),
+    );
+    if (r.error) throw r.error;
+  }
+  r = await sb.from("expenses").delete().eq("trip_id", t.id);
+  if (r.error) throw r.error;
+  if (t.expenses.length) {
+    r = await sb.from("expenses").insert(
+      t.expenses.map((x) => ({ id: x.id, trip_id: t.id, amount: x.amount, currency: x.currency, category: x.category, spent_on: x.date, description: x.description, is_estimate: x.isEstimate })),
+    );
+    if (r.error) throw r.error;
+  }
+  r = await sb.from("bookings").delete().eq("trip_id", t.id);
+  if (r.error) throw r.error;
+  if (t.bookings.length) {
+    r = await sb.from("bookings").insert(
+      t.bookings.map((b) => ({ id: b.id, trip_id: t.id, kind: b.kind, title: b.title, reference: b.reference || null, notes: b.notes, file_path: b.filePath || null, starts_on: b.date || null })),
     );
     if (r.error) throw r.error;
   }

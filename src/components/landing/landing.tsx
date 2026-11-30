@@ -29,6 +29,8 @@ const sampleTrip: Trip = {
   isSample: true,
   trainDetails: [],
   pass: null,
+  expenses: [],
+  bookings: [],
   createdAt: "",
   updatedAt: "",
 };

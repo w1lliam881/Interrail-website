@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase/client";
-import { tripSchema, type PassRecord, type Stop, type TrainDetail, type Trip, type TripInput } from "./schema";
+import { tripSchema, type Booking, type Expense, type PassRecord, type Stop, type TrainDetail, type Trip, type TripInput } from "./schema";
 import { deleteTrip, fetchTrips, saveTrip } from "./remote";
 
 const KEY = "otr.trips.v1";
@@ -178,13 +178,13 @@ export function useSyncState(): { state: SyncState; mode: Mode } {
   return { state, mode: m };
 }
 
-const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+export const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2));
 const now = () => new Date().toISOString();
 const all = () => read() ?? [];
 
 export const tripActions = {
   create(input: TripInput, opts: { isSample?: boolean } = {}): Trip {
-    const t: Trip = { ...input, id: uid(), stops: [], isSample: opts.isSample ?? false, trainDetails: [], pass: null, createdAt: now(), updatedAt: now() };
+    const t: Trip = { ...input, id: uid(), stops: [], isSample: opts.isSample ?? false, trainDetails: [], pass: null, expenses: [], bookings: [], createdAt: now(), updatedAt: now() };
     commit([t, ...all()], t.id);
     return t;
   },
@@ -221,6 +221,20 @@ export const tripActions = {
   removeTrainDetail(id: string, detailId: string) {
     const t = all().find((x) => x.id === id);
     if (t) this.update(id, { trainDetails: t.trainDetails.filter((d) => d.id !== detailId) });
+  },
+  saveExpense(id: string, e: Omit<Expense, "id"> & { id?: string }) {
+    const t = all().find((x) => x.id === id);
+    if (t) this.update(id, { expenses: [...t.expenses.filter((x) => x.id !== e.id), { ...e, id: e.id ?? uid() }] });
+  },
+  setExpenses(id: string, expenses: Expense[]) {
+    this.update(id, { expenses });
+  },
+  saveBooking(id: string, b: Omit<Booking, "id"> & { id?: string }) {
+    const t = all().find((x) => x.id === id);
+    if (t) this.update(id, { bookings: [...t.bookings.filter((x) => x.id !== b.id), { ...b, id: b.id ?? uid() }] });
+  },
+  setBookings(id: string, bookings: Booking[]) {
+    this.update(id, { bookings });
   },
   setPass(id: string, pass: PassRecord | null) {
     this.update(id, { pass });

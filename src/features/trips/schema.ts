@@ -32,6 +32,31 @@ export const passSchema = z.object({
   notes: z.string().max(500).default(""),
 });
 
+export const expenseCategories = ["transport", "accommodation", "food", "activities", "other"] as const;
+export const expenseSchema = z.object({
+  id: z.string(),
+  amount: z.number().min(0).max(1_000_000),
+  currency: z.enum(currencyValues),
+  category: z.enum(expenseCategories),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  description: z.string().max(200).default(""),
+  /** true = planned/estimated cost, false = actually paid. */
+  isEstimate: z.boolean().default(false),
+});
+
+export const bookingKinds = ["train", "accommodation", "activity", "pass", "other"] as const;
+export const bookingSchema = z.object({
+  id: z.string(),
+  kind: z.enum(bookingKinds),
+  title: z.string().trim().min(1).max(200),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal("")).default(""),
+  reference: z.string().max(100).default(""),
+  notes: z.string().max(1000).default(""),
+  /** Object path in the private "documents" bucket (signed-in users only). */
+  filePath: z.string().max(400).default(""),
+  fileName: z.string().max(200).default(""),
+});
+
 export const tripSchema = z.object({
   id: z.string(),
   name: z.string().trim().min(1).max(80),
@@ -45,6 +70,8 @@ export const tripSchema = z.object({
   isSample: z.boolean().default(false),
   trainDetails: z.array(trainDetailSchema).default([]),
   pass: passSchema.nullable().default(null),
+  expenses: z.array(expenseSchema).default([]),
+  bookings: z.array(bookingSchema).default([]),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -56,4 +83,8 @@ export type Trip = z.infer<typeof tripSchema>;
 export type TripInput = z.infer<typeof tripInputSchema>;
 export type TrainDetail = z.infer<typeof trainDetailSchema>;
 export type PassRecord = z.infer<typeof passSchema>;
+export type Expense = z.infer<typeof expenseSchema>;
+export type Booking = z.infer<typeof bookingSchema>;
+export type ExpenseCategory = (typeof expenseCategories)[number];
+export type BookingKind = (typeof bookingKinds)[number];
 export type Preference = (typeof preferenceValues)[number];

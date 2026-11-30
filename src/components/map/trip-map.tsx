@@ -118,6 +118,7 @@ export function TripMap({
       compact();
       map.on("resize", compact);
       map.on("load", () => {
+        el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
         tintStyle(map, locale);
         if (network?.length) {
           map.addSource("network", {

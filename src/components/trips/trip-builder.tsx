@@ -23,6 +23,8 @@ import { DayByDay } from "./day-by-day";
 import { ImprovePanel, useHours } from "./route-insights";
 import { TravelCard } from "./travel-card";
 import { PassSection } from "./pass-section";
+import { BudgetView } from "./budget-view";
+import { BookingsView } from "./bookings-view";
 import { edges } from "@/features/rail/network";
 import { CalendarDays, Clock } from "lucide-react";
 import { evaluate } from "@/features/rail/engine";
@@ -57,7 +59,7 @@ function Journey({ trip }: { trip: Trip }) {
   const j = t.journey;
   const router = useRouter();
   const [order, setOrder] = useState<Stop[]>(trip.stops);
-  const [mode, setMode] = useState<"route" | "days">("route");
+  const [mode, setMode] = useState<"route" | "days" | "budget" | "bookings">("route");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -126,7 +128,7 @@ function Journey({ trip }: { trip: Trip }) {
   return (
     <div className="lg:grid lg:grid-cols-[minmax(26rem,34rem)_1fr]">
       {/* Map – the journey, always in view */}
-      <div className="sticky top-16 z-10 h-[36svh] border-b border-line lg:order-2 lg:h-[calc(100svh-4rem)] lg:border-b-0 lg:border-l">
+      <div className={cn("sticky top-16 z-10 border-b border-line transition-[height] duration-500 lg:order-2 lg:h-[calc(100svh-4rem)] lg:border-b-0 lg:border-l", mode === "budget" || mode === "bookings" ? "h-[20svh]" : "h-[36svh]")}>
         <TripMap
           locale={locale}
           points={mapPoints}
@@ -199,16 +201,16 @@ function Journey({ trip }: { trip: Trip }) {
         </AnimatePresence>
 
         {/* Mode switch */}
-        <div className="mt-8 flex border-b border-line" role="tablist">
-          {(["route", "days"] as const).map((m) => (
+        <div className="mt-8 flex overflow-x-auto border-b border-line" role="tablist">
+          {(["route", "days", "budget", "bookings"] as const).map((m) => (
             <button
               key={m}
               role="tab"
               aria-selected={mode === m}
               onClick={() => setMode(m)}
-              className={cn("relative -mb-px px-1 pb-3 mr-6 font-serif text-xl transition-colors", mode === m ? "text-night" : "text-muted hover:text-night")}
+              className={cn("relative -mb-px mr-5 shrink-0 whitespace-nowrap px-1 pb-3 font-serif text-lg transition-colors sm:text-xl", mode === m ? "text-night" : "text-muted hover:text-night")}
             >
-              {m === "route" ? j.modeRoute : j.modeDays}
+              {m === "route" ? j.modeRoute : m === "days" ? j.modeDays : m === "budget" ? t.budget.tab : t.bookings.tab}
               {mode === m && <motion.span layoutId="mode-underline" className="absolute inset-x-0 -bottom-px h-0.5 bg-signal" />}
             </button>
           ))}
@@ -284,8 +286,12 @@ function Journey({ trip }: { trip: Trip }) {
             )}
             <PassSection trip={trip} travelDays={travelDays} tripDays={tripDays} />
           </section>
-        ) : (
+        ) : mode === "days" ? (
           <DayByDay trip={trip} route={route} onSelect={select} />
+        ) : mode === "budget" ? (
+          <BudgetView trip={trip} />
+        ) : (
+          <BookingsView trip={trip} />
         )}
 
         <div className="mt-16 border-t border-line pt-6">
