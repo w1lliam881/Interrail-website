@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../.
 const UA = { "User-Agent": "OnTheRailDataBuild/1.0 (open-data build script; low volume)" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function get(url, tries = 10) {
+async function get(url, tries = 6) {
   for (let i = 0; i < tries; i++) {
     const res = await fetch(url, { headers: { ...UA, Accept: "application/json" } });
     if (res.status === 429 || res.status >= 500) {
@@ -116,7 +116,7 @@ for (const [gi, group] of chunks(withQ, 50).entries()) await step(`wd-${gi}`, as
 const TYPES = "wd:Q33506 wd:Q207694 wd:Q570116 wd:Q23413 wd:Q2977 wd:Q16560 wd:Q22698 wd:Q174782 wd:Q12280 wd:Q16970 wd:Q839954 wd:Q4989906 wd:Q1107656 wd:Q6017969 wd:Q43501 wd:Q23397 wd:Q34038 wd:Q8502 wd:Q39614";
 cache.top ??= {};
 const pendingAround = catalog.filter((x) => out[x.id]?.lat && !cache.done[`around-${x.id}`]);
-for (const group of chunks(pendingAround, 8)) await step(`aroundg-${group.map((c) => c.id).join(",")}`, async () => {
+async function aroundGroup(group) {
   const blocks = group.map((c) => {
     const o = out[c.id];
     const radius = c.tags.includes("city") ? 4 : 10;
@@ -139,8 +139,17 @@ for (const group of chunks(pendingAround, 8)) await step(`aroundg-${group.map((c
     cache.top[c.id] = [...(by[c.id]?.values() ?? [])].sort((a, b) => b.sl - a.sl).slice(0, 8);
     cache.done[`around-${c.id}`] = true;
   }
+  save();
   await sleep(1500);
-});
+}
+for (const group of chunks(pendingAround, 3)) {
+  try {
+    await aroundGroup(group);
+  } catch {
+    for (const c of group) await aroundGroup([c]); // smaller query if the combined one times out
+  }
+  console.log("done around", group.map((c) => c.id).join(","));
+}
 // 5. Labels, coordinates and Wikipedia links for those places (batched entity lookups)
 cache.ent ??= {};
 const allQ = [...new Set(Object.values(cache.top).flat().map((x) => x.qid))].filter((q) => !cache.ent[q]);
