@@ -65,3 +65,13 @@ body {
 .otr-compact .otr-stop em { display: none; }
 .otr-compact .otr-stop.is-active em { display: inline; }
 @keyframes slide-progress { from { width: 0; } to { width: 100%; } }
+.otr-stop em { display: flex; flex-direction: column; line-height: 1.15; padding: 4px 7px; box-shadow: 0 1px 4px rgb(20 32 26 / 0.15); }
+.otr-stop em b { font: 600 12px/1.15 var(--font-inter), sans-serif; }
+.otr-stop em small { font: 400 10px/1.2 var(--font-inter), sans-serif; color: #66706a; }
+.otr-pill {
+  font: 500 11px/1 var(--font-inter), sans-serif; color: #14201a; background: #faf8f3; border: 1px solid #e2dfd5;
+  padding: 4px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 1px 4px rgb(20 32 26 / 0.12); cursor: pointer;
+}
+.otr-pill[data-night="true"] { background: #243d32; color: #f4f1ea; border-color: #243d32; }
+.otr-pill[data-rough="true"] { color: #c4552d; border-color: #c4552d; }
+.otr-compact .otr-pill { display: none; }

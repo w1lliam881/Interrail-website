@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, Reorder, useDragControls } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowUp, GripVertical, Minus, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, GripVertical, Minus, Plus, TrainFront, Trash2, X } from "lucide-react";
 import { formatDate, useI18n } from "@/i18n/provider";
 import { destinationById } from "@/features/destinations/data";
 import { dName } from "@/features/destinations/util";
@@ -20,9 +20,21 @@ import { DestinationPickerSheet } from "./destination-picker";
 import { TripForm } from "./trip-form";
 import { SampleBadge } from "./sample-badge";
 import { DayByDay } from "./day-by-day";
-import { ImprovePanel, LegInfo, MetricsLine } from "./route-insights";
+import { ImprovePanel, useHours } from "./route-insights";
+import { TravelCard } from "./travel-card";
+import { PassSection } from "./pass-section";
+import { edges } from "@/features/rail/network";
+import { CalendarDays, Clock } from "lucide-react";
 import { evaluate } from "@/features/rail/engine";
 import { Sparkles } from "lucide-react";
+
+const networkLines = edges.flatMap((e) => {
+  const a = destinationById[e.a], b = destinationById[e.b];
+  if (!a || !b) return [];
+  const line = { from: [a.lon, a.lat] as [number, number], to: [b.lon, b.lat] as [number, number] };
+  // Every corridor has day trains; corridors with a known night train get an extra night line.
+  return e.night ? [{ ...line, night: false }, { ...line, night: true }] : [{ ...line, night: false }];
+});
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
 
@@ -61,6 +73,19 @@ function Journey({ trip }: { trip: Trip }) {
   const cover = route[1]?.destination ?? route[0]?.destination;
   const end = tripEndDate({ ...trip, stops: order });
   const metrics = useMemo(() => evaluate([trip.originId, ...order.map((s) => s.destinationId)]), [trip.originId, order]);
+  const hours = useHours();
+  const travelDays = new Set(route.slice(1).map((p) => p.arrival)).size;
+  const tripDays = nights + 1;
+  const mapPoints = useMemo(
+    () => route.map((p, i) => ({ ...points[i], sub: i === 0 ? formatDate(p.arrival, locale, { day: "numeric", month: "short" }) : t.story.nights(p.nights) })),
+    [route, points, locale, t],
+  );
+  const mapLegs = useMemo(
+    () => metrics.legs.map((l) => ({ label: hours(l.minutes[0], l.minutes[1]).replace("≈ ", ""), night: l.night, rough: l.kind === "rough" })),
+    [metrics, hours],
+  );
+  const [net, setNet] = useState({ day: false, night: false });
+  const stale = trip.trainDetails.filter((d) => !metrics.legs.some((l) => l.from === d.fromId && l.to === d.toId));
 
   const applyOrder = (next: Stop[]) => {
     const before = trip.stops;
@@ -99,13 +124,37 @@ function Journey({ trip }: { trip: Trip }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:px-8">
+    <div className="lg:grid lg:grid-cols-[minmax(26rem,34rem)_1fr]">
       {/* Map – the journey, always in view */}
-      <div className="sticky top-16 z-10 h-[34svh] border-b border-line lg:order-2 lg:top-24 lg:mt-8 lg:h-[calc(100svh-8rem)] lg:rounded-sm lg:border">
-        <TripMap locale={locale} points={points} focus={selected} onSelect={select} ariaLabel={trip.name} approxLabel={t.story.approx} className="h-full w-full lg:rounded-sm" />
+      <div className="sticky top-16 z-10 h-[36svh] border-b border-line lg:order-2 lg:h-[calc(100svh-4rem)] lg:border-b-0 lg:border-l">
+        <TripMap
+          locale={locale}
+          points={mapPoints}
+          legs={mapLegs}
+          focus={selected}
+          onSelect={select}
+          ariaLabel={trip.name}
+          approxLabel={t.story.approx}
+          network={networkLines}
+          showNetwork={net}
+          className="h-full w-full"
+        />
+        <div className="absolute bottom-3 left-3 z-10 hidden items-center gap-1 rounded-full bg-paper/95 p-1 text-xs shadow-soft backdrop-blur sm:flex" role="group" aria-label={t.train.network.label}>
+          {(["day", "night"] as const).map((k) => (
+            <button
+              key={k}
+              onClick={() => setNet((n) => ({ ...n, [k]: !n[k] }))}
+              aria-pressed={net[k]}
+              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors", net[k] ? "bg-night text-white" : "text-ink hover:bg-night/5")}
+            >
+              <span className={cn("h-0.5 w-4", k === "day" ? "bg-sand" : "border-t-2 border-dashed border-forest-light bg-transparent")} aria-hidden />
+              {t.train.network[k]}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="px-4 pb-16 pt-6 sm:px-8 lg:order-1 lg:px-0 lg:pt-8">
+      <div className="px-4 pb-16 pt-6 sm:px-8 lg:order-1 lg:border-r lg:border-line lg:px-8 lg:pt-8">
         <Link href="/app/trips" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-night">
           <ArrowLeft className="size-4" aria-hidden /> {t.nav.trips}
         </Link>
@@ -114,12 +163,16 @@ function Journey({ trip }: { trip: Trip }) {
         <header className="relative mt-4 overflow-hidden rounded-sm bg-night text-white">
           {cover && <Photo id={cover.id} alt={dName(cover, locale)} sizes="(max-width: 1024px) 100vw, 50vw" className="absolute inset-0" />}
           <div className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/40 to-night/5" aria-hidden />
-          <div className="relative flex min-h-60 flex-col justify-end p-5 sm:min-h-72 sm:p-7">
+          <div className="relative flex min-h-52 flex-col justify-end p-5 sm:p-6">
             {trip.isSample && <SampleBadge light className="mb-3 self-start" />}
             <h1 className="font-serif text-4xl leading-[1.02] sm:text-5xl">{trip.name}</h1>
-            <p className="mt-3 text-white/75">
+            <p className="mt-2 text-white/80">
               {formatDate(trip.startDate, locale, { day: "numeric", month: "long" })} – {formatDate(end, locale, { day: "numeric", month: "long", year: "numeric" })}
-              <span className="text-white/65"> · {j.cities(order.length)} · {t.app.stats.nights(nights)}</span>
+            </p>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/75">
+              <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" aria-hidden /> {t.summary.days(tripDays)}</span>
+              <span className="inline-flex items-center gap-1.5"><TrainFront className="size-4" aria-hidden /> {t.summary.travelDays(travelDays)}</span>
+              {metrics.legs.length > 0 && <span className="inline-flex items-center gap-1.5"><Clock className="size-4" aria-hidden /> {t.summary.onTrain(hours(metrics.total[0], metrics.total[1]))}</span>}
             </p>
             <button onClick={() => setEditing((v) => !v)} className="mt-4 self-start text-sm text-white/80 underline decoration-white/30 underline-offset-4 hover:decoration-white">
               {j.edit}
@@ -165,10 +218,7 @@ function Journey({ trip }: { trip: Trip }) {
           <section className="mt-6" aria-label={j.modeRoute}>
             {order.length > 0 && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
-                <div>
-                  <MetricsLine m={metrics} />
-                  <p className="mt-0.5 text-xs text-muted">{t.engine.legend}</p>
-                </div>
+                <p className="max-w-[16rem] text-xs text-muted">{t.engine.legend}{metrics.longDays > 0 && <span className="text-signal"> · {t.engine.longDays(metrics.longDays)}</span>}</p>
                 {order.length >= 2 && (
                   <button onClick={() => setImproveOpen(true)} className="inline-flex items-center gap-1.5 rounded-full border border-night/20 px-3.5 py-1.5 text-sm font-medium text-night transition-colors hover:border-night">
                     <Sparkles className="size-3.5 text-signal" aria-hidden /> {t.engine.improve}
@@ -203,6 +253,7 @@ function Journey({ trip }: { trip: Trip }) {
                     onRemove={() => removeStop(s)}
                     tripId={trip.id}
                     prevId={i === 0 ? trip.originId : order[i - 1].destinationId}
+                    trip={trip}
                   />
                 ))}
               </AnimatePresence>
@@ -217,6 +268,21 @@ function Journey({ trip }: { trip: Trip }) {
               <Plus className="size-4" aria-hidden /> {t.app.builder.add}
             </Button>
             {trip.isSample && <p className="mt-3 max-w-md text-sm text-muted">{t.sampleNote}</p>}
+            {stale.length > 0 && (
+              <div className="mt-8 rounded-md border border-sand/60 bg-sand/10 p-4">
+                <p className="font-medium text-night">{t.train.stale}</p>
+                <p className="mt-1 text-sm text-ink/75">{t.train.staleBody}</p>
+                <ul className="mt-3 space-y-1 text-sm">
+                  {stale.map((d) => (
+                    <li key={d.id} className="flex items-center justify-between gap-3">
+                      <span>{dName(destinationById[d.fromId], locale)} → {dName(destinationById[d.toId], locale)} · {formatDate(d.date, locale, { day: "numeric", month: "short" })} {d.departs}</span>
+                      <button onClick={() => tripActions.removeTrainDetail(trip.id, d.id)} className="text-muted hover:text-signal">{t.train.remove}</button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <PassSection trip={trip} travelDays={travelDays} tripDays={tripDays} />
           </section>
         ) : (
           <DayByDay trip={trip} route={route} onSelect={select} />
@@ -264,10 +330,10 @@ function RouteRow({ point, label, sub, selected, onSelect, refCb }: {
 }
 
 function StopRow({
-  stop, index, count, point, selected, onSelect, refCb, onDragEnd, onMove, onRemove, tripId, prevId,
+  stop, index, count, point, selected, onSelect, refCb, onDragEnd, onMove, onRemove, tripId, prevId, trip,
 }: {
   stop: Stop; index: number; count: number; point?: RoutePoint; selected: boolean; onSelect: () => void;
-  refCb: (el: HTMLElement | null) => void; onDragEnd: () => void; onMove: (dir: -1 | 1) => void; onRemove: () => void; tripId: string; prevId: string;
+  refCb: (el: HTMLElement | null) => void; onDragEnd: () => void; onMove: (dir: -1 | 1) => void; onRemove: () => void; tripId: string; prevId: string; trip: Trip;
 }) {
   const { t, locale } = useI18n();
   const b = t.app.builder;
@@ -296,7 +362,7 @@ function StopRow({
       className="group relative list-none"
     >
       <span className="absolute bottom-0 left-[8px] top-0 w-0.5 bg-night/80" aria-hidden />
-      <LegInfo from={prevId} to={stop.destinationId} />
+      <TravelCard trip={trip} from={prevId} to={stop.destinationId} date={point.arrival} />
       <div className={cn("relative flex items-center gap-3 rounded-sm py-3 pl-1 pr-1 transition-colors sm:gap-4", selected ? "bg-paper" : "hover:bg-paper/60")}>
         <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white transition-colors", selected ? "bg-signal" : "bg-night")} aria-hidden>
           {index + 1}

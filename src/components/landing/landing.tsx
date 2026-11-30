@@ -27,6 +27,8 @@ const sampleTrip: Trip = {
   preferences: [],
   stops: sampleRoute.stops.map((s, i) => ({ id: String(i), note: "", ...s })),
   isSample: true,
+  trainDetails: [],
+  pass: null,
   createdAt: "",
   updatedAt: "",
 };

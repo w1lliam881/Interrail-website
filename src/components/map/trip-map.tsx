@@ -6,7 +6,9 @@ import type { GeoJSONSource, Map as MLMap, Marker } from "maplibre-gl";
 import { routeGeometry } from "@/features/trips/route";
 import { cn } from "@/lib/utils";
 
-export type MapPoint = { lat: number; lon: number; label: string };
+export type MapPoint = { lat: number; lon: number; label: string; sub?: string };
+export type MapLeg = { label: string; night?: boolean; rough?: boolean };
+export type NetworkLine = { from: [number, number]; to: [number, number]; night: boolean };
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 const C = { paper: "#EFEBE1", water: "#C9D6D0", line: "#243D32", signal: "#C4552D", sand: "#D9B98C" };
@@ -58,6 +60,9 @@ export function TripMap({
   locale = "sv",
   controlsTop = false,
   onSelect,
+  legs,
+  network,
+  showNetwork,
 }: {
   points: MapPoint[];
   focus?: number | null;
@@ -70,7 +75,13 @@ export function TripMap({
   controlsTop?: boolean;
   /** Called with the point index when a marker is clicked. */
   onSelect?: (index: number) => void;
+  /** Labels shown at the middle of each leg (length = points - 1). */
+  legs?: MapLeg[];
+  /** Optional rail network drawn underneath the route. */
+  network?: NetworkLine[];
+  showNetwork?: { day: boolean; night: boolean };
 }) {
+  const pillsRef = useRef<Marker[]>([]);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const focusRef = useRef(focus);
@@ -81,7 +92,7 @@ export function TripMap({
   const trainRef = useRef<Marker | null>(null);
   const rafRef = useRef<number>(0);
   const readyRef = useRef(false);
-  const key = points.map((p) => `${p.lat},${p.lon}`).join("|");
+  const key = points.map((p) => `${p.lat},${p.lon},${p.label},${p.sub ?? ""}`).join("|") + "#" + (legs ?? []).map((l) => l.label + (l.night ? "n" : "")).join("|");
 
   // Create the map once.
   useEffect(() => {
@@ -108,6 +119,17 @@ export function TripMap({
       map.on("resize", compact);
       map.on("load", () => {
         tintStyle(map, locale);
+        if (network?.length) {
+          map.addSource("network", {
+            type: "geojson",
+            data: {
+              type: "FeatureCollection",
+              features: network.map((n) => ({ type: "Feature", properties: { night: n.night }, geometry: { type: "LineString", coordinates: [n.from, n.to] } })),
+            },
+          });
+          map.addLayer({ id: "network-day", type: "line", source: "network", filter: ["==", ["get", "night"], false], paint: { "line-color": C.sand, "line-width": 2, "line-opacity": 0.75 } });
+          map.addLayer({ id: "network-night", type: "line", source: "network", filter: ["==", ["get", "night"], true], paint: { "line-color": "#365A47", "line-width": 2, "line-dasharray": [2, 1.5], "line-opacity": 0.8 } });
+        }
         map.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({ id: "route-casing", type: "line", source: "route", paint: { "line-color": "#fff", "line-width": 7, "line-opacity": 0.9 }, layout: { "line-cap": "round", "line-join": "round" } });
         map.addLayer({ id: "route-line", type: "line", source: "route", paint: { "line-color": C.line, "line-width": 3 }, layout: { "line-cap": "round", "line-join": "round" } });
@@ -143,11 +165,24 @@ export function TripMap({
         const node = document.createElement("div");
         node.className = "otr-stop";
         node.dataset.origin = i === 0 ? "true" : "false";
-        node.innerHTML = `<span>${i === 0 ? "" : i}</span><em>${p.label.replace(/[<>&]/g, "")}</em>`;
+        const esc = (x: string) => x.replace(/[<>&]/g, "");
+        node.innerHTML = `<span>${i === 0 ? "" : i}</span><em><b>${esc(p.label)}</b>${p.sub ? `<small>${esc(p.sub)}</small>` : ""}</em>`;
         node.addEventListener("click", () => onSelectRef.current?.(i));
         if (onSelectRef.current) node.style.cursor = "pointer";
         if (focusRef.current === i) node.classList.add("is-active");
         return new maplibre.Marker({ element: node }).setLngLat([p.lon, p.lat]).addTo(map);
+      });
+
+      pillsRef.current.forEach((m) => m.remove());
+      pillsRef.current = (legs ?? []).slice(0, Math.max(0, points.length - 1)).map((l, i) => {
+        const a = points[i], z = points[i + 1];
+        const node = document.createElement("div");
+        node.className = "otr-pill";
+        if (l.night) node.dataset.night = "true";
+        if (l.rough) node.dataset.rough = "true";
+        node.textContent = l.label;
+        node.addEventListener("click", () => onSelectRef.current?.(i + 1));
+        return new maplibre.Marker({ element: node }).setLngLat([(a.lon + z.lon) / 2, (a.lat + z.lat) / 2]).addTo(map);
       });
 
       if (points.length) {
@@ -199,6 +234,20 @@ export function TripMap({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, locale]);
+
+  // Toggle rail network layers.
+  useEffect(() => {
+    const apply = () => {
+      const map = mapRef.current;
+      if (!map || !readyRef.current) return false;
+      for (const [id, on] of [["network-day", showNetwork?.day], ["network-night", showNetwork?.night]] as const)
+        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+      return true;
+    };
+    if (apply()) return;
+    const t = setInterval(() => apply() && clearInterval(t), 150);
+    return () => clearInterval(t);
+  }, [showNetwork?.day, showNetwork?.night]);
 
   // Fly to a focused stop (used by the scroll story).
   useEffect(() => {

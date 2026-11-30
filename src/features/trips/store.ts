@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase/client";
-import { tripSchema, type Stop, type Trip, type TripInput } from "./schema";
+import { tripSchema, type PassRecord, type Stop, type TrainDetail, type Trip, type TripInput } from "./schema";
 import { deleteTrip, fetchTrips, saveTrip } from "./remote";
 
 const KEY = "otr.trips.v1";
@@ -184,7 +184,7 @@ const all = () => read() ?? [];
 
 export const tripActions = {
   create(input: TripInput, opts: { isSample?: boolean } = {}): Trip {
-    const t: Trip = { ...input, id: uid(), stops: [], isSample: opts.isSample ?? false, createdAt: now(), updatedAt: now() };
+    const t: Trip = { ...input, id: uid(), stops: [], isSample: opts.isSample ?? false, trainDetails: [], pass: null, createdAt: now(), updatedAt: now() };
     commit([t, ...all()], t.id);
     return t;
   },
@@ -210,6 +210,20 @@ export const tripActions = {
   removeStop(id: string, stopId: string) {
     const t = all().find((x) => x.id === id);
     if (t) this.update(id, { stops: t.stops.filter((s) => s.id !== stopId) });
+  },
+  /** Saves (adds or replaces) the user's own details for the train between two places. */
+  saveTrainDetail(id: string, detail: Omit<TrainDetail, "id"> & { id?: string }) {
+    const t = all().find((x) => x.id === id);
+    if (!t) return;
+    const rest = t.trainDetails.filter((d) => d.id !== detail.id && !(d.fromId === detail.fromId && d.toId === detail.toId));
+    this.update(id, { trainDetails: [...rest, { ...detail, id: detail.id ?? uid() }] });
+  },
+  removeTrainDetail(id: string, detailId: string) {
+    const t = all().find((x) => x.id === id);
+    if (t) this.update(id, { trainDetails: t.trainDetails.filter((d) => d.id !== detailId) });
+  },
+  setPass(id: string, pass: PassRecord | null) {
+    this.update(id, { pass });
   },
   reorderStops(id: string, stops: Stop[]) {
     this.update(id, { stops });

@@ -10,6 +10,28 @@ export const stopSchema = z.object({
   note: z.string().max(500).default(""),
 });
 
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).or(z.literal(""));
+
+/** Train details the user entered themselves (e.g. from their booking) – shown as confirmed by the user. */
+export const trainDetailSchema = z.object({
+  id: z.string(),
+  fromId: z.string(),
+  toId: z.string(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  departs: time.default(""),
+  arrives: time.default(""),
+  operator: z.string().max(60).default(""),
+  trainNumber: z.string().max(30).default(""),
+  reservation: z.enum(["", "booked", "not_needed", "todo"]).default(""),
+  bookingRef: z.string().max(60).default(""),
+});
+
+export const passSchema = z.object({
+  type: z.string().max(40),
+  validFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal("")).default(""),
+  notes: z.string().max(500).default(""),
+});
+
 export const tripSchema = z.object({
   id: z.string(),
   name: z.string().trim().min(1).max(80),
@@ -21,6 +43,8 @@ export const tripSchema = z.object({
   stops: z.array(stopSchema).max(40),
   /** Sample trips are clearly labelled in the UI. */
   isSample: z.boolean().default(false),
+  trainDetails: z.array(trainDetailSchema).default([]),
+  pass: passSchema.nullable().default(null),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -30,4 +54,6 @@ export const tripInputSchema = tripSchema.pick({ name: true, startDate: true, or
 export type Stop = z.infer<typeof stopSchema>;
 export type Trip = z.infer<typeof tripSchema>;
 export type TripInput = z.infer<typeof tripInputSchema>;
+export type TrainDetail = z.infer<typeof trainDetailSchema>;
+export type PassRecord = z.infer<typeof passSchema>;
 export type Preference = (typeof preferenceValues)[number];
