@@ -115,23 +115,31 @@ for (const [gi, group] of chunks(withQ, 50).entries()) await step(`wd-${gi}`, as
 //    demolished/closed ones, ranked by the number of Wikipedia articles about them.
 const TYPES = "wd:Q33506 wd:Q207694 wd:Q570116 wd:Q23413 wd:Q2977 wd:Q16560 wd:Q22698 wd:Q174782 wd:Q12280 wd:Q16970 wd:Q839954 wd:Q4989906 wd:Q1107656 wd:Q6017969 wd:Q43501 wd:Q23397 wd:Q34038 wd:Q8502 wd:Q39614";
 cache.top ??= {};
-for (const c of catalog.filter((x) => out[x.id]?.lat)) await step(`around-${c.id}`, async () => {
-  const o = out[c.id];
-  const radius = c.tags.includes("city") ? 4 : 10;
-  const sparql = `SELECT ?item ?type ?sl WHERE {
-    SERVICE wikibase:around { ?item wdt:P625 ?loc . bd:serviceParam wikibase:center "Point(${o.lon} ${o.lat})"^^geo:wktLiteral ; wikibase:radius "${radius}" . }
+const pendingAround = catalog.filter((x) => out[x.id]?.lat && !cache.done[`around-${x.id}`]);
+for (const group of chunks(pendingAround, 8)) await step(`aroundg-${group.map((c) => c.id).join(",")}`, async () => {
+  const blocks = group.map((c) => {
+    const o = out[c.id];
+    const radius = c.tags.includes("city") ? 4 : 10;
+    return `{ SERVICE wikibase:around { ?item wdt:P625 ?loc . bd:serviceParam wikibase:center "Point(${o.lon} ${o.lat})"^^geo:wktLiteral ; wikibase:radius "${radius}" . } BIND("${c.id}" AS ?dest) }`;
+  });
+  const sparql = `SELECT ?dest ?item ?type ?sl WHERE {
+    ${blocks.join(" UNION ")}
     ?item wdt:P31 ?type ; wikibase:sitelinks ?sl . VALUES ?type { ${TYPES} }
     FILTER(?sl >= 12) FILTER NOT EXISTS { ?item wdt:P576 [] } FILTER NOT EXISTS { ?item wdt:P3999 [] }
-  } ORDER BY DESC(?sl) LIMIT 30`;
+  }`;
   const d = await get("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(sparql));
-  const seen = new Map();
+  const by = {};
   for (const b of d.results.bindings) {
     const qid = b.item.value.split("/").pop();
-    if (qid === o.qid || seen.has(qid)) continue;
-    seen.set(qid, { qid, sl: Number(b.sl.value), type: b.type.value.split("/").pop() });
+    const dest = b.dest.value;
+    if (qid === out[dest].qid) continue;
+    (by[dest] ??= new Map()).set(qid, { qid, sl: Number(b.sl.value), type: b.type.value.split("/").pop() });
   }
-  cache.top[c.id] = [...seen.values()].slice(0, 8);
-  await sleep(700);
+  for (const c of group) {
+    cache.top[c.id] = [...(by[c.id]?.values() ?? [])].sort((a, b) => b.sl - a.sl).slice(0, 8);
+    cache.done[`around-${c.id}`] = true;
+  }
+  await sleep(1500);
 });
 // 5. Labels, coordinates and Wikipedia links for those places (batched entity lookups)
 cache.ent ??= {};

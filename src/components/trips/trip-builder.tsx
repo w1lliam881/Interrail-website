@@ -28,6 +28,8 @@ import { BookingsView } from "./bookings-view";
 import { SavedRoutes } from "./saved-routes";
 import { TripMenu } from "./trip-menu";
 import { edges } from "@/features/rail/network";
+import { validateRoute } from "@/features/route/candidates";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { CalendarDays, Clock } from "lucide-react";
 import { evaluate } from "@/features/rail/engine";
 import { Sparkles } from "lucide-react";
@@ -89,6 +91,8 @@ function Journey({ trip }: { trip: Trip }) {
     [metrics, hours],
   );
   const [net, setNet] = useState({ day: false, night: false });
+  const [bigMap, setBigMap] = useState(false);
+  const issues = validateRoute(trip.originId, order, trip.startDate);
   const stale = trip.trainDetails.filter((d) => !metrics.legs.some((l) => l.from === d.fromId && l.to === d.toId));
 
   const applyOrder = (next: Stop[]) => {
@@ -130,7 +134,7 @@ function Journey({ trip }: { trip: Trip }) {
   return (
     <div className="lg:grid lg:grid-cols-[minmax(26rem,34rem)_1fr]">
       {/* Map – the journey, always in view */}
-      <div className={cn("sticky top-16 z-10 border-b border-line transition-[height] duration-500 lg:order-2 lg:h-[calc(100svh-4rem)] lg:border-b-0 lg:border-l", mode === "budget" || mode === "bookings" ? "h-[20svh]" : "h-[36svh]")}>
+      <div className={cn("sticky top-16 z-10 border-b border-line transition-[height] duration-500 lg:order-2 lg:h-[calc(100svh-4rem)] lg:border-b-0 lg:border-l", bigMap ? "h-[72svh]" : mode === "budget" || mode === "bookings" ? "h-[20svh]" : "h-[36svh]")}>
         <TripMap
           locale={locale}
           points={mapPoints}
@@ -143,7 +147,14 @@ function Journey({ trip }: { trip: Trip }) {
           showNetwork={net}
           className="h-full w-full"
         />
-        <div className="absolute bottom-3 left-3 z-10 hidden items-center gap-1 rounded-full bg-paper/95 p-1 text-xs shadow-soft backdrop-blur sm:flex" role="group" aria-label={t.train.network.label}>
+        <button
+          onClick={() => setBigMap((v) => !v)}
+          aria-pressed={bigMap}
+          className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-paper/95 px-3 py-1.5 text-xs text-ink shadow-soft lg:hidden"
+        >
+          {bigMap ? <Minimize2 className="size-3.5" aria-hidden /> : <Maximize2 className="size-3.5" aria-hidden />} {bigMap ? t.checks.smallerMap : t.checks.biggerMap}
+        </button>
+        <div className="absolute bottom-3 right-12 z-10 hidden items-center gap-1 rounded-full bg-paper/95 p-1 text-xs shadow-soft backdrop-blur sm:flex" role="group" aria-label={t.train.network.label}>
           {(["day", "night"] as const).map((k) => (
             <button
               key={k}
@@ -221,6 +232,11 @@ function Journey({ trip }: { trip: Trip }) {
 
         {mode === "route" ? (
           <section className="mt-6" aria-label={j.modeRoute}>
+            {issues.length > 0 && (
+              <ul className="mb-5 space-y-1 rounded-md border border-sand/60 bg-sand/10 p-3 text-sm text-ink" role="status">
+                {issues.map((x) => <li key={x}>{t.checks[x]}</li>)}
+              </ul>
+            )}
             {order.length > 0 && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
                 <p className="max-w-[16rem] text-xs text-muted">{t.engine.legend}{metrics.longDays > 0 && <span className="text-signal"> · {t.engine.longDays(metrics.longDays)}</span>}</p>
