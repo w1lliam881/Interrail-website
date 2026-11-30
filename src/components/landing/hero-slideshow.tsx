@@ -83,7 +83,7 @@ export function HeroSlideshow({ slides, labels }: { slides: Slide[]; labels: { p
       <div className="absolute bottom-4 right-4 z-10 flex flex-col items-end gap-2 sm:bottom-6 sm:right-8">
         <p className="meta hidden text-right text-white/60 sm:block" aria-live="polite">
           {current.caption}
-          {p && <span className="text-white/40"> · {labels.credit}: {p.artist}</span>}
+          {p && <span className="text-white/60"> · {labels.credit}: {p.artist}</span>}
         </p>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5" role="group">

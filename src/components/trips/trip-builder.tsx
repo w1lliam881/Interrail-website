@@ -374,9 +374,9 @@ function StopRow({
           {index + 1}
         </span>
         <button onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-3 text-left sm:gap-4">
-          <Photo id={d.id} alt="" className="size-14 shrink-0 sm:size-16 [&>div]:rounded-sm" sizes="64px" />
+          <Photo id={d.id} alt="" className="size-12 shrink-0 sm:size-14 [&>div]:rounded-sm" sizes="56px" />
           <span className="min-w-0">
-            <span className="block truncate font-serif text-2xl leading-tight text-night">{name}</span>
+            <span className="block font-serif text-xl leading-tight text-night [overflow-wrap:anywhere] sm:text-2xl">{name}</span>
             <span className="block text-sm text-muted">{dates}</span>
           </span>
         </button>

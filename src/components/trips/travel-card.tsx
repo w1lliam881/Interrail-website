@@ -132,7 +132,7 @@ function TrainForm({ initial, onSave, onCancel, onRemove }: {
     >
       <p className="mb-3 text-xs text-muted">{tr.hint}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <label className="text-xs text-muted">{t.app.form.start}<input type="date" className={field} value={v.date} onChange={(e) => set("date", e.target.value)} required /></label>
+        <label className="text-xs text-muted">{t.budget.date}<input type="date" className={field} value={v.date} onChange={(e) => set("date", e.target.value)} required /></label>
         <label className="text-xs text-muted">{tr.departs}<input type="time" className={field} value={v.departs} onChange={(e) => set("departs", e.target.value)} /></label>
         <label className="text-xs text-muted">{tr.arrives}<input type="time" className={field} value={v.arrives} onChange={(e) => set("arrives", e.target.value)} /></label>
         <label className="text-xs text-muted">{tr.operator}<input className={field} maxLength={60} value={v.operator} onChange={(e) => set("operator", e.target.value)} /></label>

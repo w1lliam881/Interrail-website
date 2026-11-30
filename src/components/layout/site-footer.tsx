@@ -13,7 +13,7 @@ export function SiteFooter() {
         <div className="space-y-3">
           <Logo light />
           <p className="max-w-md text-sm">{t.footer.disclaimer}</p>
-          <p className="meta text-white/45">{t.footer.map}</p>
+          <p className="meta text-white/60">{t.footer.map}</p>
         </div>
         <nav className="flex flex-col gap-2 text-sm md:items-end" aria-label={t.a11y.footerNav}>
           <Link href="/app" className="hover:text-white">{t.nav.openApp}</Link>

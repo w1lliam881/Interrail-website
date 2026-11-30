@@ -5,7 +5,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   return (
     <>
       <SiteHeader overlay />
-      <main>{children}</main>
+      <main id="main">{children}</main>
       <SiteFooter />
     </>
   );

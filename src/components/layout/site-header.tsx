@@ -37,6 +37,8 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   ];
 
   return (
+    <>
+    <a href="#main" className="sr-only z-[80] rounded-full bg-night px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-3">{t.a11y.skip}</a>
     <header
       className={cn(
         "inset-x-0 top-0 z-40 transition-colors duration-500",
@@ -83,5 +85,6 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       </div>
       <ImportBanner />
     </header>
+    </>
   );
 }

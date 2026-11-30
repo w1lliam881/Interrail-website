@@ -53,7 +53,7 @@ export default function DiscoverPage() {
           <h1 className="mt-2 max-w-4xl font-serif text-[clamp(2.75rem,7vw,5.75rem)] leading-[0.95]">{lead.title[locale]}</h1>
           <p className="mt-5 max-w-xl text-lg text-white/80">{lead.intro[locale]}</p>
           <p className="mt-4 text-white/60">{lead.destinations.map((id) => dName(destinationById[id], locale)).join(" · ")}</p>
-          <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-signal px-6 py-3.5 font-medium hover:bg-[#ad4824]">
+          <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-signal px-6 py-3.5 font-medium hover:bg-[#9c3f1e]">
             {dc.makeTrip} <ArrowRight className="size-4" aria-hidden />
           </button>
         </div>

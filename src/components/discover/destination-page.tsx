@@ -67,13 +67,13 @@ export function DestinationPage({ id }: { id: string }) {
                     tripActions.addStop(trip.id, id);
                     toast(dc.added(name, trip.name), { actionLabel: dc.viewTrip, action: () => router.push(`/app/trips/${trip.id}`) });
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-3 text-sm font-medium text-white hover:bg-[#ad4824]"
+                  className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-3 text-sm font-medium text-white hover:bg-[#9c3f1e]"
                 >
                   <Plus className="size-4" aria-hidden /> {dc.addToTrip(trip.name)}
                 </button>
               )
             ) : (
-              <Link href={`/app/trips/new?add=${id}`} className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-3 text-sm font-medium text-white hover:bg-[#ad4824]">
+              <Link href={`/app/trips/new?add=${id}`} className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-3 text-sm font-medium text-white hover:bg-[#9c3f1e]">
                 {dc.startTrip} <ArrowRight className="size-4" aria-hidden />
               </Link>
             )}

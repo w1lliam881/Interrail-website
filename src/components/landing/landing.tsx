@@ -51,7 +51,7 @@ function Reveal({ children, className, delay = 0 }: { children: React.ReactNode;
 }
 
 const Kicker = ({ children, light }: { children: React.ReactNode; light?: boolean }) => (
-  <p className={`meta mb-4 flex items-center gap-3 ${light ? "text-sand" : "text-signal"}`}>
+  <p className={`meta mb-4 flex items-center gap-3 ${light ? "text-sand" : "text-[#9c3f1e]"}`}>
     <span className="h-px w-8 bg-current" aria-hidden />
     {children}
   </p>
@@ -90,7 +90,7 @@ export function Landing() {
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">{t.hero.body}</p>
             <div className="mt-8 flex flex-wrap items-center gap-5">
-              <Link href="/app" className="group inline-flex items-center gap-2 rounded-full bg-signal px-6 py-3.5 font-medium text-white transition-colors hover:bg-[#ad4824]">
+              <Link href="/app" className="group inline-flex items-center gap-2 rounded-full bg-signal px-6 py-3.5 font-medium text-white transition-colors hover:bg-[#9c3f1e]">
                 {t.hero.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
               <a href="#route" className="inline-flex items-center gap-2 text-white/85 underline-offset-4 hover:underline">
@@ -105,18 +105,23 @@ export function Landing() {
       <section className="bg-night text-white" aria-label={t.board.title}>
         <div className="mx-auto max-w-7xl px-4 pb-14 sm:px-8">
           <div className="border-t border-white/15 pt-6">
-            <div className="meta grid grid-cols-[5rem_1fr_4rem] gap-4 pb-3 text-white/45 sm:grid-cols-[8rem_1fr_6rem]">
+            <div className="meta grid grid-cols-[5rem_1fr_4rem] gap-4 pb-3 text-white/65 sm:grid-cols-[8rem_1fr_6rem]">
               <span>{t.board.depart}</span><span>{t.board.stop}</span><span className="text-right">{t.board.nights}</span>
             </div>
             <ul>
               {route.slice(1).map((p, i) => (
-                <Reveal key={p.destination.id} delay={i * 0.06}>
-                  <li className="grid grid-cols-[5rem_1fr_4rem] items-baseline gap-4 border-t border-white/10 py-3 font-mono text-sm sm:grid-cols-[8rem_1fr_6rem] sm:text-base">
+                <motion.li
+                  key={p.destination.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: i * 0.06 }}
+                  className="grid grid-cols-[5rem_1fr_4rem] items-baseline gap-4 border-t border-white/10 py-3 font-mono text-sm sm:grid-cols-[8rem_1fr_6rem] sm:text-base"
+                >
                     <span className="text-sand">{formatDate(p.arrival, locale, { day: "2-digit", month: "short" })}</span>
-                    <span className="truncate uppercase tracking-wider">{dName(p.destination, locale)} <span className="text-white/40">· {dCountry(p.destination, locale)}</span></span>
+                    <span className="truncate uppercase tracking-wider">{dName(p.destination, locale)} <span className="text-white/60">· {dCountry(p.destination, locale)}</span></span>
                     <span className="text-right text-white/80">{String(p.nights).padStart(2, "0")}</span>
-                  </li>
-                </Reveal>
+                </motion.li>
               ))}
             </ul>
           </div>
@@ -221,7 +226,7 @@ export function Landing() {
             <ul className="mt-8 space-y-3 border-t border-night/15 pt-6">
               {t.product.points.map((pt, i) => (
                 <li key={pt} className="flex gap-4 text-ink">
-                  <span className="meta mt-1 text-signal">0{i + 1}</span>
+                  <span className="meta mt-1 text-[#9c3f1e]">0{i + 1}</span>
                   {pt}
                 </li>
               ))}

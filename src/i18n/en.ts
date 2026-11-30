@@ -372,8 +372,17 @@ export const en: Dictionary = {
     errors: { too_large: "The file is larger than 10 MB.", type: "PDF or images only (JPG, PNG, WebP, HEIC).", generic: "Upload failed. Please try again.", title: "Give the booking a title." },
     privacy: "Files are private: only you can open them, via links that expire after one minute.",
   },
+  errors: {
+    notFoundTitle: "This track ends here.",
+    notFoundBody: "The page doesn't exist, or it has moved.",
+    errorTitle: "Something went wrong along the way.",
+    errorBody: "Please try again. Your trips are saved.",
+    retry: "Try again",
+    home: "Back to home",
+  },
   tags: { city: "Big city", coast: "Coast", mountains: "Mountains", culture: "Culture", food: "Food", nightlife: "Nightlife" },
   sampleTripName: "Summer through Central Europe",
-  a11y: { mainNav: "Main menu", appNav: "App navigation", footerNav: "Footer", close: "Close" },
+  offline: "You're offline – showing what was last saved on this device.",
+  a11y: { skip: "Skip to content", mainNav: "Main menu", appNav: "App navigation", footerNav: "Footer", close: "Close" },
   language: "Language",
 };

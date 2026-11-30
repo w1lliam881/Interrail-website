@@ -13,6 +13,9 @@ import { tripSchema, type Booking, type Expense, type PassRecord, type Stop, typ
 import { deleteTrip, fetchTrips, saveTrip } from "./remote";
 
 const KEY = "otr.trips.v1";
+/** Offline copy of a signed-in user's trips on their own device; removed on sign-out. */
+const remoteCacheKey = (userId: string) => `otr.offline.${userId}`;
+let currentUser: string | null = null;
 type Mode = "local" | "remote";
 export type SyncState = "idle" | "saving" | "error";
 
@@ -87,9 +90,17 @@ function persistRemote(id: string) {
   setSync("saving");
 }
 
+function saveOfflineCopy(trips: Trip[]) {
+  if (!currentUser) return;
+  try {
+    localStorage.setItem(remoteCacheKey(currentUser), JSON.stringify(trips));
+  } catch {}
+}
+
 function commit(trips: Trip[], changedId?: string, deletedId?: string) {
   cache = trips;
   emit();
+  if (mode === "remote") saveOfflineCopy(trips);
   if (mode === "local") return writeLocal(trips);
   if (changedId) persistRemote(changedId);
   if (deletedId) {
@@ -104,6 +115,12 @@ function commit(trips: Trip[], changedId?: string, deletedId?: string) {
 export async function setTripBackend(userId: string | null) {
   const next: Mode = userId ? "remote" : "local";
   if (next === "local") {
+    if (currentUser) {
+      try {
+        localStorage.removeItem(remoteCacheKey(currentUser));
+      } catch {}
+    }
+    currentUser = null;
     mode = "local";
     cache = readLocal();
     known.clear();
@@ -111,6 +128,7 @@ export async function setTripBackend(userId: string | null) {
     return;
   }
   mode = "remote";
+  currentUser = userId;
   cache = null;
   emit();
   const sb = getSupabase();
@@ -120,9 +138,18 @@ export async function setTripBackend(userId: string | null) {
     known.clear();
     trips.forEach((t) => known.add(t.id));
     cache = trips;
+    saveOfflineCopy(trips);
     setSync("idle");
   } catch {
-    cache = [];
+    // Offline or unreachable: show the last copy saved on this device, if any.
+    try {
+      const raw = localStorage.getItem(remoteCacheKey(userId!));
+      const parsed = z.array(tripSchema).safeParse(raw ? JSON.parse(raw) : []);
+      cache = parsed.success ? parsed.data : [];
+      cache.forEach((t) => known.add(t.id));
+    } catch {
+      cache = [];
+    }
     setSync("error");
   }
   emit();

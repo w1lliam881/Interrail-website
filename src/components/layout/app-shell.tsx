@@ -29,7 +29,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh">
       <SiteHeader />
-      <main className="pb-24 md:pb-16">{children}</main>
+      <main id="main" className="pb-24 md:pb-16">{children}</main>
       <nav
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-line bg-paper/95 backdrop-blur-md md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}

@@ -10,7 +10,7 @@
   --color-sage: #78947a;
   --color-mint: #d8e2d4;
   --color-sand: #d9b98c;
-  --color-signal: #c4552d;
+  --color-signal: #b34a25;
   --color-ink: #26352d;
   --color-muted: #66706a;
   --color-line: #e2dfd5;
@@ -49,10 +49,10 @@ body {
   font: 500 12px/1 var(--font-sans); font-style: normal; color: #14201a; background: rgb(250 248 243 / 0.9);
   padding: 3px 6px; border-radius: 6px; white-space: nowrap;
 }
-.otr-stop.is-active span { background: #c4552d; transform: scale(1.25); }
+.otr-stop.is-active span { background: #b34a25; transform: scale(1.25); }
 .otr-train {
   display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px;
-  background: #c4552d; color: #fff; border: 2px solid #fff; box-shadow: 0 3px 10px rgb(196 85 45 / 0.45);
+  background: #b34a25; color: #fff; border: 2px solid #fff; box-shadow: 0 3px 10px rgb(196 85 45 / 0.45);
 }
 .maplibregl-ctrl-attrib { font-size: 10px; }
 
@@ -73,5 +73,5 @@ body {
   padding: 4px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 1px 4px rgb(20 32 26 / 0.12); cursor: pointer;
 }
 .otr-pill[data-night="true"] { background: #243d32; color: #f4f1ea; border-color: #243d32; }
-.otr-pill[data-rough="true"] { color: #c4552d; border-color: #c4552d; }
+.otr-pill[data-rough="true"] { color: #b34a25; border-color: #b34a25; }
 .otr-compact .otr-pill { display: none; }

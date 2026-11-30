@@ -11,7 +11,7 @@ export type MapLeg = { label: string; night?: boolean; rough?: boolean };
 export type NetworkLine = { from: [number, number]; to: [number, number]; night: boolean };
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
-const C = { paper: "#EFEBE1", water: "#C9D6D0", line: "#243D32", signal: "#C4552D", sand: "#D9B98C" };
+const C = { paper: "#EFEBE1", water: "#C9D6D0", line: "#243D32", signal: "#B34A25", sand: "#D9B98C" };
 
 /** Cumulative-distance lookup so the train moves at constant speed along the geometry. */
 function pathSampler(coords: [number, number][]) {

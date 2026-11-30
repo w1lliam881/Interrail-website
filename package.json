@@ -9,7 +9,8 @@
     "prebuild": "npm run copy-map-worker",
     "build": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "demo:record": "node scripts/record-demo.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

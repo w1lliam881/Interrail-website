@@ -370,9 +370,18 @@ export const sv = {
     errors: { too_large: "Filen är större än 10 MB.", type: "Endast PDF eller bilder (JPG, PNG, WebP, HEIC).", generic: "Uppladdningen misslyckades. Försök igen.", title: "Ge bokningen en titel." },
     privacy: "Filer är privata: bara du kan öppna dem, via länkar som slutar gälla efter en minut.",
   },
+  errors: {
+    notFoundTitle: "Det här spåret tar slut här.",
+    notFoundBody: "Sidan finns inte, eller så har den flyttat.",
+    errorTitle: "Något gick snett på vägen.",
+    errorBody: "Försök igen. Dina resor är sparade.",
+    retry: "Försök igen",
+    home: "Till startsidan",
+  },
   tags: { city: "Storstad", coast: "Kust", mountains: "Berg", culture: "Kultur", food: "Mat", nightlife: "Nattliv" },
   sampleTripName: "Sommar genom Centraleuropa",
-  a11y: { mainNav: "Huvudmeny", appNav: "Appnavigering", footerNav: "Sidfot", close: "Stäng" },
+  offline: "Du är offline – du ser det som senast sparades på den här enheten.",
+  a11y: { skip: "Hoppa till innehållet", mainNav: "Huvudmeny", appNav: "Appnavigering", footerNav: "Sidfot", close: "Stäng" },
   language: "Språk",
 };
 
