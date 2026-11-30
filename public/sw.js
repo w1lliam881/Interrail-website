@@ -3,7 +3,7 @@
  * - Page navigations within the app: network-first, falling back to the last cached copy (offline).
  * - Never caches API calls, auth, Supabase or other cross-origin requests (private data stays out of the SW cache).
  */
-const VERSION = "otr-v1";
+const VERSION = "otr-v2";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const OFFLINE_URLS = ["/app/trips", "/"];
@@ -23,6 +23,7 @@ const isStatic = (url) =>
   url.pathname.startsWith("/icons/") ||
   url.pathname.startsWith("/images/") ||
   url.pathname.startsWith("/maplibre/") ||
+  url.pathname.startsWith("/data/") ||
   url.pathname.startsWith("/_next/image");
 
 self.addEventListener("fetch", (event) => {

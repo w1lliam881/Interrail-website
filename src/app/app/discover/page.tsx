@@ -15,6 +15,36 @@ import { createTripFrom } from "@/features/trips/compose";
 import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
 import { DestinationBrowser } from "@/components/trips/destination-picker";
+import { destinations, type Destination } from "@/features/destinations/data";
+import { useSaved } from "@/features/saved/store";
+import dynamicImport from "next/dynamic";
+
+const DiscoverMap = dynamicImport(() => import("@/components/discover/discover-map").then((m) => m.DiscoverMap), {
+  ssr: false,
+  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[#EFEBE1]" aria-busy="true" />,
+});
+
+/** A horizontal band of photos with varied heights – an editorial collection, not a grid of identical cards. */
+function Collection({ title, items }: { title: string; items: Destination[] }) {
+  const { locale } = useI18n();
+  if (!items.length) return null;
+  return (
+    <section className="mt-20">
+      <h3 className="font-serif text-3xl text-night md:text-4xl">{title}</h3>
+      <ul className="-mx-4 mt-6 flex snap-x items-end gap-4 overflow-x-auto px-4 pb-3 sm:-mx-8 sm:px-8">
+        {items.map((d, i) => (
+          <li key={d.id} className={cn("shrink-0 snap-start", i % 3 === 0 ? "w-64 sm:w-80" : "w-48 sm:w-60")}>
+            <Link href={`/app/discover/${d.id}`} className="group block">
+              <Photo id={d.id} alt={d.name[locale]} className={cn("[&>div]:rounded-sm", i % 3 === 0 ? "[&>div]:aspect-[3/4]" : "[&>div]:aspect-[4/5]")} imgClassName="transition-transform duration-700 group-hover:scale-[1.04]" sizes="320px" />
+              <p className="mt-2 font-serif text-xl text-night group-hover:text-signal">{d.name[locale]}</p>
+              <p className="text-xs text-muted">{d.country[locale]}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 import { cn } from "@/lib/utils";
 
 function Reveal({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -34,6 +64,17 @@ export default function DiscoverPage() {
   const trip = trips?.length ? latestTrip(trips) : null;
   const inRoute = useMemo(() => new Set(trip?.stops.map((s) => s.destinationId) ?? []), [trip]);
   const [lead, ...rest] = themes;
+  const saved = useSaved();
+  const savedPlaces = saved.map((id) => destinations.find((d) => d.id === id)).filter(Boolean) as Destination[];
+  const pick = (fn: (d: Destination) => boolean, n = 10) => destinations.filter(fn).sort((a, b) => (b.population ?? 0) - (a.population ?? 0)).slice(0, n);
+  const c = dc.collections;
+  const collections: [string, Destination[]][] = [
+    [c.mountains, pick((d) => d.tags.includes("mountains"))],
+    [c.coast, pick((d) => d.tags.includes("coast"))],
+    [c.scenic, pick((d) => d.tags.includes("scenic"))],
+    [c.gems, destinations.filter((d) => (d.population ?? 0) > 0 && (d.population ?? 0) < 120_000).sort((a, b) => a.name[locale].localeCompare(b.name[locale], locale)).slice(0, 12)],
+    [c.food, pick((d) => d.tags.includes("food"))],
+  ];
 
   const makeTrip = (themeId: string) => {
     const th = themes.find((x) => x.id === themeId)!;
@@ -62,6 +103,16 @@ export default function DiscoverPage() {
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <p className="mx-auto max-w-2xl py-20 text-center font-serif text-3xl italic leading-snug text-night md:py-28 md:text-4xl">{dc.intro}</p>
 
+        <section aria-labelledby="map-h">
+          <h2 id="map-h" className="font-serif text-4xl text-night md:text-5xl">{dc.mapHeading}</h2>
+          <p className="mt-2 max-w-xl text-ink/75">{dc.mapBody}</p>
+          <div className="mt-6"><DiscoverMap /></div>
+        </section>
+
+        {savedPlaces.length > 0 && <Collection title={dc.savedHeading} items={savedPlaces} />}
+        {collections.map(([title, items]) => <Collection key={title} title={title} items={items} />)}
+
+        <div className="h-24 md:h-32" aria-hidden />
         {/* Themes: alternating editorial spreads */}
         <h2 className="sr-only">{dc.themes}</h2>
         <div className="space-y-24 md:space-y-32">
@@ -99,6 +150,8 @@ export default function DiscoverPage() {
           <div className="mt-8">
             <DestinationBrowser
               linkToDetail
+              extended
+              originId={trip?.originId}
               inRoute={inRoute}
               onAdd={
                 trip

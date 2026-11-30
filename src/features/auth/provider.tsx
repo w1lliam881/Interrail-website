@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabase, loadSupabase } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { setTripBackend } from "@/features/trips/store";
+import { setSavedUser } from "@/features/saved/store";
 import { useI18n, type Locale } from "@/i18n/provider";
 
 type AuthCtx = { user: User | null; ready: boolean; enabled: boolean; signOut: () => Promise<void> };
@@ -33,6 +34,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (id !== current) {
         current = id;
         setTripBackend(id);
+        setSavedUser(id);
       }
     };
     sb.auth.getUser().then(({ data }) => apply(data.user));

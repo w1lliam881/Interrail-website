@@ -87,6 +87,10 @@ export function TripForm({
           {errors.budget && <span className="mt-1 block text-sm text-signal">{errors.budget}</span>}
         </label>
         <label className="block">
+          <span className={labelCls}>{t.planner.travellers}</span>
+          <input type="number" min={1} max={20} className={field} value={v.travellers ?? 1} onChange={(e) => set("travellers", Math.min(20, Math.max(1, Number(e.target.value) || 1)))} />
+        </label>
+        <label className="block">
           <span className={labelCls}>{f.currency}</span>
           <select className={field} value={v.currency} onChange={(e) => set("currency", e.target.value as TripInput["currency"])}>
             {currencyValues.map((c) => <option key={c}>{c}</option>)}

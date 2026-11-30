@@ -13,6 +13,7 @@ import { destinationById } from "@/features/destinations/data";
 import { dCountry, dLine, dName } from "@/features/destinations/util";
 import { buildRoute } from "@/features/trips/route";
 import { sampleRoute } from "@/features/trips/sample";
+import { themes } from "@/features/destinations/themes";
 import type { Trip } from "@/features/trips/schema";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
@@ -31,6 +32,10 @@ const sampleTrip: Trip = {
   pass: null,
   expenses: [],
   bookings: [],
+  travellers: 1,
+  savedRoutes: [],
+  stays: [],
+  activities: [],
   createdAt: "",
   updatedAt: "",
 };
@@ -79,7 +84,7 @@ export function Landing() {
     <>
       {/* 1 · Cover */}
       <section className="relative h-[100svh] min-h-[560px] overflow-hidden bg-night text-white">
-        <HeroSlideshow slides={t.slides.items} labels={{ pause: t.slides.pause, play: t.slides.play, show: t.slides.show, credit: t.photo.by }} />
+        <HeroSlideshow slides={t.slides.items} labels={{ pause: t.slides.pause, play: t.slides.play, show: t.slides.show, credit: t.photo.by, prev: t.slides.prev, next: t.slides.next }} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night via-night/60 to-night/20 md:via-night/35" aria-hidden />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-night/50 to-transparent" aria-hidden />
         <div className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-20 sm:px-8 md:pb-24 [&_a]:pointer-events-auto">
@@ -213,6 +218,30 @@ export function Landing() {
               </Reveal>
             );
           })}
+        </div>
+      </section>
+
+      {/* 5b · Curated journeys */}
+      <section className="border-t border-line bg-paper">
+        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-8 md:py-28">
+          <Reveal className="max-w-2xl">
+            <Kicker>{t.journeysHome.kicker}</Kicker>
+            <h2 className="font-serif text-[clamp(2.25rem,5vw,4rem)] leading-[1.02] text-night">{t.journeysHome.title}</h2>
+          </Reveal>
+          <ul className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-3">
+            {themes.slice(0, 3).map((th, i) => (
+              <Reveal key={th.id} delay={i * 0.08} className={i === 1 ? "md:mt-16" : ""}>
+                <Link href="/app/discover" className="group block">
+                  <Photo id={th.cover} alt={th.title[locale]} className="[&>div]:aspect-[4/5] [&>div]:rounded-sm" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 768px) 100vw, 33vw" />
+                  <h3 className="mt-4 font-serif text-3xl text-night group-hover:text-signal">{th.title[locale]}</h3>
+                  <p className="mt-2 text-ink/75">{th.intro[locale]}</p>
+                </Link>
+              </Reveal>
+            ))}
+          </ul>
+          <Link href="/app/discover" className="mt-12 inline-flex items-center gap-2 font-medium text-night underline decoration-signal decoration-2 underline-offset-4 hover:text-signal">
+            {t.journeysHome.cta} <ArrowRight className="size-4" aria-hidden />
+          </Link>
         </div>
       </section>
 

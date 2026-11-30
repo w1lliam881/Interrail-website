@@ -3,32 +3,63 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, ExternalLink, Plus } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
-import { destinationById } from "@/features/destinations/data";
-import { dCountry, dLine, dName } from "@/features/destinations/util";
+import { destinationById, destinations } from "@/features/destinations/data";
+import { dCountry, dName } from "@/features/destinations/util";
+import type { DestinationDetails } from "@/features/destinations/details";
 import { themes } from "@/features/destinations/themes";
 import { neighbours } from "@/features/rail/network";
+import { haversineKm } from "@/features/route/distance";
 import { tripActions, useTrips } from "@/features/trips/store";
 import { latestTrip } from "@/features/trips/select";
+import { buildRoute } from "@/features/trips/route";
+import { toggleSaved, useSaved } from "@/features/saved/store";
+import { mapLink, operators, stayLinks, wikiUrl, wikivoyageUrl } from "@/features/links/external";
 import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
+import { StatusTag } from "@/components/ui/status-tag";
 import { useHours } from "@/components/trips/route-insights";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
 
-export function DestinationPage({ id }: { id: string }) {
+const addDays = (iso: string, n: number) => {
+  const d = new Date(iso + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
+export function DestinationPage({ id, details }: { id: string; details: DestinationDetails | null }) {
   const { t, locale } = useI18n();
   const dc = t.discover;
+  const g = t.guide;
   const router = useRouter();
   const hours = useHours();
   const d = destinationById[id];
   const trips = useTrips();
+  const saved = useSaved();
+  const isSaved = saved.includes(id);
   const trip = trips?.length ? latestTrip(trips) : null;
   const inTrip = !!trip?.stops.some((s) => s.destinationId === id);
   const near = neighbours(id);
   const partOf = themes.filter((th) => th.destinations.includes(id));
   const name = dName(d, locale);
+  const summary = details?.summary[locale] ?? details?.summary.en ?? null;
+  const summaryLang = details?.summary[locale] ? locale : "en";
+  const summaryTitle = details?.wiki[summaryLang];
+  const intro = d.line?.[locale] ?? summary?.split(/(?<=\.)\s/)[0] ?? null;
+  const stayRule: [number, number] = d.tags.includes("city") ? [2, 4] : d.tags.some((x) => x === "mountains" || x === "nature" || x === "coast") ? [2, 3] : [1, 2];
+  const nearby = destinations
+    .filter((x) => x.id !== id)
+    .map((x) => ({ x, km: haversineKm(d, x) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, 4);
+  // Dates for accommodation links, if this place is in the active trip.
+  const routePoint = trip ? buildRoute(trip).find((p) => p.destination.id === id && p.stopId) : null;
+  const stays = stayLinks(d, routePoint && routePoint.nights > 0 ? { checkIn: routePoint.arrival, checkOut: addDays(routePoint.arrival, routePoint.nights), adults: trip?.travellers } : { adults: trip?.travellers });
+  const nf = (n: number) => n.toLocaleString(locale === "sv" ? "sv-SE" : "en-GB");
+
+  const linkCls = "inline-flex items-center gap-1.5 text-night underline decoration-line underline-offset-4 hover:decoration-signal";
 
   return (
     <article>
@@ -36,11 +67,16 @@ export function DestinationPage({ id }: { id: string }) {
         <Photo id={id} alt={name} priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} caption={name} />
         <div className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-night/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-between px-4 pb-12 pt-6 sm:px-8 md:pb-16">
-          <Link href="/app/discover" className="inline-flex items-center gap-1.5 self-start text-sm text-white/80 hover:text-white">
-            <ArrowLeft className="size-4" aria-hidden /> {dc.back}
-          </Link>
+          <div className="flex items-center justify-between">
+            <Link href="/app/discover" className="inline-flex items-center gap-1.5 text-sm text-white/85 hover:text-white">
+              <ArrowLeft className="size-4" aria-hidden /> {dc.back}
+            </Link>
+            <button onClick={() => toggleSaved(id)} aria-pressed={isSaved} className="inline-flex items-center gap-1.5 rounded-full bg-night/40 px-3.5 py-2 text-sm backdrop-blur hover:bg-night/60">
+              {isSaved ? <BookmarkCheck className="size-4 text-sand" aria-hidden /> : <Bookmark className="size-4" aria-hidden />} {isSaved ? g.saved : g.save}
+            </button>
+          </div>
           <div>
-            <p className="text-sand">{dCountry(d, locale)}</p>
+            <p className="text-sand">{dCountry(d, locale)} · {g.regions[d.region]}</p>
             <h1 className="mt-1 font-serif text-[clamp(3rem,9vw,7rem)] leading-[0.9]">{name}</h1>
           </div>
         </div>
@@ -48,14 +84,10 @@ export function DestinationPage({ id }: { id: string }) {
 
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-8 md:grid-cols-12 md:py-20">
         <div className="md:col-span-7">
-          <p className="font-serif text-3xl italic leading-snug text-night md:text-4xl">{dLine(d, locale)}</p>
-          <p className="mt-6 flex flex-wrap gap-2">
-            {d.tags.map((tg) => (
-              <span key={tg} className="rounded-full border border-line px-3 py-1 text-sm text-ink/80">{t.tags[tg]}</span>
-            ))}
-          </p>
+          {intro && <p className="font-serif text-3xl italic leading-snug text-night md:text-4xl">{intro}</p>}
 
-          <div className="mt-10">
+          {/* Actions */}
+          <div className="mt-8 flex flex-wrap gap-3">
             {trip ? (
               inTrip ? (
                 <Link href={`/app/trips/${trip.id}`} className="inline-flex items-center gap-2 rounded-full border border-night/20 px-5 py-3 text-sm font-medium text-night hover:border-night">
@@ -72,49 +104,134 @@ export function DestinationPage({ id }: { id: string }) {
                   <Plus className="size-4" aria-hidden /> {dc.addToTrip(trip.name)}
                 </button>
               )
-            ) : (
-              <Link href={`/app/trips/new?add=${id}`} className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-3 text-sm font-medium text-white hover:bg-[#9c3f1e]">
-                {dc.startTrip} <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            )}
+            ) : null}
+            <Link href={`/app/trips/new?add=${id}`} className="inline-flex items-center gap-2 rounded-full border border-night/20 px-5 py-3 text-sm font-medium text-night hover:border-night">
+              {dc.startTrip} <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
 
-          {partOf.length > 0 && (
-            <div className="mt-14">
-              <h2 className="text-sm text-muted">{dc.inThemes}</h2>
-              <ul className="mt-3 space-y-2">
-                {partOf.map((th) => (
-                  <li key={th.id}>
-                    <Link href="/app/discover" className="font-serif text-2xl text-night hover:text-signal">{th.title[locale]}</Link>
-                  </li>
-                ))}
-              </ul>
+          {/* Facts */}
+          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-5 text-sm sm:grid-cols-4">
+            <div><dt className="text-muted">{g.facts.region}</dt><dd className="mt-0.5 text-night">{g.regions[d.region]}</dd></div>
+            <div><dt className="text-muted">{g.facts.population}</dt><dd className="mt-0.5 text-night">{d.population ? nf(d.population) : g.unknown}</dd></div>
+            <div><dt className="text-muted">{g.facts.stay}</dt><dd className="mt-0.5 text-night" title={g.stayRuleNote}>{g.stayRule(...stayRule)}</dd></div>
+            <div><dt className="text-muted">{g.facts.season}</dt><dd className="mt-0.5"><StatusTag status="unavailable" /></dd></div>
+          </dl>
+
+          {/* About */}
+          {summary && (
+            <section className="mt-12">
+              <h2 className="font-serif text-3xl text-night">{g.about(name)}</h2>
+              <p className="mt-4 text-lg leading-relaxed text-ink/85">{summary}</p>
+              {summaryTitle && (
+                <p className="mt-3 text-xs text-muted">
+                  {g.source}: <a href={wikiUrl(summaryLang, summaryTitle)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Wikipedia</a> · CC BY-SA 4.0
+                </p>
+              )}
+            </section>
+          )}
+
+          {/* See & do */}
+          <section className="mt-12">
+            <h2 className="font-serif text-3xl text-night">{g.see}</h2>
+            {details?.attractions.length ? (
+              <>
+                <ol className="mt-5 divide-y divide-line border-y border-line">
+                  {details.attractions.map((a, i) => {
+                    const url = a.wiki[locale] ?? a.wiki.en;
+                    return (
+                      <li key={a.qid} className="flex items-baseline gap-4 py-3">
+                        <span className="w-5 text-sm text-muted">{i + 1}</span>
+                        <span className="flex-1 text-night">{url ? <a href={url} target="_blank" rel="noopener noreferrer" className={linkCls}>{a.label[locale]}</a> : a.label[locale]}</span>
+                        {a.lat != null && a.lon != null && (
+                          <a href={mapLink({ lat: a.lat, lon: a.lon }).url} target="_blank" rel="noopener noreferrer" className="text-xs text-muted hover:text-night">{mapLink(a as { lat: number; lon: number }).label}</a>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <p className="mt-2 text-xs text-muted">{g.seeNote}</p>
+              </>
+            ) : (
+              <p className="mt-3 text-ink/75">{g.noSee}</p>
+            )}
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              {(details?.wikivoyage[locale] || details?.wikivoyage.en) && (
+                <a href={wikivoyageUrl(details!.wikivoyage[locale] ? locale : "en", (details!.wikivoyage[locale] ?? details!.wikivoyage.en)!)} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                  {g.wikivoyage} <ExternalLink className="size-3" aria-hidden />
+                </a>
+              )}
+              {details?.website && (
+                <a href={details.website} target="_blank" rel="noopener noreferrer" className={linkCls}>{g.official} <ExternalLink className="size-3" aria-hidden /></a>
+              )}
             </div>
+          </section>
+
+          {/* Stay */}
+          <section className="mt-12">
+            <h2 className="font-serif text-3xl text-night">{g.stay}</h2>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {stays.map((l) => (
+                <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-night/20 px-4 py-2 text-sm font-medium text-night hover:border-night">
+                  {l.label} <ExternalLink className="size-3.5" aria-hidden />
+                </a>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-muted">{g.stayNote}</p>
+          </section>
+
+          {partOf.length > 0 && (
+            <section className="mt-12">
+              <h2 className="text-sm text-muted">{dc.inThemes}</h2>
+              <ul className="mt-2 space-y-1">
+                {partOf.map((th) => <li key={th.id}><Link href="/app/discover" className="font-serif text-2xl text-night hover:text-signal">{th.title[locale]}</Link></li>)}
+              </ul>
+            </section>
           )}
         </div>
 
         <aside className="md:col-span-5">
           <TripMap locale={locale} points={[{ lat: d.lat, lon: d.lon, label: name }]} interactive={false} ariaLabel={name} className="aspect-[4/3] w-full rounded-sm border border-line" />
-          <h2 className="mt-10 font-serif text-2xl text-night">{dc.fromHere}</h2>
+
+          <h2 className="mt-10 font-serif text-2xl text-night">{g.byTrain}</h2>
           {near.length === 0 ? (
-            <p className="mt-3 text-sm text-ink/75">{dc.fromHereNone}</p>
+            <p className="mt-3 text-sm text-ink/75">
+              {g.noRail}{" "}
+              {operators[d.cc] && <a href={operators[d.cc].url} target="_blank" rel="noopener noreferrer" className={linkCls}>{operators[d.cc].name}</a>}
+            </p>
           ) : (
-            <ul className="mt-3 divide-y divide-line border-y border-line">
-              {near.map(({ id: nid, edge }) => (
-                <li key={nid}>
-                  <Link href={`/app/discover/${nid}`} className="group flex items-center gap-4 py-3">
-                    <Photo id={nid} alt="" className="size-12 shrink-0 [&>div]:rounded-sm" sizes="48px" />
-                    <span className="flex-1 font-serif text-xl text-night group-hover:text-signal">{dName(destinationById[nid], locale)}</span>
-                    <span className="text-right text-sm text-muted">
-                      {hours(edge.minutes[0], edge.minutes[1])}
-                      <span className="block text-xs">{edge.transfers === 0 ? t.engine.direct : t.engine.changes(edge.transfers)}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="mt-3 divide-y divide-line border-y border-line">
+                {near.map(({ id: nid, edge }) => (
+                  <li key={nid}>
+                    <Link href={`/app/discover/${nid}`} className="group flex items-center gap-4 py-3">
+                      <Photo id={nid} alt="" className="size-12 shrink-0 [&>div]:rounded-sm" sizes="48px" />
+                      <span className="flex-1 font-serif text-xl text-night group-hover:text-signal">{dName(destinationById[nid], locale)}</span>
+                      <span className="text-right text-sm text-muted">
+                        {hours(edge.minutes[0], edge.minutes[1])}
+                        <span className="block text-xs">{edge.transfers === 0 ? t.engine.direct : t.engine.changes(edge.transfers)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 flex items-center gap-2 text-xs text-muted"><StatusTag status="indicative" /> {t.engine.legend}</p>
+            </>
           )}
-          <p className="mt-3 text-xs text-muted">{t.engine.legend}</p>
+
+          <h2 className="mt-10 font-serif text-2xl text-night">{g.nearby}</h2>
+          <ul className="mt-3 grid grid-cols-2 gap-4">
+            {nearby.map(({ x, km }) => (
+              <li key={x.id}>
+                <Link href={`/app/discover/${x.id}`} className="group block">
+                  <Photo id={x.id} alt={dName(x, locale)} className="[&>div]:aspect-[4/3] [&>div]:rounded-sm" sizes="200px" />
+                  <p className="mt-2 font-serif text-lg text-night group-hover:text-signal">{dName(x, locale)}</p>
+                  <p className="text-xs text-muted">≈ {nf(Math.round(km / 10) * 10)} km</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted">{g.nearbyNote}</p>
         </aside>
       </div>
     </article>

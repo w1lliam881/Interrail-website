@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Moon, Pencil, TrainFront, TriangleAlert } from "lucide-react";
+import { Moon, Pencil, TrainFront, TriangleAlert } from "lucide-react";
 import { formatDate, useI18n } from "@/i18n/provider";
 import { destinationById } from "@/features/destinations/data";
 import { dName } from "@/features/destinations/util";
@@ -10,6 +10,8 @@ import { getLeg, meanMinutes } from "@/features/rail/engine";
 import { tripActions } from "@/features/trips/store";
 import type { TrainDetail, Trip } from "@/features/trips/schema";
 import { Button } from "@/components/ui/button";
+import { railLinks } from "@/features/links/external";
+import { StatusTag } from "@/components/ui/status-tag";
 import { cn } from "@/lib/utils";
 import { useHours } from "./route-insights";
 
@@ -39,11 +41,7 @@ export function TravelCard({ trip, from, to, date }: { trip: Trip; from: string;
             <TrainFront className="size-3.5" aria-hidden />
             {formatDate(detail?.date ?? date, locale, { weekday: "short", day: "numeric", month: "short" })}
           </span>
-          {detail ? (
-            <span className="inline-flex items-center gap-1 text-forest-light"><CheckCircle2 className="size-3.5" aria-hidden /> {tr.confirmed}</span>
-          ) : (
-            <span className={leg.kind === "rough" ? "text-signal" : ""}>{tr.estimated}</span>
-          )}
+          <StatusTag status={detail ? "user" : leg.status} />
         </div>
 
         {/* from — duration — to */}
@@ -92,6 +90,13 @@ export function TravelCard({ trip, from, to, date }: { trip: Trip; from: string;
             <Pencil className="size-3" aria-hidden /> {detail ? tr.edit : tr.add}
           </button>
         </div>
+
+        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-2.5 text-xs">
+          <span className="text-muted" title={t.itinerary.railNote}>{t.itinerary.rail}:</span>
+          {railLinks(destinationById[from]?.cc ?? "", destinationById[to]?.cc ?? "").map((l) => (
+            <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" className="text-night underline decoration-line underline-offset-4 hover:decoration-signal">{l.label}</a>
+          ))}
+        </p>
 
         <AnimatePresence initial={false}>
           {editing && (

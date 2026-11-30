@@ -68,4 +68,34 @@ export const themes: Theme[] = [
     },
     destinations: ["barcelona", "seville", "lisbon", "porto"],
   },
+  {
+    id: "fjords",
+    cover: "bergen",
+    title: { sv: "Fjordar och fjäll", en: "Fjords and fells" },
+    intro: {
+      sv: "Från Oslo över Hardangervidda till Bergen, med en avstickare ner till Flåm. En av Europas vackraste tågresor.",
+      en: "From Oslo across the Hardangervidda plateau to Bergen, with a detour down to Flåm. One of Europe's most beautiful train journeys.",
+    },
+    destinations: ["oslo", "lillehammer", "flam", "bergen"],
+  },
+  {
+    id: "swiss-scenic",
+    cover: "zermatt",
+    title: { sv: "Schweiz genom fönstret", en: "Switzerland through the window" },
+    intro: {
+      sv: "Sjöar, glaciärer och bergsbanor: Zürich, Chur, St. Moritz, Interlaken och Zermatt i ett lugnt tempo.",
+      en: "Lakes, glaciers and mountain railways: Zurich, Chur, St. Moritz, Interlaken and Zermatt at an easy pace.",
+    },
+    destinations: ["zurich", "chur", "st-moritz", "lucerne", "interlaken", "zermatt"],
+  },
+  {
+    id: "iberia-south",
+    cover: "seville",
+    title: { sv: "Andalusien med snabbtåg", en: "Andalusia by high-speed train" },
+    intro: {
+      sv: "Madrid, Córdoba, Sevilla och Granada – korta resor emellan och sena kvällar på torgen.",
+      en: "Madrid, Córdoba, Seville and Granada – short rides between them and late evenings in the squares.",
+    },
+    destinations: ["madrid", "cordoba", "seville", "granada", "malaga"],
+  },
 ];

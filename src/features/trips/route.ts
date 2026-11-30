@@ -3,13 +3,8 @@ import type { Trip } from "./schema";
 
 export type RoutePoint = { destination: Destination; stopId: string | null; arrival: string; nights: number };
 
-const R = 6371;
-export function haversineKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
-  const rad = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
+export { haversineKm } from "@/features/route/distance";
+import { haversineKm } from "@/features/route/distance";
 
 function addDays(iso: string, days: number) {
   const d = new Date(iso + "T12:00:00Z");

@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase/client";
-import { tripSchema, type Booking, type Expense, type PassRecord, type Stop, type TrainDetail, type Trip, type TripInput } from "./schema";
+import { tripSchema, type Activity, type Booking, type Expense, type PassRecord, type SavedRoute, type Stay, type Stop, type TrainDetail, type Trip, type TripInput } from "./schema";
 import { deleteTrip, fetchTrips, saveTrip } from "./remote";
 
 const KEY = "otr.trips.v1";
@@ -211,7 +211,10 @@ const all = () => read() ?? [];
 
 export const tripActions = {
   create(input: TripInput, opts: { isSample?: boolean } = {}): Trip {
-    const t: Trip = { ...input, id: uid(), stops: [], isSample: opts.isSample ?? false, trainDetails: [], pass: null, expenses: [], bookings: [], createdAt: now(), updatedAt: now() };
+    const t: Trip = {
+      ...input, travellers: input.travellers ?? 1, id: uid(), stops: [], isSample: opts.isSample ?? false,
+      trainDetails: [], pass: null, expenses: [], bookings: [], savedRoutes: [], stays: [], activities: [], createdAt: now(), updatedAt: now(),
+    };
     commit([t, ...all()], t.id);
     return t;
   },
@@ -262,6 +265,60 @@ export const tripActions = {
   },
   setBookings(id: string, bookings: Booking[]) {
     this.update(id, { bookings });
+  },
+  /** Copies a trip with new ids. Booking files are not shared between copies (only their details are). */
+  duplicate(id: string, nameSuffix: string): Trip | null {
+    const t = all().find((x) => x.id === id);
+    if (!t) return null;
+    const stops = t.stops.map((s) => ({ ...s, id: uid() }));
+    const copy: Trip = {
+      ...t, id: uid(), name: `${t.name}${nameSuffix}`.slice(0, 80), isSample: false, stops,
+      trainDetails: t.trainDetails.map((d) => ({ ...d, id: uid() })),
+      expenses: t.expenses.map((e) => ({ ...e, id: uid() })),
+      bookings: t.bookings.map((b) => ({ ...b, id: uid(), filePath: "", fileName: "" })),
+      stays: t.stays.map((x) => ({ ...x, id: uid() })),
+      activities: t.activities.map((x) => ({ ...x, id: uid() })),
+      savedRoutes: t.savedRoutes.map((r) => ({ ...r, id: uid() })),
+      createdAt: now(), updatedAt: now(),
+    };
+    commit([copy, ...all()], copy.id);
+    return copy;
+  },
+  saveRoute(id: string, name: string) {
+    const t = all().find((x) => x.id === id);
+    if (!t) return;
+    const r: SavedRoute = { id: uid(), name, createdAt: now(), stops: t.stops.map((s) => ({ destinationId: s.destinationId, nights: s.nights })) };
+    this.update(id, { savedRoutes: [r, ...t.savedRoutes].slice(0, 10) });
+  },
+  removeSavedRoute(id: string, routeId: string) {
+    const t = all().find((x) => x.id === id);
+    if (t) this.update(id, { savedRoutes: t.savedRoutes.filter((r) => r.id !== routeId) });
+  },
+  /** Replaces the route with a saved/suggested one. Existing stops for the same place keep their notes. */
+  applyRoute(id: string, route: { destinationId: string; nights: number }[]) {
+    const t = all().find((x) => x.id === id);
+    if (!t) return;
+    const pool = [...t.stops];
+    const stops = route.map((r) => {
+      const i = pool.findIndex((s) => s.destinationId === r.destinationId);
+      const kept = i >= 0 ? pool.splice(i, 1)[0] : null;
+      return { id: kept?.id ?? uid(), destinationId: r.destinationId, nights: r.nights, note: kept?.note ?? "" };
+    });
+    this.update(id, { stops });
+  },
+  saveStay(id: string, stay: Omit<Stay, "id"> & { id?: string }) {
+    const t = all().find((x) => x.id === id);
+    if (t) this.update(id, { stays: [...t.stays.filter((x) => x.id !== stay.id), { ...stay, id: stay.id ?? uid() }] });
+  },
+  setStays(id: string, stays: Stay[]) {
+    this.update(id, { stays });
+  },
+  saveActivity(id: string, a: Omit<Activity, "id"> & { id?: string }) {
+    const t = all().find((x) => x.id === id);
+    if (t) this.update(id, { activities: [...t.activities.filter((x) => x.id !== a.id), { ...a, id: a.id ?? uid() }] });
+  },
+  setActivities(id: string, activities: Activity[]) {
+    this.update(id, { activities });
   },
   setPass(id: string, pass: PassRecord | null) {
     this.update(id, { pass });

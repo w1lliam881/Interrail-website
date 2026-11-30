@@ -25,6 +25,8 @@ import { TravelCard } from "./travel-card";
 import { PassSection } from "./pass-section";
 import { BudgetView } from "./budget-view";
 import { BookingsView } from "./bookings-view";
+import { SavedRoutes } from "./saved-routes";
+import { TripMenu } from "./trip-menu";
 import { edges } from "@/features/rail/network";
 import { CalendarDays, Clock } from "lucide-react";
 import { evaluate } from "@/features/rail/engine";
@@ -165,6 +167,7 @@ function Journey({ trip }: { trip: Trip }) {
         <header className="relative mt-4 overflow-hidden rounded-sm bg-night text-white">
           {cover && <Photo id={cover.id} alt={dName(cover, locale)} sizes="(max-width: 1024px) 100vw, 50vw" className="absolute inset-0" />}
           <div className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/40 to-night/5" aria-hidden />
+          <TripMenu trip={trip} light className="absolute right-3 top-3 z-10" />
           <div className="relative flex min-h-52 flex-col justify-end p-5 sm:p-6">
             {trip.isSample && <SampleBadge light className="mb-3 self-start" />}
             <h1 className="font-serif text-4xl leading-[1.02] sm:text-5xl">{trip.name}</h1>
@@ -187,7 +190,7 @@ function Journey({ trip }: { trip: Trip }) {
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
               <div className="mt-4 rounded-sm bg-paper p-5 shadow-soft">
                 <TripForm
-                  initial={{ name: trip.name, startDate: trip.startDate, originId: trip.originId, budget: trip.budget, currency: trip.currency, preferences: trip.preferences }}
+                  initial={{ name: trip.name, startDate: trip.startDate, originId: trip.originId, budget: trip.budget, currency: trip.currency, preferences: trip.preferences, travellers: trip.travellers }}
                   submitLabel={t.app.form.save}
                   onCancel={() => setEditing(false)}
                   onSubmit={(v) => {
@@ -284,6 +287,7 @@ function Journey({ trip }: { trip: Trip }) {
                 </ul>
               </div>
             )}
+            <SavedRoutes trip={trip} />
             <PassSection trip={trip} travelDays={travelDays} tripDays={tripDays} />
           </section>
         ) : mode === "days" ? (

@@ -15,15 +15,34 @@ type TripRow = {
   interrail_passes: { pass_type: string; valid_from: string | null; notes: string }[];
   expenses: { id: string; amount: number | string; currency: string; category: string; spent_on: string; description: string; is_estimate: boolean }[];
   bookings: { id: string; kind: string; title: string; reference: string | null; notes: string; file_path: string | null; starts_on: string | null }[];
+  travellers?: number;
+  saved_routes?: unknown;
+  stays?: {
+    id: string; destination_id: string | null; name: string; kind: string; url: string | null; check_in: string | null; check_out: string | null;
+    booking_status: string; notes: string;
+  }[];
+  itinerary_items?: { id: string; destination_id: string | null; day: string | null; title: string; starts_at: string | null; details: string; url: string | null; source: string; ref_id: string | null }[];
 };
+
+const BASE_SELECT =
+  "id,name,start_date,origin_id,budget,currency,preferences,is_sample,created_at,updated_at,trip_stops(id,destination_id,position,nights,note),train_legs(id,from_destination,to_destination,travel_date,departs_time,arrives_time,operator,train_number,reservation_status,booking_reference),interrail_passes(pass_type,valid_from,notes),expenses(id,amount,currency,category,spent_on,description,is_estimate),bookings(id,kind,title,reference,notes,file_path,starts_on)";
+const V2_SELECT =
+  BASE_SELECT +
+  ",travellers,saved_routes,stays(id,destination_id,name,kind,url,check_in,check_out,booking_status,notes),itinerary_items(id,destination_id,day,title,starts_at,details,url,source,ref_id)";
+
+/** Whether the 2.0 columns exist (migration 20261202000001). Detected on first load. */
+let v2 = true;
 
 const hhmm = (v: string | null) => (v ? v.slice(0, 5) : "");
 
 export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
-  const { data, error } = await sb
-    .from("trips")
-    .select("id,name,start_date,origin_id,budget,currency,preferences,is_sample,created_at,updated_at,trip_stops(id,destination_id,position,nights,note),train_legs(id,from_destination,to_destination,travel_date,departs_time,arrives_time,operator,train_number,reservation_status,booking_reference),interrail_passes(pass_type,valid_from,notes),expenses(id,amount,currency,category,spent_on,description,is_estimate),bookings(id,kind,title,reference,notes,file_path,starts_on)")
-    .order("updated_at", { ascending: false });
+  const load = (sel: string) => sb.from("trips").select(sel).order("updated_at", { ascending: false }) as unknown as Promise<{ data: unknown; error: { code?: string; message: string } | null }>;
+  let res = await load(v2 ? V2_SELECT : BASE_SELECT);
+  if (res.error && v2 && (res.error.code === "42703" || res.error.code === "PGRST200" || /column|relationship/i.test(res.error.message))) {
+    v2 = false; // migration not applied yet – keep working with the original schema
+    res = await load(BASE_SELECT);
+  }
+  const { data, error } = res;
   if (error) throw error;
   return (data as TripRow[]).flatMap((r) => {
     const parsed = tripSchema.safeParse({
@@ -51,6 +70,16 @@ export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
         id: b.id, kind: b.kind, title: b.title, date: b.starts_on ?? "", reference: b.reference ?? "", notes: b.notes,
         filePath: b.file_path ?? "", fileName: b.file_path ? b.file_path.split("/").pop()!.replace(/^[0-9a-f-]{36}-/, "") : "",
       })),
+      travellers: r.travellers ?? 1,
+      savedRoutes: Array.isArray(r.saved_routes) ? r.saved_routes : [],
+      stays: (r.stays ?? []).filter((x) => x.destination_id).map((x) => ({
+        id: x.id, destinationId: x.destination_id!, name: x.name, kind: x.kind, url: x.url ?? "", checkIn: x.check_in ?? "", checkOut: x.check_out ?? "",
+        bookingStatus: x.booking_status, notes: x.notes,
+      })),
+      activities: (r.itinerary_items ?? []).filter((x) => x.destination_id).map((x) => ({
+        id: x.id, destinationId: x.destination_id!, date: x.day ?? "", title: x.title, time: x.starts_at ? x.starts_at.slice(0, 5) : "",
+        notes: x.details, url: x.url ?? "", source: x.source === "wikidata" ? "wikidata" : "user", refId: x.ref_id ?? "",
+      })),
       pass: r.interrail_passes?.[0] ? { type: r.interrail_passes[0].pass_type, validFrom: r.interrail_passes[0].valid_from ?? "", notes: r.interrail_passes[0].notes } : null,
     });
     return parsed.success ? [parsed.data] : [];
@@ -58,6 +87,7 @@ export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
 }
 
 const tripFields = (t: Trip) => ({
+  ...(v2 ? { travellers: t.travellers, saved_routes: t.savedRoutes } : {}),
   name: t.name,
   start_date: t.startDate,
   origin_id: t.originId,
@@ -116,6 +146,30 @@ async function saveExtras(sb: SupabaseClient, t: Trip) {
       t.bookings.map((b) => ({ id: b.id, trip_id: t.id, kind: b.kind, title: b.title, reference: b.reference || null, notes: b.notes, file_path: b.filePath || null, starts_on: b.date || null })),
     );
     if (r.error) throw r.error;
+  }
+  if (v2) {
+    r = await sb.from("stays").delete().eq("trip_id", t.id);
+    if (r.error) throw r.error;
+    if (t.stays.length) {
+      r = await sb.from("stays").insert(
+        t.stays.map((x) => ({
+          id: x.id, trip_id: t.id, destination_id: x.destinationId, provider: "manual", name: x.name, kind: x.kind, url: x.url || null,
+          check_in: x.checkIn || null, check_out: x.checkOut || null, booking_status: x.bookingStatus, notes: x.notes, price_status: "unavailable",
+        })),
+      );
+      if (r.error) throw r.error;
+    }
+    r = await sb.from("itinerary_items").delete().eq("trip_id", t.id);
+    if (r.error) throw r.error;
+    if (t.activities.length) {
+      r = await sb.from("itinerary_items").insert(
+        t.activities.map((x) => ({
+          id: x.id, trip_id: t.id, destination_id: x.destinationId, day: x.date || null, kind: "activity", title: x.title,
+          starts_at: x.time || null, details: x.notes, url: x.url || null, source: x.source, ref_id: x.refId || null,
+        })),
+      );
+      if (r.error) throw r.error;
+    }
   }
   r = await sb.from("interrail_passes").delete().eq("trip_id", t.id);
   if (r.error) throw r.error;

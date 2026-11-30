@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { photos } from "@/features/destinations/photos";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +16,7 @@ const INTERVAL = 10_000;
  * Only the current, previous and next images are mounted (next is preloaded).
  * Pauses when the tab is hidden; no autoplay or zoom with reduced motion.
  */
-export function HeroSlideshow({ slides, labels }: { slides: Slide[]; labels: { pause: string; play: string; show: (n: number) => string; credit: string } }) {
+export function HeroSlideshow({ slides, labels }: { slides: Slide[]; labels: { pause: string; play: string; show: (n: number) => string; credit: string; prev: string; next: string } }) {
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
@@ -86,6 +86,9 @@ export function HeroSlideshow({ slides, labels }: { slides: Slide[]; labels: { p
           {p && <span className="text-white/60"> · {labels.credit}: {p.artist}</span>}
         </p>
         <div className="flex items-center gap-3">
+          <button onClick={() => go((index - 1 + slides.length) % slides.length)} aria-label={labels.prev} className="grid size-8 place-items-center rounded-full border border-white/30 text-white/80 transition-colors hover:bg-white/10">
+            <ChevronLeft className="size-4" aria-hidden />
+          </button>
           <div className="flex items-center gap-1.5" role="group">
             {slides.map((s, i) => (
               <button
@@ -105,6 +108,9 @@ export function HeroSlideshow({ slides, labels }: { slides: Slide[]; labels: { p
               </button>
             ))}
           </div>
+          <button onClick={() => go((index + 1) % slides.length)} aria-label={labels.next} className="grid size-8 place-items-center rounded-full border border-white/30 text-white/80 transition-colors hover:bg-white/10">
+            <ChevronRight className="size-4" aria-hidden />
+          </button>
           {!reduce && (
             <button
               onClick={() => setPaused((v) => !v)}

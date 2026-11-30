@@ -13,6 +13,8 @@ import type { Trip } from "@/features/trips/schema";
 import { Photo } from "@/components/ui/photo";
 import { LinkButton } from "@/components/ui/button";
 import { SampleBadge } from "./sample-badge";
+import { TripMenu } from "./trip-menu";
+import { tripStatus, type TripStatus } from "@/features/trips/export";
 
 export { latestTrip };
 
@@ -22,7 +24,9 @@ export function TripsList() {
   if (trips === null) return <div className="h-[70vh]" aria-busy="true" />;
   if (trips.length === 0) return <EmptyTrips />;
   const sorted = [...trips].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  return <Collection lead={sorted[0]} rest={sorted.slice(1)} />;
+  const rank: Record<TripStatus, number> = { ongoing: 0, upcoming: 1, draft: 2, completed: 3 };
+  const lead = [...sorted].sort((a, b) => rank[tripStatus(a)] - rank[tripStatus(b)])[0];
+  return <Collection lead={lead} rest={sorted.filter((x) => x.id !== lead.id)} />;
 }
 
 function EmptyTrips() {
@@ -66,7 +70,9 @@ function Collection({ lead, rest }: { lead: Trip; rest: Trip[] }) {
         </Link>
       </div>
 
-      <Link href={`/app/trips/${lead.id}`} className="group relative mt-8 block h-[60svh] min-h-[380px] overflow-hidden rounded-sm text-white">
+      <div className="relative mt-8">
+      <TripMenu trip={lead} light className="absolute right-4 top-4 z-20" />
+      <Link href={`/app/trips/${lead.id}`} className="group relative block h-[60svh] min-h-[380px] overflow-hidden rounded-sm text-white">
         {cover && (
           <Photo id={cover.id} alt={dName(cover, locale)} priority sizes="(max-width: 1280px) 100vw, 1280px" className="absolute inset-0" imgClassName="transition-transform duration-[1.4s] ease-out group-hover:scale-[1.03]" />
         )}
@@ -78,28 +84,37 @@ function Collection({ lead, rest }: { lead: Trip; rest: Trip[] }) {
           </p>
           <h2 className="mt-2 max-w-3xl font-serif text-4xl leading-[1.02] sm:text-6xl">{lead.name}</h2>
           <p className="mt-3 text-white/75">{dateRange(lead, locale)}</p>
-          <p className="mt-1 max-w-2xl truncate text-white/60">{leadRoute.map((p) => dName(p.destination, locale)).join(" — ")}</p>
+          <p className="mt-1 max-w-2xl truncate text-white/70">{leadRoute.map((p) => dName(p.destination, locale)).join(" — ")}</p>
         </div>
       </Link>
+      </div>
 
-      {rest.length > 0 && (
-        <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2">
-          {rest.map((trip) => {
-            const route = buildRoute(trip);
-            const c = route[1]?.destination ?? route[0]?.destination;
-            return (
-              <li key={trip.id}>
-                <Link href={`/app/trips/${trip.id}`} className="group block">
-                  {c && <Photo id={c.id} alt="" className="[&>div]:aspect-[16/10] [&>div]:rounded-sm" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 50vw" />}
-                  <p className="mt-4 flex items-center gap-2 text-sm text-muted">{dateRange(trip, locale)} {trip.isSample && <SampleBadge />}</p>
-                  <h2 className="mt-1 font-serif text-3xl text-night transition-colors group-hover:text-signal">{trip.name}</h2>
-                  <p className="mt-1 truncate text-sm text-ink/65">{route.map((p) => dName(p.destination, locale)).join(" — ")}</p>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {(["ongoing", "upcoming", "draft", "completed"] as TripStatus[]).map((st) => {
+        const group = rest.filter((x) => tripStatus(x) === st);
+        if (!group.length) return null;
+        return (
+          <section key={st} className="mt-14" aria-labelledby={`g-${st}`}>
+            <h2 id={`g-${st}`} className="border-b border-line pb-3 font-serif text-2xl text-night">{t.collection.groups[st]}</h2>
+            <ul className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2">
+              {group.map((trip) => {
+                const route = buildRoute(trip);
+                const c = route[1]?.destination ?? route[0]?.destination;
+                return (
+                  <li key={trip.id} className="relative">
+                    <TripMenu trip={trip} light className="absolute right-3 top-3 z-20" />
+                    <Link href={`/app/trips/${trip.id}`} className="group block">
+                      {c && <Photo id={c.id} alt="" className="[&>div]:aspect-[16/10] [&>div]:rounded-sm" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 50vw" />}
+                      <p className="mt-4 flex items-center gap-2 text-sm text-muted">{dateRange(trip, locale)} {trip.isSample && <SampleBadge />}</p>
+                      <h3 className="mt-1 font-serif text-3xl text-night transition-colors group-hover:text-signal">{trip.name}</h3>
+                      <p className="mt-1 truncate text-sm text-ink/65">{route.map((p) => dName(p.destination, locale)).join(" — ")}</p>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
       {mode === "local" && <p className="mt-12 text-sm text-muted">{t.app.localNotice}</p>}
     </div>
   );

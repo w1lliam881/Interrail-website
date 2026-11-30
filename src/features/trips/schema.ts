@@ -57,6 +57,42 @@ export const bookingSchema = z.object({
   fileName: z.string().max(200).default(""),
 });
 
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** A route alternative the user chose to keep (never applied without the user's action). */
+export const savedRouteSchema = z.object({
+  id: z.string(),
+  name: z.string().max(80),
+  createdAt: z.string(),
+  stops: z.array(z.object({ destinationId: z.string(), nights: z.number().int().min(0).max(30) })).max(40),
+});
+
+/** Accommodation the user saved for a destination (user-provided; prices/availability are never fetched). */
+export const staySchema = z.object({
+  id: z.string(),
+  destinationId: z.string(),
+  name: z.string().trim().min(1).max(200),
+  kind: z.enum(["hostel", "hotel", "apartment", "budget", "other"]).default("hostel"),
+  url: z.string().url().max(500).or(z.literal("")).default(""),
+  checkIn: date.or(z.literal("")).default(""),
+  checkOut: date.or(z.literal("")).default(""),
+  bookingStatus: z.enum(["saved", "booked", "cancelled"]).default("saved"),
+  notes: z.string().max(500).default(""),
+});
+
+/** A plan for a day: from the user, or a notable place picked from open data (Wikidata). */
+export const activitySchema = z.object({
+  id: z.string(),
+  destinationId: z.string(),
+  date: date.or(z.literal("")).default(""),
+  title: z.string().trim().min(1).max(200),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).or(z.literal("")).default(""),
+  notes: z.string().max(500).default(""),
+  url: z.string().max(500).default(""),
+  source: z.enum(["user", "wikidata"]).default("user"),
+  refId: z.string().max(40).default(""),
+});
+
 export const tripSchema = z.object({
   id: z.string(),
   name: z.string().trim().min(1).max(80),
@@ -71,12 +107,18 @@ export const tripSchema = z.object({
   trainDetails: z.array(trainDetailSchema).default([]),
   pass: passSchema.nullable().default(null),
   expenses: z.array(expenseSchema).default([]),
+  travellers: z.number().int().min(1).max(20).default(1),
+  savedRoutes: z.array(savedRouteSchema).max(10).default([]),
+  stays: z.array(staySchema).default([]),
+  activities: z.array(activitySchema).default([]),
   bookings: z.array(bookingSchema).default([]),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 
-export const tripInputSchema = tripSchema.pick({ name: true, startDate: true, originId: true, budget: true, currency: true, preferences: true });
+export const tripInputSchema = tripSchema
+  .pick({ name: true, startDate: true, originId: true, budget: true, currency: true, preferences: true, travellers: true })
+  .partial({ travellers: true });
 
 export type Stop = z.infer<typeof stopSchema>;
 export type Trip = z.infer<typeof tripSchema>;
@@ -84,6 +126,9 @@ export type TripInput = z.infer<typeof tripInputSchema>;
 export type TrainDetail = z.infer<typeof trainDetailSchema>;
 export type PassRecord = z.infer<typeof passSchema>;
 export type Expense = z.infer<typeof expenseSchema>;
+export type SavedRoute = z.infer<typeof savedRouteSchema>;
+export type Stay = z.infer<typeof staySchema>;
+export type Activity = z.infer<typeof activitySchema>;
 export type Booking = z.infer<typeof bookingSchema>;
 export type ExpenseCategory = (typeof expenseCategories)[number];
 export type BookingKind = (typeof bookingKinds)[number];

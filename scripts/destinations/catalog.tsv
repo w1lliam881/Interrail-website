@@ -1,0 +1,138 @@
+# id	enwiki title	sv name	en name	country	region	tags (comma)
+stockholm	Stockholm	Stockholm	Stockholm	SE	scandinavia	city,culture,coast
+gothenburg	Gothenburg	Göteborg	Gothenburg	SE	scandinavia	city,coast,food
+malmo	Malmö	Malmö	Malmö	SE	scandinavia	city,coast
+lund	Lund	Lund	Lund	SE	scandinavia	culture
+uppsala	Uppsala	Uppsala	Uppsala	SE	scandinavia	culture
+are	Åre	Åre	Åre	SE	scandinavia	mountains,nature
+kiruna	Kiruna	Kiruna	Kiruna	SE	scandinavia	nature
+abisko	Abisko	Abisko	Abisko	SE	scandinavia	nature,mountains
+copenhagen	Copenhagen	Köpenhamn	Copenhagen	DK	scandinavia	city,food,culture
+aarhus	Aarhus	Aarhus	Aarhus	DK	scandinavia	city,culture
+odense	Odense	Odense	Odense	DK	scandinavia	culture
+oslo	Oslo	Oslo	Oslo	NO	scandinavia	city,culture
+bergen	Bergen	Bergen	Bergen	NO	scandinavia	coast,nature
+flam	Flåm	Flåm	Flåm	NO	scandinavia	nature,mountains,scenic
+trondheim	Trondheim	Trondheim	Trondheim	NO	scandinavia	culture
+lillehammer	Lillehammer	Lillehammer	Lillehammer	NO	scandinavia	mountains,nature
+helsinki	Helsinki	Helsingfors	Helsinki	FI	scandinavia	city,coast
+london	London	London	London	GB	western	city,culture,nightlife
+edinburgh	Edinburgh	Edinburgh	Edinburgh	GB	western	city,culture
+york	York	York	York	GB	western	culture
+bath	Bath, Somerset	Bath	Bath	GB	western	culture
+amsterdam	Amsterdam	Amsterdam	Amsterdam	NL	western	city,culture,nightlife
+rotterdam	Rotterdam	Rotterdam	Rotterdam	NL	western	city
+utrecht	Utrecht	Utrecht	Utrecht	NL	western	culture
+brussels	Brussels	Bryssel	Brussels	BE	western	city,food
+bruges	Bruges	Brygge	Bruges	BE	western	culture
+ghent	Ghent	Gent	Ghent	BE	western	culture,food
+antwerp	Antwerp	Antwerpen	Antwerp	BE	western	city,culture
+luxembourg	Luxembourg City	Luxemburg	Luxembourg	LU	western	culture
+paris	Paris	Paris	Paris	FR	western	city,culture,food
+lille	Lille	Lille	Lille	FR	western	city,food
+strasbourg	Strasbourg	Strasbourg	Strasbourg	FR	western	culture,food
+colmar	Colmar	Colmar	Colmar	FR	western	culture,food
+lyon	Lyon	Lyon	Lyon	FR	western	food,culture
+annecy	Annecy	Annecy	Annecy	FR	alps	mountains,nature
+chamonix	Chamonix	Chamonix	Chamonix	FR	alps	mountains,nature,scenic
+avignon	Avignon	Avignon	Avignon	FR	southern	culture
+marseille	Marseille	Marseille	Marseille	FR	southern	city,coast,food
+nice	Nice	Nice	Nice	FR	southern	coast
+bordeaux	Bordeaux	Bordeaux	Bordeaux	FR	western	food,city
+toulouse	Toulouse	Toulouse	Toulouse	FR	southern	city,food
+carcassonne	Carcassonne	Carcassonne	Carcassonne	FR	southern	culture
+hamburg	Hamburg	Hamburg	Hamburg	DE	central	city,nightlife
+lubeck	Lübeck	Lübeck	Lübeck	DE	central	culture
+berlin	Berlin	Berlin	Berlin	DE	central	city,nightlife,culture
+dresden	Dresden	Dresden	Dresden	DE	central	culture
+leipzig	Leipzig	Leipzig	Leipzig	DE	central	city,culture
+cologne	Cologne	Köln	Cologne	DE	central	city,culture
+frankfurt	Frankfurt	Frankfurt am Main	Frankfurt	DE	central	city
+heidelberg	Heidelberg	Heidelberg	Heidelberg	DE	central	culture
+stuttgart	Stuttgart	Stuttgart	Stuttgart	DE	central	city
+freiburg	Freiburg im Breisgau	Freiburg	Freiburg	DE	central	culture,nature
+nuremberg	Nuremberg	Nürnberg	Nuremberg	DE	central	culture
+bamberg	Bamberg	Bamberg	Bamberg	DE	central	culture,food
+regensburg	Regensburg	Regensburg	Regensburg	DE	central	culture
+munich	Munich	München	Munich	DE	central	city,food
+fussen	Füssen	Füssen	Füssen	DE	alps	mountains,culture
+zurich	Zürich	Zürich	Zurich	CH	alps	city,culture
+basel	Basel	Basel	Basel	CH	alps	culture
+bern	Bern	Bern	Bern	CH	alps	culture
+lucerne	Lucerne	Luzern	Lucerne	CH	alps	mountains,culture
+interlaken	Interlaken	Interlaken	Interlaken	CH	alps	mountains,nature,scenic
+lauterbrunnen	Lauterbrunnen	Lauterbrunnen	Lauterbrunnen	CH	alps	mountains,nature
+zermatt	Zermatt	Zermatt	Zermatt	CH	alps	mountains,nature,scenic
+geneva	Geneva	Genève	Geneva	CH	alps	city,culture
+lausanne	Lausanne	Lausanne	Lausanne	CH	alps	culture
+montreux	Montreux	Montreux	Montreux	CH	alps	scenic,culture
+chur	Chur	Chur	Chur	CH	alps	mountains,scenic
+st-moritz	St. Moritz	St. Moritz	St. Moritz	CH	alps	mountains,scenic
+lugano	Lugano	Lugano	Lugano	CH	alps	nature
+vienna	Vienna	Wien	Vienna	AT	central	city,culture
+salzburg	Salzburg	Salzburg	Salzburg	AT	alps	culture,mountains
+hallstatt	Hallstatt	Hallstatt	Hallstatt	AT	alps	mountains,nature
+innsbruck	Innsbruck	Innsbruck	Innsbruck	AT	alps	mountains,city
+zell-am-see	Zell am See	Zell am See	Zell am See	AT	alps	mountains,nature
+graz	Graz	Graz	Graz	AT	central	culture,food
+prague	Prague	Prag	Prague	CZ	central	city,culture,nightlife
+cesky-krumlov	Český Krumlov	Český Krumlov	Český Krumlov	CZ	central	culture
+brno	Brno	Brno	Brno	CZ	central	city,nightlife
+bratislava	Bratislava	Bratislava	Bratislava	SK	central	city
+krakow	Kraków	Kraków	Kraków	PL	eastern	culture,nightlife
+warsaw	Warsaw	Warszawa	Warsaw	PL	eastern	city,culture
+gdansk	Gdańsk	Gdańsk	Gdańsk	PL	eastern	coast,culture
+wroclaw	Wrocław	Wrocław	Wrocław	PL	eastern	city,culture
+poznan	Poznań	Poznań	Poznań	PL	eastern	city
+budapest	Budapest	Budapest	Budapest	HU	eastern	city,nightlife,culture
+ljubljana	Ljubljana	Ljubljana	Ljubljana	SI	balkans	culture
+bled	Bled	Bled	Bled	SI	alps	nature,mountains
+zagreb	Zagreb	Zagreb	Zagreb	HR	balkans	city,culture
+split	Split, Croatia	Split	Split	HR	balkans	coast
+belgrade	Belgrade	Belgrad	Belgrade	RS	balkans	city,nightlife
+sarajevo	Sarajevo	Sarajevo	Sarajevo	BA	balkans	culture
+mostar	Mostar	Mostar	Mostar	BA	balkans	culture,scenic
+sofia	Sofia	Sofia	Sofia	BG	balkans	city
+plovdiv	Plovdiv	Plovdiv	Plovdiv	BG	balkans	culture
+bucharest	Bucharest	Bukarest	Bucharest	RO	eastern	city,nightlife
+brasov	Brașov	Brașov	Brașov	RO	eastern	mountains,culture
+sighisoara	Sighișoara	Sighișoara	Sighișoara	RO	eastern	culture
+thessaloniki	Thessaloniki	Thessaloniki	Thessaloniki	GR	southern	city,coast,food
+athens	Athens	Aten	Athens	GR	southern	city,culture
+istanbul	Istanbul	Istanbul	Istanbul	TR	southern	city,culture,food
+venice	Venice	Venedig	Venice	IT	southern	culture,coast
+verona	Verona	Verona	Verona	IT	southern	culture
+trieste	Trieste	Trieste	Trieste	IT	southern	coast,culture
+bolzano	Bolzano	Bolzano	Bolzano	IT	alps	mountains,food
+milan	Milan	Milano	Milan	IT	southern	city,food,culture
+como	Como	Como	Como	IT	alps	nature,scenic
+turin	Turin	Turin	Turin	IT	southern	city,food
+genoa	Genoa	Genua	Genoa	IT	southern	coast,food
+cinqueterre	Cinque Terre	Cinque Terre	Cinque Terre	IT	southern	coast,scenic
+bologna	Bologna	Bologna	Bologna	IT	southern	food,culture
+florence	Florence	Florens	Florence	IT	southern	culture,food
+pisa	Pisa	Pisa	Pisa	IT	southern	culture
+lucca	Lucca	Lucca	Lucca	IT	southern	culture
+siena	Siena	Siena	Siena	IT	southern	culture,food
+rome	Rome	Rom	Rome	IT	southern	city,culture,food
+naples	Naples	Neapel	Naples	IT	southern	food,coast
+sorrento	Sorrento	Sorrento	Sorrento	IT	southern	coast,scenic
+bari	Bari	Bari	Bari	IT	southern	coast,food
+lecce	Lecce	Lecce	Lecce	IT	southern	culture
+barcelona	Barcelona	Barcelona	Barcelona	ES	southern	city,coast,nightlife
+girona	Girona	Girona	Girona	ES	southern	culture
+valencia	Valencia	Valencia	Valencia	ES	southern	city,coast,food
+madrid	Madrid	Madrid	Madrid	ES	southern	city,culture,nightlife
+toledo	Toledo, Spain	Toledo	Toledo	ES	southern	culture
+cordoba	Córdoba, Spain	Córdoba	Córdoba	ES	southern	culture
+seville	Seville	Sevilla	Seville	ES	southern	culture,food
+granada	Granada	Granada	Granada	ES	southern	culture,mountains
+malaga	Málaga	Málaga	Málaga	ES	southern	coast,food
+cadiz	Cádiz	Cádiz	Cádiz	ES	southern	coast
+san-sebastian	San Sebastián	San Sebastián	San Sebastián	ES	southern	coast,food
+bilbao	Bilbao	Bilbao	Bilbao	ES	southern	city,culture
+lisbon	Lisbon	Lissabon	Lisbon	PT	southern	city,coast,food
+sintra	Sintra	Sintra	Sintra	PT	southern	culture,nature
+porto	Porto	Porto	Porto	PT	southern	city,food
+coimbra	Coimbra	Coimbra	Coimbra	PT	southern	culture
+faro	Faro, Portugal	Faro	Faro	PT	southern	coast

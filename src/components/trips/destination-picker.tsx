@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Plus, Search, X } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, Plus, Search, X } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
-import { destinations, type Tag } from "@/features/destinations/data";
+import { countryNames, destinationById, destinations, type Destination, type Tag } from "@/features/destinations/data";
+import { haversineKm } from "@/features/route/distance";
+import { toggleSaved, useSaved } from "@/features/saved/store";
 import { dCountry, dLine, dName } from "@/features/destinations/util";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/utils";
 
-const tags: Tag[] = ["city", "coast", "mountains", "culture", "food", "nightlife"];
+const tags: Tag[] = ["city", "coast", "mountains", "nature", "scenic", "culture", "food", "nightlife"];
 
 /** Search + filter destinations. Used inline (Discover) and as a full-screen sheet (builder). */
 export function DestinationBrowser({
@@ -20,6 +22,8 @@ export function DestinationBrowser({
   addLabel,
   addedLabel,
   linkToDetail = false,
+  extended = false,
+  originId,
 }: {
   inRoute: Set<string>;
   onAdd?: (id: string) => void;
@@ -29,18 +33,31 @@ export function DestinationBrowser({
   addedLabel?: string;
   /** Titles/photos link to the destination page (Discover). */
   linkToDetail?: boolean;
+  /** Country filter, sorting and save buttons (Discover). */
+  extended?: boolean;
+  originId?: string;
 }) {
+  const saved = useSaved();
+  const [cc, setCc] = useState("");
+  const [sort, setSort] = useState<"az" | "country" | "near">("az");
   const { t, locale } = useI18n();
   const [q, setQ] = useState("");
   const [tag, setTag] = useState<Tag | null>(null);
   const list = useMemo(() => {
     const needle = q.trim().toLocaleLowerCase(locale);
-    return destinations.filter(
+    const o = originId ? destinationById[originId] : null;
+    const out = destinations.filter(
       (d) =>
         (!tag || d.tags.includes(tag)) &&
+        (!cc || d.cc === cc) &&
         (!needle || [d.name.sv, d.name.en, d.country.sv, d.country.en].some((s) => s.toLocaleLowerCase(locale).includes(needle))),
     );
-  }, [q, tag, locale]);
+    const byName = (a: Destination, b: Destination) => a.name[locale].localeCompare(b.name[locale], locale);
+    if (sort === "country") return out.sort((a, b) => a.country[locale].localeCompare(b.country[locale], locale) || byName(a, b));
+    if (sort === "near" && o) return out.sort((a, b) => haversineKm(o, a) - haversineKm(o, b));
+    return out.sort(byName);
+  }, [q, tag, cc, sort, originId, locale]);
+  const ccs = useMemo(() => [...new Set(destinations.map((d) => d.cc))].sort((a, b) => countryNames[a][locale].localeCompare(countryNames[b][locale], locale)), [locale]);
 
   return (
     <div>
@@ -68,6 +85,24 @@ export function DestinationBrowser({
           ))}
         </div>
       </div>
+      {extended && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          <label className="flex items-center gap-2 text-muted">{t.discover.country}
+            <select value={cc} onChange={(e) => setCc(e.target.value)} className="rounded-md border border-line bg-surface px-2.5 py-1.5 text-night">
+              <option value="">{t.discover.allCountries}</option>
+              {ccs.map((c) => <option key={c} value={c}>{countryNames[c][locale]}</option>)}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-muted">{t.discover.sort}
+            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="rounded-md border border-line bg-surface px-2.5 py-1.5 text-night">
+              <option value="az">{t.discover.sorts.az}</option>
+              <option value="country">{t.discover.sorts.country}</option>
+              {originId && <option value="near">{t.discover.sorts.near}</option>}
+            </select>
+          </label>
+          <span className="text-muted" aria-live="polite">{t.discover.count(list.length)}</span>
+        </div>
+      )}
       {list.length === 0 && <p className="py-16 text-center text-muted">{t.app.picker.none}</p>}
       <ul className="mt-6 grid gap-x-5 gap-y-8 sm:grid-flow-dense sm:grid-cols-2 lg:grid-cols-3">
         {list.map((d, i) => {
@@ -77,6 +112,17 @@ export function DestinationBrowser({
             <li key={d.id} className={cn("group relative", feature && "sm:col-span-2")}>
               <div className="relative">
                 <Photo id={d.id} alt={dName(d, locale)} className={cn("[&>div]:rounded-sm", feature ? "[&>div]:aspect-[4/3] sm:[&>div]:aspect-[16/9]" : "[&>div]:aspect-[4/3]")} imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 33vw" />
+                {extended && (
+                  <button
+                    onClick={() => toggleSaved(d.id)}
+                    aria-pressed={saved.includes(d.id)}
+                    aria-label={`${saved.includes(d.id) ? t.guide.saved : t.guide.save} – ${dName(d, locale)}`}
+                    style={{ zIndex: 2 }}
+                    className="absolute left-3 top-3 grid size-9 place-items-center rounded-full bg-night/40 text-white backdrop-blur hover:bg-night/60"
+                  >
+                    {saved.includes(d.id) ? <BookmarkCheck className="size-4 text-sand" aria-hidden /> : <Bookmark className="size-4" aria-hidden />}
+                  </button>
+                )}
                 {onAdd && (
                   <button
                     style={{ zIndex: 2 }}
@@ -100,7 +146,7 @@ export function DestinationBrowser({
                 </h3>
                 <p className="meta text-muted">{dCountry(d, locale)}</p>
               </div>
-              <p className="mt-1 text-sm leading-relaxed text-ink/75">{dLine(d, locale)}</p>
+              {dLine(d, locale) && <p className="mt-1 text-sm leading-relaxed text-ink/75">{dLine(d, locale)}</p>}
             </li>
           );
         })}
