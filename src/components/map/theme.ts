@@ -1,6 +1,6 @@
 import type { Map as MLMap } from "maplibre-gl";
 import { edges } from "@/features/rail/network";
-import { destinationById } from "@/features/destinations/data";
+import { edgeLine } from "@/features/rail/geometry";
 
 /** Shared cartography for every On The Rail map: midnight land, quiet water, real railways in warm red. */
 export const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
@@ -13,22 +13,25 @@ export const mapColors = {
   label: "#8fa3b1",
   labelHalo: "#0b1f2d",
   rail: "#c4452d",
+  network: "#4f6b80",
   route: "#f1e8da",
   routeGlow: "#e2714a",
 };
 
-/** Our curated corridors as schematic lines (via shape points) – shown at overview zooms only. */
+/** Our curated connections, drawn along the real rail network where known – shown at overview zooms. */
 function corridorFeatures() {
   return {
     type: "FeatureCollection" as const,
     features: edges.flatMap((e) => {
-      const a = destinationById[e.a], b = destinationById[e.b];
-      if (!a || !b) return [];
-      const coords: [number, number][] = [[a.lon, a.lat], ...(e.shape ?? []), [b.lon, b.lat]];
-      return [{ type: "Feature" as const, properties: { night: !!e.night }, geometry: { type: "LineString" as const, coordinates: coords } }];
+      const { coords, onRail } = edgeLine(e);
+      if (coords.length < 2) return [];
+      return [{ type: "Feature" as const, properties: { night: !!e.night, onRail }, geometry: { type: "LineString" as const, coordinates: coords } }];
     }),
   };
 }
+
+/** Generalised European rail network (Natural Earth 1:10m, public domain), built by scripts/rail/build-geometry.mjs. */
+export const RAIL_NETWORK_URL = "/data/rail-europe.geojson";
 
 export function applyMapTheme(map: MLMap, locale: string, opts: { corridors?: boolean } = {}) {
   for (const layer of map.getStyle().layers ?? []) {
@@ -71,17 +74,31 @@ export function applyMapTheme(map: MLMap, locale: string, opts: { corridors?: bo
       firstSymbol,
     );
   }
+  // Overview of the real rail network – fades out as the detailed OSM tracks fade in.
+  if (!map.getSource("otr-network")) {
+    map.addSource("otr-network", { type: "geojson", data: RAIL_NETWORK_URL, attribution: "Järnvägsnät/Rail network: Natural Earth" });
+    map.addLayer(
+      { id: "otr-network", type: "line", source: "otr-network", maxzoom: 10,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": mapColors.network,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.4, 8, 1],
+          "line-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.55, 8, 0.7, 9.5, 0],
+        } },
+      firstSymbol,
+    );
+  }
   if (opts.corridors && !map.getSource("otr-corridors")) {
     map.addSource("otr-corridors", { type: "geojson", data: corridorFeatures() });
     map.addLayer(
       { id: "otr-corridors-glow", type: "line", source: "otr-corridors", maxzoom: 10,
-        paint: { "line-color": mapColors.routeGlow, "line-width": 5, "line-blur": 3, "line-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.18, 9, 0] } },
+        paint: { "line-color": mapColors.routeGlow, "line-width": 5, "line-blur": 3, "line-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.18, 10, 0] } },
       firstSymbol,
     );
     map.addLayer(
       { id: "otr-corridors", type: "line", source: "otr-corridors", maxzoom: 10,
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": mapColors.routeGlow, "line-width": 1.2, "line-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.75, 9, 0] } },
+        paint: { "line-color": mapColors.routeGlow, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 1, 8, 2], "line-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.8, 9, 0.5, 10, 0] } },
       firstSymbol,
     );
   }

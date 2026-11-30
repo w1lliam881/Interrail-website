@@ -4,6 +4,7 @@
  * network fall back to a geographic estimate that is always flagged as such. A future provider
  * (e.g. processed open GTFS timetables) can return verified legs through the same Leg shape.
  */
+import { edgeLine } from "@/features/rail/geometry";
 import { destinationById } from "@/features/destinations/data";
 import { sources, type DataStatus, type Source } from "@/features/data/status";
 import { edges, type Confidence, type Reservation } from "@/features/rail/network";
@@ -23,7 +24,7 @@ export type Leg = {
   status: DataStatus;
   source: Source;
   confidence: Confidence;
-  /** Schematic geometry [lon, lat] via the stations the connection passes. */
+  /** Geometry [lon, lat]: along the generalised real rail network where known, else schematic via stations. */
   geometry: [number, number][];
 };
 
@@ -80,8 +81,7 @@ export function getLeg(from: string, to: string): Leg {
     geometry.push(pt(from));
     for (const ed of es) {
       const forward = ed.a === cur;
-      const shape = ed.shape ? (forward ? ed.shape : [...ed.shape].reverse()) : [];
-      geometry.push(...shape);
+      geometry.push(...edgeLine(ed, cur).coords.slice(1, -1));
       cur = forward ? ed.b : ed.a;
       geometry.push(pt(cur));
       if (cur !== to) through.push(cur);

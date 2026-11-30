@@ -56,7 +56,9 @@ const step = async (key, fn) => {
   console.log("done", key);
 };
 // 1. English Wikipedia: summary, coordinates, lead image, Wikidata id, Swedish title
-for (const [gi, group] of chunks(catalog, 20).entries()) await step(`en-${gi}`, async () => {
+// Steps are keyed by their members, so appending to the catalog only fetches the new places.
+const gkey = (g) => g.map((c) => c.id).join(",");
+for (const group of chunks(catalog.filter((c) => !out[c.id]?.lat), 20)) await step(`en:${gkey(group)}`, async () => {
   const q = new URLSearchParams({
     action: "query", format: "json", formatversion: "2", redirects: "1", titles: group.map((c) => c.wiki).join("|"),
     prop: "pageprops|coordinates|pageimages|extracts|langlinks", ppprop: "wikibase_item", piprop: "name", colimit: "max", pilimit: "max",
@@ -83,8 +85,8 @@ for (const [gi, group] of chunks(catalog, 20).entries()) await step(`en-${gi}`, 
   await sleep(500);
 });
 // 2. Swedish Wikipedia summaries
-const sv = catalog.filter((c) => out[c.id]?.svTitle);
-for (const [gi, group] of chunks(sv, 20).entries()) await step(`sv-${gi}`, async () => {
+const sv = catalog.filter((c) => out[c.id]?.svTitle && !out[c.id].summary?.sv);
+for (const group of chunks(sv, 20)) await step(`sv:${gkey(group)}`, async () => {
   const q = new URLSearchParams({
     action: "query", format: "json", formatversion: "2", redirects: "1", titles: group.map((c) => out[c.id].svTitle).join("|"),
     prop: "extracts", exintro: "1", explaintext: "1", exsentences: "3", exlimit: "max",
@@ -101,8 +103,8 @@ for (const [gi, group] of chunks(sv, 20).entries()) await step(`sv-${gi}`, async
   await sleep(500);
 });
 // 3. Wikidata: website, population, Wikivoyage
-const withQ = catalog.filter((c) => out[c.id]?.qid);
-for (const [gi, group] of chunks(withQ, 50).entries()) await step(`wd-${gi}`, async () => {
+const withQ = catalog.filter((c) => out[c.id]?.qid && out[c.id].wikivoyage === undefined);
+for (const group of chunks(withQ, 50)) await step(`wd:${gkey(group)}`, async () => {
   const ids = group.map((c) => out[c.id].qid).join("|");
   const d = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims|sitelinks&sitefilter=enwikivoyage|svwikivoyage&ids=${ids}`);
   for (const c of group) {
@@ -116,55 +118,66 @@ for (const [gi, group] of chunks(withQ, 50).entries()) await step(`wd-${gi}`, as
   }
   await sleep(500);
 });
-// 4. Wikidata SPARQL: notable places within a radius of each destination (geo index – fast), excluding
-//    demolished/closed ones, ranked by the number of Wikipedia articles about them.
-const TYPES = "wd:Q33506 wd:Q207694 wd:Q570116 wd:Q23413 wd:Q2977 wd:Q16560 wd:Q22698 wd:Q174782 wd:Q12280 wd:Q16970 wd:Q839954 wd:Q4989906 wd:Q1107656 wd:Q6017969 wd:Q43501 wd:Q23397 wd:Q34038 wd:Q8502 wd:Q39614";
-cache.top ??= {};
-// SKIP_AROUND=1 finishes the build with the places fetched so far (re-run later to fill in the rest).
-const pendingAround = process.env.SKIP_AROUND ? [] : catalog.filter((x) => out[x.id]?.lat && !cache.done[`around-${x.id}`]);
-async function aroundGroup(group) {
-  const blocks = group.map((c) => {
-    const o = out[c.id];
-    const radius = c.tags.includes("city") ? 4 : 10;
-    return `{ SERVICE wikibase:around { ?item wdt:P625 ?loc . bd:serviceParam wikibase:center "Point(${o.lon} ${o.lat})"^^geo:wktLiteral ; wikibase:radius "${radius}" . } BIND("${c.id}" AS ?dest) }`;
-  });
-  const sparql = `SELECT ?dest ?item ?type ?sl WHERE {
-    ${blocks.join(" UNION ")}
-    ?item wdt:P31 ?type ; wikibase:sitelinks ?sl . VALUES ?type { ${TYPES} }
-    FILTER(?sl >= 12) FILTER NOT EXISTS { ?item wdt:P576 [] } FILTER NOT EXISTS { ?item wdt:P3999 [] }
-  }`;
-  const d = await get("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(sparql));
-  const by = {};
-  for (const b of d.results.bindings) {
-    const qid = b.item.value.split("/").pop();
-    const dest = b.dest.value;
-    if (qid === out[dest].qid) continue;
-    (by[dest] ??= new Map()).set(qid, { qid, sl: Number(b.sl.value), type: b.type.value.split("/").pop() });
-  }
-  for (const c of group) {
-    cache.top[c.id] = [...(by[c.id]?.values() ?? [])].sort((a, b) => b.sl - a.sl).slice(0, 8);
-    cache.done[`around-${c.id}`] = true;
+// 3b. Coordinates from Wikidata (P625) where the Wikipedia article has none (e.g. Sorrento, Assisi).
+const noCoord = catalog.filter((c) => out[c.id]?.qid && !out[c.id].lat);
+if (noCoord.length) {
+  const d = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=${noCoord.map((c) => out[c.id].qid).join("|")}`);
+  for (const c of noCoord) {
+    const v = d.entities?.[out[c.id].qid]?.claims?.P625?.[0]?.mainsnak?.datavalue?.value;
+    if (v) { out[c.id].lat = v.latitude; out[c.id].lon = v.longitude; }
   }
   save();
-  await sleep(1500);
 }
-for (const group of chunks(pendingAround, 3)) {
-  try {
-    await aroundGroup(group);
-  } catch {
-    for (const c of group) {
-      try {
-        await aroundGroup([c]); // smaller query if the combined one times out
-      } catch {
-        console.log("  no notable places fetched for", c.id, "(left empty – shown as missing)");
-        cache.top[c.id] = [];
-        cache.done[`around-${c.id}`] = true;
-        save();
-      }
-    }
+// 4. Notable places near each destination: Wikipedia geosearch (pages within a radius, with their Wikidata ids),
+//    then Wikidata entities for type, status and popularity. Kept: tourist-relevant types, not demolished/closed,
+//    ranked by the number of Wikipedia language editions (sitelinks). No SPARQL – the endpoint times out too often.
+const TYPES = new Set(("Q33506 Q207694 Q570116 Q23413 Q2977 Q16560 Q22698 Q174782 Q12280 Q16970 Q839954 Q4989906 Q1107656 Q6017969 " +
+  "Q43501 Q23397 Q34038 Q8502 Q39614 Q57821 Q12518 Q163687 Q44613 Q676050 Q46169 Q40080 Q153562 Q24354 Q160742 Q1081138 Q35509 " +
+  "Q35666 Q45776 Q12284 Q1785071 Q811979 Q2087181 Q3947 Q1030034 Q10387684 Q15243209 Q2319498 Q1497364 Q11303 Q483453 Q16748868").split(" "));
+cache.top ??= {};
+cache.geo ??= {};
+const pendingGeo = catalog.filter((x) => out[x.id]?.lat && !(cache.top[x.id]?.length) && !cache.done[`geo-${x.id}`]);
+for (const c of pendingGeo) {
+  const o = out[c.id];
+  const radius = c.tags.includes("city") ? 5000 : 10000;
+  const q = new URLSearchParams({
+    action: "query", format: "json", formatversion: "2", generator: "geosearch", ggscoord: `${o.lat}|${o.lon}`,
+    ggsradius: String(radius), ggslimit: "80", prop: "pageprops", ppprop: "wikibase_item",
+  });
+  const d = await get("https://en.wikipedia.org/w/api.php?" + q);
+  cache.geo[c.id] = (d.query?.pages ?? []).map((p) => p.pageprops?.wikibase_item).filter((x) => x && x !== o.qid);
+  cache.done[`geo-${c.id}`] = true;
+  save();
+  console.log("geo", c.id, cache.geo[c.id].length);
+  await sleep(700);
+}
+cache.cand ??= {};
+const needQ = [...new Set(Object.values(cache.geo).flat())].filter((q) => !cache.cand[q]);
+for (const group of chunks(needQ, 50)) {
+  const d = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims|sitelinks&ids=${group.join("|")}`);
+  for (const q of group) {
+    const e = d.entities?.[q];
+    const types = (e?.claims?.P31 ?? []).map((x) => x.mainsnak?.datavalue?.value?.id).filter(Boolean);
+    cache.cand[q] = {
+      types,
+      sl: Object.keys(e?.sitelinks ?? {}).filter((k) => k.endsWith("wiki") && k !== "commonswiki" && k !== "specieswiki").length,
+      gone: !!(e?.claims?.P576 || e?.claims?.P3999),
+    };
   }
-  console.log("done around", group.map((c) => c.id).join(","));
+  save();
+  console.log("entities", Object.keys(cache.cand).length);
+  await sleep(700);
 }
+for (const c of catalog) {
+  if (cache.top[c.id]?.length || !cache.geo[c.id]) continue;
+  cache.top[c.id] = cache.geo[c.id]
+    .map((qid) => ({ qid, ...cache.cand[qid] }))
+    .filter((x) => x.sl >= 10 && !x.gone && x.types?.some((t) => TYPES.has(t)))
+    .sort((a, b) => b.sl - a.sl)
+    .slice(0, 8)
+    .map((x) => ({ qid: x.qid, sl: x.sl, type: x.types.find((t) => TYPES.has(t)) }));
+}
+save();
 // 5. Labels, coordinates and Wikipedia links for those places (batched entity lookups)
 cache.ent ??= {};
 const allQ = [...new Set(Object.values(cache.top).flat().map((x) => x.qid))].filter((q) => !cache.ent[q]);

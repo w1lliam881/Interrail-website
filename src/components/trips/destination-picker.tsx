@@ -25,8 +25,11 @@ export function DestinationBrowser({
   linkToDetail = false,
   extended = false,
   originId,
+  country,
 }: {
   inRoute: Set<string>;
+  /** Externally chosen country filter (e.g. from the country index on Discover). */
+  country?: string;
   onAdd?: (id: string) => void;
   /** When given, selected items can be toggled off (selection mode). */
   onRemove?: (id: string) => void;
@@ -39,7 +42,8 @@ export function DestinationBrowser({
   originId?: string;
 }) {
   const saved = useSaved();
-  const [cc, setCc] = useState("");
+  const [cc, setCc] = useState(country ?? "");
+  useEffect(() => { if (country !== undefined) setCc(country); }, [country]);
   const [sort, setSort] = useState<"az" | "country" | "near">("az");
   const { t, locale } = useI18n();
   const [q, setQ] = useState("");

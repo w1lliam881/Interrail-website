@@ -2,7 +2,7 @@ import type { Dictionary } from "./sv";
 
 export const en: Dictionary = {
   brand: "On The Rail",
-  nav: { home: "Home", plan: "Plan a trip", map: "Map", guide: "Travel guide", saved: "Saved", search: "Search", menu: "Menu", tagline: "Europe by train – carefully planned", start: "Start planning", discover: "Discover", trips: "My trips", myTrip: "My trip", openApp: "Open planner", route: "The route", destinations: "Destinations", pricing: "Pricing" },
+  nav: { home: "Home", plan: "Plan a trip", map: "Map", guide: "Travel guide", saved: "Saved", search: "Search", menu: "Menu", tagline: "Europe by train – carefully planned", start: "Start planning", discover: "Discover", trips: "My trips", myTrip: "My trip", openApp: "Open planner", route: "The route", destinations: "Destinations", pricing: "Pricing", assistant: "Assistant (demo)", assistantCta: "Rather describe the trip in your own words? Try the travel assistant (demo) →" },
   hero: {
     kicker: "No. 01 · Summer in Europe",
     title: "Europe looks better by train.",
@@ -36,7 +36,7 @@ export const en: Dictionary = {
   story: {
     kicker: "The route",
     title: "Seven stops, from the Baltic to the Adriatic",
-    approx: "Schematic lines – not the actual track",
+    approx: "Along the rail network, simplified – approximate",
     mapLabel: "Map of the sample route",
     nights: (n: number) => (n === 1 ? "1 night" : `${n} nights`),
     origin: "Departure",
@@ -268,6 +268,13 @@ export const en: Dictionary = {
     ordered: (n: number) => `${n} places ordered by typical travel time`,
   },
   discover: {
+    subnav: {
+      label: "Sections on this page",
+      map: "Map", collections: "Collections", themes: "Themes", countries: "Countries", all: "All places",
+      count: (n: number) => `${n} places`,
+      countriesHeading: "Browse by country",
+      countriesBody: "Pick a country to see all our places there.",
+    },
     title: "Discover",
     intro: "Ideas, places and journeys to dream about – with the train as the obvious way to travel.",
     themes: "Journeys to borrow",
@@ -532,14 +539,40 @@ export const en: Dictionary = {
     biggerMap: "Bigger map",
     smallerMap: "Smaller map",
   },
+  assistant: {
+    kicker: "Travel assistant · demo",
+    title: "Ask about your trip",
+    lead: "This is how an AI assistant in On The Rail could work: describe the trip in your own words, get a route you can fine-tune and create it in one click.",
+    demoTitle: "This is a demo.",
+    demoBody: "No AI is used and nothing costs money. The example questions map to fixed settings, and the answers come from the same rule-based route engine as the planner – with indicative travel times, not timetables.",
+    hello: "Hi! Tell me where you want to go, for how long and what you like – and I'll put together a suggestion. Pick one of the example questions below.",
+    try: "Try an example question",
+    chips: { "alps-coast": "3 weeks from Stockholm · mountains & sea", "italy-food": "Italy · food & culture from Munich", "budget-nature": "10 nights · cheap & nature" },
+    inputLabel: "Type a question",
+    inputPlaceholder: "Free text comes with the real assistant – pick an example above",
+    typing: "The assistant is typing",
+    intro: "Here's a suggestion. This is how I understood you:",
+    followIntro: (kind: string) => `Here's the "${kind}" alternative:`,
+    from: "From", nights: "Nights", pace: "Pace", interests: "Interests", countries: "Countries",
+    start: "Starting in",
+    noRail: "No known rail connection",
+    nightTrain: "night train runs",
+    nightNote: (n: number) => (n === 1 ? "1 leg has a night train (often seasonal)" : `${n} legs have night trains (often seasonal)`),
+    disclaimer: "Travel times are typical values from our curated network. Always check times and reservations with the operator.",
+    showMap: "Show on the map",
+    create: "Create the trip",
+    askSlower: "Can we slow down?",
+    askMore: "I want to see more places",
+  },
   legend: {
     title: "Legend",
-    corridors: "Main corridors in our network (schematic)",
-    rail: "Actual tracks (OpenStreetMap) – zoom in",
-    route: "Your route – schematic via stations",
+    corridors: "Our connections – along real tracks, simplified",
+    network: "Rail network (Natural Earth, simplified)",
+    rail: "Detailed tracks (OpenStreetMap) – zoom in",
+    route: "Your route",
     estimated: "No rail data – estimated",
     place: "Destination",
-    note: "Corridors and routes follow stations and waypoints – not exact tracks. The actual tracks from OpenStreetMap appear as you zoom in."
+    note: "Lines follow the real rail network in simplified form (Natural Earth 1:10m), so they are approximate. Travel times are typical values, not timetables. Exact tracks from OpenStreetMap appear as you zoom in."
   },
   search: {
     placeholder: "Search a city, country or page …",
@@ -555,7 +588,7 @@ export const en: Dictionary = {
   mapPage: {
     kicker: "The rail map",
     title: "Europe's railways, and your way through them",
-    body: "Glowing lines show the main corridors in our network. Zoom in to see the actual tracks from OpenStreetMap. Click a place to read more or add it to your trip.",
+    body: "The fine web is Europe’s railways, the glowing lines our connections along them. Zoom in for exact tracks from OpenStreetMap. Click a place to read more or add it to your trip.",
     trip: (n: string) => `Showing your trip: ${n}`,
     noTrip: "Create a trip and it will appear here.",
   },

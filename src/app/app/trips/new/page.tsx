@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -87,6 +88,7 @@ function Planner() {
           <p className="text-sm text-muted">{p.step(1)}</p>
           <h1 className="mt-1 font-serif text-5xl text-night">{p.s1Title}</h1>
           <p className="mt-3 max-w-xl text-ink/75">{p.s1Body}</p>
+          <Link href="/app/assistant" className="mt-4 inline-flex items-center gap-2 text-sm text-sand underline decoration-sand/40 underline-offset-4 hover:text-night">{t.nav.assistantCta}</Link>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             <label className="block text-sm text-muted">{p.from}

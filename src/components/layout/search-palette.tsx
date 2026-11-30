@@ -45,6 +45,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
       { href: "/app/map", label: t.nav.map },
       { href: "/guide", label: t.nav.guide },
       { href: "/app/saved", label: t.nav.saved },
+      { href: "/app/assistant", label: t.nav.assistant },
     ];
     return needle ? all.filter((p) => p.label.toLocaleLowerCase(locale).includes(needle)) : all;
   }, [needle, t, locale]);

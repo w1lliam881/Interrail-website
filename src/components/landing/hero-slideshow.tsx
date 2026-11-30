@@ -85,7 +85,7 @@ export function HeroSlideshow({ slides, labels }: { slides: Slide[]; labels: { p
 
       {/* Controls (bottom left) and caption/credit (bottom right) */}
       <div className="absolute inset-x-0 bottom-6 z-10 sm:bottom-8">
-        <div className="mx-auto flex max-w-7xl items-end justify-between gap-6 px-4 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col-reverse items-start gap-1 px-4 sm:px-8 md:flex-row md:items-end md:justify-between md:gap-6">
           <div className="flex items-center gap-3 text-white">
             <span className="meta tabular-nums text-white/80" aria-live="polite">{index + 1} / {slides.length}</span>
             <button onClick={() => go((index - 1 + slides.length) % slides.length)} aria-label={labels.prev} className="grid size-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white">
@@ -113,9 +113,10 @@ export function HeroSlideshow({ slides, labels }: { slides: Slide[]; labels: { p
               </button>
             )}
           </div>
-          <p className="meta hidden max-w-sm text-right text-white/65 md:block">
+          <p className="meta max-w-[80vw] truncate text-white/65 md:max-w-sm md:whitespace-normal md:text-right">
             {current.caption}
-            {p && <span className="block text-white/60">{labels.credit}: {p.artist} · {p.license}</span>}
+            {p && <span className="hidden text-white/60 md:block">{labels.credit}: {p.artist} · {p.license}</span>}
+            {p && <span className="text-white/50 md:hidden"> · {p.artist}</span>}
           </p>
         </div>
       </div>

@@ -25,6 +25,8 @@ export function stayLinks(d: Destination, opts: { checkIn?: string; checkOut?: s
   return [
     { id: "booking", label: "Booking.com", url: `https://www.booking.com/searchresults.html?${booking}`, kind: "stay" },
     { id: "airbnb", label: "Airbnb", url: `https://www.airbnb.com/s/${enc(place)}/homes?${airbnb}`, kind: "stay" },
+    // Hostelworld has no documented public search URL, so we use a site search that always resolves to its city pages.
+    { id: "hostelworld", label: "Hostelworld", url: `https://www.google.com/search?q=${enc(`${d.name.en} hostels site:hostelworld.com`)}`, kind: "stay" },
   ];
 }
 

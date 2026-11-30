@@ -170,6 +170,7 @@ export function MapLegend({ showTrip }: { showTrip?: boolean }) {
       <p className="meta mb-2 text-muted">{l.title}</p>
       <ul className="space-y-1.5">
         <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-signal shadow-[0_0_6px_#e2714a]" aria-hidden /> {l.corridors}</li>
+        <li className="flex items-center gap-2"><span className="h-px w-6 bg-[#4f6b80]" aria-hidden /> {l.network}</li>
         <li className="flex items-center gap-2"><span className="h-px w-6 bg-rail" aria-hidden /> {l.rail}</li>
         {showTrip && <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-night" aria-hidden /> {l.route}</li>}
         {showTrip && <li className="flex items-center gap-2"><span className="w-6 border-t-2 border-dashed border-signal" aria-hidden /> {l.estimated}</li>}
