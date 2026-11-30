@@ -83,47 +83,40 @@ export function HeroSlideshow({ slides, labels }: { slides: Slide[]; labels: { p
         );
       })}
 
-      {/* Caption, credit and controls (bottom right) */}
-      <div className="absolute bottom-4 right-4 z-10 flex flex-col items-end gap-2 sm:bottom-6 sm:right-8">
-        <p className="meta hidden text-right text-white/60 sm:block" aria-live="polite">
-          {current.caption}
-          {p && <span className="text-white/60"> · {labels.credit}: {p.artist}</span>}
-        </p>
-        <div className="flex items-center gap-3">
-          <button onClick={() => go((index - 1 + slides.length) % slides.length)} aria-label={labels.prev} className="grid size-8 place-items-center rounded-full border border-white/30 text-white/80 transition-colors hover:bg-white/10">
-            <ChevronLeft className="size-4" aria-hidden />
-          </button>
-          <div className="flex items-center gap-1.5" role="group">
-            {slides.map((s, i) => (
-              <button
-                key={s.id}
-                onClick={() => go(i)}
-                aria-label={labels.show(i + 1)}
-                aria-current={i === index}
-                className="group relative h-6 w-7 sm:w-9"
-              >
-                <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 overflow-hidden rounded-full bg-white/30">
-                  <span
-                    key={`${index}-${running}`}
-                    className={cn("absolute inset-y-0 left-0 bg-white", i < index ? "w-full" : i === index ? "" : "w-0")}
-                    style={i === index ? (running ? { animation: `slide-progress ${INTERVAL}ms linear forwards` } : { width: "100%" }) : undefined}
-                  />
-                </span>
-              </button>
-            ))}
-          </div>
-          <button onClick={() => go((index + 1) % slides.length)} aria-label={labels.next} className="grid size-8 place-items-center rounded-full border border-white/30 text-white/80 transition-colors hover:bg-white/10">
-            <ChevronRight className="size-4" aria-hidden />
-          </button>
-          {!reduce && (
-            <button
-              onClick={() => setPaused((v) => !v)}
-              aria-label={paused ? labels.play : labels.pause}
-              className="grid size-8 place-items-center rounded-full border border-white/30 text-white/80 transition-colors hover:bg-white/10"
-            >
-              {paused ? <Play className="size-3.5" aria-hidden /> : <Pause className="size-3.5" aria-hidden />}
+      {/* Controls (bottom left) and caption/credit (bottom right) */}
+      <div className="absolute inset-x-0 bottom-6 z-10 sm:bottom-8">
+        <div className="mx-auto flex max-w-7xl items-end justify-between gap-6 px-4 sm:px-8">
+          <div className="flex items-center gap-3 text-white">
+            <span className="meta tabular-nums text-white/80" aria-live="polite">{index + 1} / {slides.length}</span>
+            <button onClick={() => go((index - 1 + slides.length) % slides.length)} aria-label={labels.prev} className="grid size-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+              <ChevronLeft className="size-4" aria-hidden />
             </button>
-          )}
+            <button onClick={() => go((index + 1) % slides.length)} aria-label={labels.next} className="grid size-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+              <ChevronRight className="size-4" aria-hidden />
+            </button>
+            <div className="flex items-center gap-1.5" role="group">
+              {slides.map((s, i) => (
+                <button key={s.id} onClick={() => go(i)} aria-label={labels.show(i + 1)} aria-current={i === index} className="relative h-6 w-6 sm:w-10">
+                  <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 overflow-hidden bg-white/30">
+                    <span
+                      key={`${index}-${running}`}
+                      className={cn("absolute inset-y-0 left-0 bg-white", i < index ? "w-full" : i === index ? "" : "w-0")}
+                      style={i === index ? (running ? { animation: `slide-progress ${INTERVAL}ms linear forwards` } : { width: "100%" }) : undefined}
+                    />
+                  </span>
+                </button>
+              ))}
+            </div>
+            {!reduce && (
+              <button onClick={() => setPaused((v) => !v)} aria-label={paused ? labels.play : labels.pause} className="grid size-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+                {paused ? <Play className="size-3.5" aria-hidden /> : <Pause className="size-3.5" aria-hidden />}
+              </button>
+            )}
+          </div>
+          <p className="meta hidden max-w-sm text-right text-white/65 md:block">
+            {current.caption}
+            {p && <span className="block text-white/60">{labels.credit}: {p.artist} · {p.license}</span>}
+          </p>
         </div>
       </div>
     </div>

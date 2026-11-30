@@ -47,9 +47,12 @@ function Planner() {
   const [step, setStep] = useState<"prefs" | "suggest" | "manual">("prefs");
   const [name, setName] = useState("");
   const [startDate, setStartDate] = useState(defaultStart());
-  const [travellers, setTravellers] = useState(1);
+  const qFrom = params.get("from");
+  const qNights = Number(params.get("nights"));
+  const qTrav = Number(params.get("travellers"));
+  const [travellers, setTravellers] = useState(qTrav >= 1 && qTrav <= 20 ? Math.round(qTrav) : 1);
   const [prefs, setPrefs] = useState<PlanPrefs>({
-    originId: "stockholm", nights: 14, pace: "balanced", interests: [], countries: [],
+    originId: qFrom && destinationById[qFrom] ? qFrom : "stockholm", nights: qNights >= 3 && qNights <= 30 ? Math.round(qNights) : 14, pace: "balanced", interests: [], countries: [],
     must: preset && destinationById[preset] ? [preset] : [], avoid: [], priorities: [],
   });
   const [list, setList] = useState<Suggestion[]>([]);
@@ -201,7 +204,7 @@ function Planner() {
           <div className="mt-8">
             <DestinationBrowser inRoute={new Set(picked)} onAdd={(id) => setPicked((x) => [...x, id])} onRemove={(id) => setPicked((x) => x.filter((y) => y !== id))} addedLabel={t.wizard.chosen} />
           </div>
-          <div className="sticky bottom-20 z-20 mt-10 flex flex-wrap items-center justify-between gap-3 rounded-full bg-night py-2 pl-6 pr-2 text-deep shadow-lift md:bottom-6">
+          <div className="sticky bottom-20 z-20 mt-10 flex flex-wrap items-center justify-between gap-3 rounded-full border border-line bg-paper py-2 pl-6 pr-2 text-night shadow-lift md:bottom-6">
             <span className="text-sm">{t.wizard.selected(picked.length)}</span>
             <Button
               variant="signal"

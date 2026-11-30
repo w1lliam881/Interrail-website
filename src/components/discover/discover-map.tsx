@@ -58,7 +58,7 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
       mapRef.current = map;
       map.on("load", () => {
         el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-        applyMapTheme(map, locale);
+        applyMapTheme(map, locale, { corridors: true });
         map.addSource("trip", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({ id: "trip-glow", type: "line", source: "trip", paint: { "line-color": "#e2714a", "line-width": 9, "line-opacity": 0.25, "line-blur": 3 } });
         map.addLayer({ id: "trip-line", type: "line", source: "trip", filter: ["!=", ["get", "kind"], "estimated"], paint: { "line-color": "#f1e8da", "line-width": 2.4 }, layout: { "line-cap": "round", "line-join": "round" } });
@@ -122,10 +122,7 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
       </div>
       <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[#0E2433]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
         <div ref={el} className="h-full w-full" role="region" aria-label={t.discover.mapTitle} />
-        <p className="pointer-events-none absolute left-3 top-3 flex items-center gap-3 rounded-full bg-paper/95 px-3 py-1.5 text-xs text-ink shadow-soft">
-          <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-rail" /> {t.discover.legendTrip}</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-sand" /> {t.discover.legendSaved}</span>
-        </p>
+        <MapLegend showTrip={showTrip} />
         <AnimatePresence>
           {d && (
             <motion.aside
@@ -172,6 +169,7 @@ export function MapLegend({ showTrip }: { showTrip?: boolean }) {
     <div className="pointer-events-none absolute left-3 top-3 w-56 rounded-md border border-line bg-deep/90 p-3 text-xs text-ink shadow-soft backdrop-blur">
       <p className="meta mb-2 text-muted">{l.title}</p>
       <ul className="space-y-1.5">
+        <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-signal shadow-[0_0_6px_#e2714a]" aria-hidden /> {l.corridors}</li>
         <li className="flex items-center gap-2"><span className="h-px w-6 bg-rail" aria-hidden /> {l.rail}</li>
         {showTrip && <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-night" aria-hidden /> {l.route}</li>}
         {showTrip && <li className="flex items-center gap-2"><span className="w-6 border-t-2 border-dashed border-signal" aria-hidden /> {l.estimated}</li>}

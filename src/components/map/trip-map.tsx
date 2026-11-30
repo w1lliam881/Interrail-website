@@ -116,6 +116,14 @@ export function TripMap({
       map.addControl(new maplibre.AttributionControl({ compact: true }), controlsTop ? "top-right" : "bottom-right");
       if (interactive) map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
       mapRef.current = map;
+      if (!interactive) {
+        // The wrapper already names this region; a static canvas would be a duplicate landmark.
+        const c = map.getCanvas();
+        c.removeAttribute("role");
+        c.removeAttribute("aria-label");
+        c.setAttribute("aria-hidden", "true");
+        c.tabIndex = -1;
+      }
       const compact = () => el.current?.classList.toggle("otr-compact", (el.current?.clientWidth ?? 999) < 560);
       compact();
       map.on("resize", compact);

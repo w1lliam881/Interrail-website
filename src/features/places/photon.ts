@@ -32,8 +32,11 @@ export async function searchPlaces(q: string, lang: "sv" | "en", signal?: AbortS
     const [lon, lat] = f.geometry?.coordinates ?? [];
     if (!name || !cc || typeof lat !== "number" || typeof lon !== "number") continue;
     const id = `osm:${String(p.osm_type ?? "N")}${p.osm_id}`;
-    if (seen.has(id)) continue;
+    // OSM often has both a node and a boundary for one town; keep the first of each name+region.
+    const label = `${name}|${p.state ?? ""}|${cc}`;
+    if (seen.has(id) || seen.has(label)) continue;
     seen.add(id);
+    seen.add(label);
     out.push({ id, name, country: String(p.country ?? cc), cc, region: p.state ? String(p.state) : undefined, lat, lon, kind: String(p.osm_value ?? "place") });
   }
   cache.set(key, out);

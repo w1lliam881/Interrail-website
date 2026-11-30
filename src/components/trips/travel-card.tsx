@@ -77,7 +77,7 @@ export function TravelCard({ trip, from, to, date }: { trip: Trip; from: string;
               {!detail && leg.reservation !== "no" && (
                 <span className="rounded-full bg-sand/25 px-2 py-1 text-sand">{leg.reservation === "required" ? e.reservation : e.reservationRec}</span>
               )}
-              {leg.night && <span className="rounded-full bg-forest px-2 py-1 text-white">{e.night}</span>}
+              {leg.night && <span className="rounded-full border border-sand/50 px-2 py-1 text-sand">{e.night}</span>}
               {long && <span className="rounded-full border border-signal/40 px-2 py-1 text-signal">{e.longDay}</span>}
             </>
           )}

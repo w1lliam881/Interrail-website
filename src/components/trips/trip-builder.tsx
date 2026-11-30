@@ -176,7 +176,7 @@ function Journey({ trip }: { trip: Trip }) {
         </Link>
 
         {/* Cover */}
-        <header className="relative mt-4 overflow-hidden rounded-sm bg-night text-deep">
+        <header className="relative mt-4 overflow-hidden rounded-md bg-paper text-white">
           {cover && <Photo id={cover.id} alt={dName(cover, locale)} sizes="(max-width: 1024px) 100vw, 50vw" className="absolute inset-0" />}
           <div className="absolute inset-0 bg-gradient-to-t from-deep/90 via-deep/40 to-deep/5" aria-hidden />
           <TripMenu trip={trip} light className="absolute right-3 top-3 z-10" />

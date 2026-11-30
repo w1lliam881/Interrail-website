@@ -32,7 +32,7 @@ export function ImportBanner() {
   return (
     <AnimatePresence>
       {user && count > 0 && !dismissed && (
-        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden bg-night text-deep">
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden bg-paper text-night">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm sm:px-8">
             <p><strong className="font-medium">{t.sync.importTitle(count)}</strong> <span className="text-white/70">{t.sync.importBody}</span></p>
             <div className="flex gap-2">

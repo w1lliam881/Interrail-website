@@ -8,7 +8,7 @@ import { LanguageSwitch } from "./language-switch";
 export function SiteFooter() {
   const { t } = useI18n();
   return (
-    <footer className="bg-night text-white/70">
+    <footer className="border-t border-line bg-[#081823] text-ink/80">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-8 md:grid-cols-[1fr_auto]">
         <div className="space-y-3">
           <Logo light />

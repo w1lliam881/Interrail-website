@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 const catColor: Record<ExpenseCategory, string> = {
   transport: "bg-night",
-  accommodation: "bg-forest-light",
+  accommodation: "bg-alpine",
   food: "bg-sand",
   activities: "bg-rail",
   other: "bg-sage",
@@ -51,7 +51,7 @@ export function BudgetView({ trip }: { trip: Trip }) {
           <p className="mt-1 text-sm text-muted">{b.of(money(paid + planned), money(trip.budget))}</p>
           <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-line" role="img" aria-label={b.of(money(paid + planned), money(trip.budget))}>
             <motion.span className="bg-night" initial={{ width: 0 }} animate={{ width: `${(paid / scale) * 100}%` }} transition={{ duration: 0.6 }} />
-            <motion.span className="bg-[repeating-linear-gradient(45deg,#365a47_0_4px,#78947a_4px_8px)]" initial={{ width: 0 }} animate={{ width: `${(planned / scale) * 100}%` }} transition={{ duration: 0.6, delay: 0.1 }} />
+            <motion.span className="bg-[repeating-linear-gradient(45deg,#6b8ca6_0_4px,#36576b_4px_8px)]" initial={{ width: 0 }} animate={{ width: `${(planned / scale) * 100}%` }} transition={{ duration: 0.6, delay: 0.1 }} />
           </div>
           <dl className="mt-3 grid grid-cols-3 gap-3 text-sm">
             <div><dt className="text-muted">{b.paid}</dt><dd className="font-medium text-night">{money(paid)}</dd></div>
