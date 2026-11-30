@@ -54,7 +54,7 @@ const step = async (key, fn) => {
 for (const [gi, group] of chunks(catalog, 20).entries()) await step(`en-${gi}`, async () => {
   const q = new URLSearchParams({
     action: "query", format: "json", formatversion: "2", redirects: "1", titles: group.map((c) => c.wiki).join("|"),
-    prop: "pageprops|coordinates|pageimages|extracts|langlinks", ppprop: "wikibase_item", piprop: "name",
+    prop: "pageprops|coordinates|pageimages|extracts|langlinks", ppprop: "wikibase_item", piprop: "name", colimit: "max", pilimit: "max",
     exintro: "1", explaintext: "1", exsentences: "3", exlimit: "max", lllang: "sv", lllimit: "max",
   });
   const d = await get("https://en.wikipedia.org/w/api.php?" + q);
@@ -111,20 +111,27 @@ for (const [gi, group] of chunks(withQ, 50).entries()) await step(`wd-${gi}`, as
   }
   await sleep(500);
 });
-// 4. Wikidata SPARQL (light): which notable places are located in each destination, ranked by sitelinks
-const TYPES = "wd:Q33506 wd:Q207694 wd:Q570116 wd:Q23413 wd:Q2977 wd:Q16560 wd:Q22698 wd:Q174782 wd:Q12280 wd:Q16970 wd:Q839954 wd:Q4989906 wd:Q1107656 wd:Q6017969 wd:Q43501 wd:Q23397 wd:Q34038";
+// 4. Wikidata SPARQL: notable places within a radius of each destination (geo index – fast), excluding
+//    demolished/closed ones, ranked by the number of Wikipedia articles about them.
+const TYPES = "wd:Q33506 wd:Q207694 wd:Q570116 wd:Q23413 wd:Q2977 wd:Q16560 wd:Q22698 wd:Q174782 wd:Q12280 wd:Q16970 wd:Q839954 wd:Q4989906 wd:Q1107656 wd:Q6017969 wd:Q43501 wd:Q23397 wd:Q34038 wd:Q8502 wd:Q39614";
 cache.top ??= {};
-for (const [gi, group] of chunks(withQ, 8).entries()) await step(`top-${gi}`, async () => {
-  const values = group.map((c) => "wd:" + out[c.id].qid).join(" ");
-  const sparql = `SELECT ?city ?item ?type ?sl WHERE { VALUES ?city { ${values} } VALUES ?type { ${TYPES} } ?item wdt:P131 ?city ; wdt:P31 ?type ; wikibase:sitelinks ?sl . FILTER(?sl >= 10) }`;
+for (const c of catalog.filter((x) => out[x.id]?.lat)) await step(`around-${c.id}`, async () => {
+  const o = out[c.id];
+  const radius = c.tags.includes("city") ? 4 : 10;
+  const sparql = `SELECT ?item ?type ?sl WHERE {
+    SERVICE wikibase:around { ?item wdt:P625 ?loc . bd:serviceParam wikibase:center "Point(${o.lon} ${o.lat})"^^geo:wktLiteral ; wikibase:radius "${radius}" . }
+    ?item wdt:P31 ?type ; wikibase:sitelinks ?sl . VALUES ?type { ${TYPES} }
+    FILTER(?sl >= 12) FILTER NOT EXISTS { ?item wdt:P576 [] } FILTER NOT EXISTS { ?item wdt:P3999 [] }
+  } ORDER BY DESC(?sl) LIMIT 30`;
   const d = await get("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(sparql));
-  const by = {};
+  const seen = new Map();
   for (const b of d.results.bindings) {
-    const city = b.city.value.split("/").pop(), qid = b.item.value.split("/").pop();
-    (by[city] ??= {})[qid] = { qid, sl: Number(b.sl.value), type: b.type.value.split("/").pop() };
+    const qid = b.item.value.split("/").pop();
+    if (qid === o.qid || seen.has(qid)) continue;
+    seen.set(qid, { qid, sl: Number(b.sl.value), type: b.type.value.split("/").pop() });
   }
-  for (const c of group) cache.top[c.id] = Object.values(by[out[c.id].qid] ?? {}).sort((a, b) => b.sl - a.sl).slice(0, 8);
-  await sleep(1200);
+  cache.top[c.id] = [...seen.values()].slice(0, 8);
+  await sleep(700);
 });
 // 5. Labels, coordinates and Wikipedia links for those places (batched entity lookups)
 cache.ent ??= {};
@@ -146,7 +153,7 @@ for (const [gi, group] of chunks(allQ, 50).entries()) await step(`ent-${allQ.len
   }
   await sleep(600);
 });
-for (const c of withQ) {
+for (const c of catalog.filter((x) => out[x.id])) {
   out[c.id].attractions = (cache.top[c.id] ?? [])
     .map((x) => ({ ...x, ...cache.ent[x.qid] }))
     .filter((x) => x.label?.en)
