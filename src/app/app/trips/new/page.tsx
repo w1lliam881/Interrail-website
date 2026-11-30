@@ -1,10 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
+import { destinationById } from "@/features/destinations/data";
 import { tripActions } from "@/features/trips/store";
 import type { TripInput } from "@/features/trips/schema";
 import { optimiseOrder } from "@/features/rail/engine";
@@ -21,11 +23,23 @@ function defaultStart() {
 
 /** New trip in two calm steps: the basics, then the places that tempt you (ordered by the route engine). */
 export default function NewTripPage() {
+  return (
+    <Suspense>
+      <NewTrip />
+    </Suspense>
+  );
+}
+
+function NewTrip() {
   const { t, locale } = useI18n();
   const w = t.wizard;
   const router = useRouter();
   const [input, setInput] = useState<TripInput | null>(null);
-  const [picked, setPicked] = useState<string[]>([]);
+  const params = useSearchParams();
+  const [picked, setPicked] = useState<string[]>(() => {
+    const add = params.get("add");
+    return add && destinationById[add] ? [add] : [];
+  });
 
   const create = (ids: string[]) => {
     if (!input) return;

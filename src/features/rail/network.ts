@@ -86,3 +86,11 @@ export const edges: Edge[] = [
   e("rome", "naples", 70, 80, 0, "required", "medium"),
   e("florence", "cinqueterre", 150, 180, 1, "no", "medium", { via: "Pisa" }),
 ];
+
+/** Direct neighbours of a destination in the curated network, quickest first. */
+export function neighbours(id: string) {
+  return edges
+    .filter((x) => x.a === id || x.b === id)
+    .map((x) => ({ id: x.a === id ? x.b : x.a, edge: x }))
+    .sort((p, q) => p.edge.minutes[0] - q.edge.minutes[0]);
+}
