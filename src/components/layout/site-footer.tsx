@@ -3,21 +3,22 @@
 import Link from "next/link";
 import { useI18n } from "@/i18n/provider";
 import { Logo } from "./logo";
+import { LanguageSwitch } from "./language-switch";
 
 export function SiteFooter() {
   const { t } = useI18n();
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-2">
-          <Logo name={t.brand} />
-          <p className="max-w-md text-sm text-muted">{t.footer.disclaimer}</p>
+    <footer className="bg-night text-white/70">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-8 md:grid-cols-[1fr_auto]">
+        <div className="space-y-3">
+          <Logo light />
+          <p className="max-w-md text-sm">{t.footer.disclaimer}</p>
+          <p className="meta text-white/45">{t.footer.map}</p>
         </div>
-        <nav className="flex gap-6 text-sm text-muted" aria-label={t.a11y.footerNav}>
-          <Link href="/how-it-works" className="hover:text-forest">{t.nav.howItWorks}</Link>
-          <Link href="/pricing" className="hover:text-forest">{t.nav.pricing}</Link>
-          <Link href="/privacy" className="hover:text-forest">{t.footer.privacy}</Link>
-          <Link href="/terms" className="hover:text-forest">{t.footer.terms}</Link>
+        <nav className="flex flex-col gap-2 text-sm md:items-end" aria-label={t.a11y.footerNav}>
+          <Link href="/app" className="hover:text-white">{t.nav.openApp}</Link>
+          <Link href="/credits" className="hover:text-white">{t.footer.credits}</Link>
+          <LanguageSwitch light className="md:justify-end" />
         </nav>
       </div>
     </footer>

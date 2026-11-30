@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/layout/coming-soon";
+import { TripsList } from "@/components/trips/trip-home";
 
 export default function Page() {
-  return <ComingSoon variant="app" />;
+  return <TripsList />;
 }

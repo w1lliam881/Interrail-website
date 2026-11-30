@@ -1,14 +1,17 @@
 import Link from "next/link";
-import { TrainFront } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function Logo({ href = "/", light = false, name }: { href?: string; light?: boolean; name: string }) {
+/** Wordmark: two rails + serif name. */
+export function Logo({ href = "/", light = false }: { href?: string; light?: boolean }) {
   return (
-    <Link href={href} className={cn("flex items-center gap-2", light ? "text-white" : "text-forest")}>
-      <span className={cn("grid size-8 place-items-center rounded-xl", light ? "bg-white/15" : "bg-forest text-white")}>
-        <TrainFront className="size-4" aria-hidden />
+    <Link href={href} className={cn("group flex items-center gap-2.5", light ? "text-white" : "text-night")} aria-label="On The Rail">
+      <svg viewBox="0 0 28 20" className="h-4 w-6" aria-hidden>
+        <path d="M2 6h24M2 14h24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M7 3v14M14 3v14M21 3v14" stroke="#C4552D" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+      <span className="whitespace-nowrap font-serif text-[1.2rem] leading-none tracking-tight sm:text-[1.35rem]">
+        On The <em className="italic">Rail</em>
       </span>
-      <span className="font-serif text-xl">{name}</span>
     </Link>
   );
 }

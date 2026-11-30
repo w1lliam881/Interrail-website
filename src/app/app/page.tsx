@@ -1,5 +1,5 @@
-import { Dashboard } from "@/components/dashboard/dashboard";
+import { TripHome } from "@/components/trips/trip-home";
 
-export default function DashboardPage() {
-  return <Dashboard />;
+export default function Page() {
+  return <TripHome />;
 }

@@ -1,21 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Serif_Display, Inter } from "next/font/google";
+import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { I18nProvider } from "@/i18n/provider";
 import "./globals.css";
 
-const serif = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-dm-serif", display: "swap" });
+const serif = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
 const sans = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: { default: "Spårvind – Interrail-planerare", template: "%s · Spårvind" },
-  description: "Planera din Interrail-resa: rutt, karta, budget och bokningar på ett ställe.",
+  title: { default: "On The Rail – planera din Interrail-resa", template: "%s · On The Rail" },
+  description: "Planera din Interrail-resa genom Europa: rutt, karta och resplan på ett ställe.",
 };
 
-export const viewport: Viewport = { themeColor: "#243D32" };
+export const viewport: Viewport = { themeColor: "#14201A" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="sv" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="sv" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body className="min-h-dvh">
         <I18nProvider>{children}</I18nProvider>
       </body>
