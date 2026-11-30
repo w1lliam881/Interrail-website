@@ -8,11 +8,14 @@ import { tripActions } from "@/features/trips/store";
 import type { RoutePoint } from "@/features/trips/route";
 import type { Trip } from "@/features/trips/schema";
 import { Photo } from "@/components/ui/photo";
+import { getLeg } from "@/features/rail/engine";
+import { useHours } from "./route-insights";
 
 /** The trip day by day, grouped by where you sleep. Derived from the route only. */
 export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePoint[]; onSelect: (i: number) => void }) {
   const { t, locale } = useI18n();
   const j = t.journey;
+  const hours = useHours();
   const days = useMemo(() => buildDays(route), [route]);
   if (!days.length) return <p className="mt-8 text-ink/70">{j.emptyDays}</p>;
 
@@ -53,6 +56,10 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
                       <p key={k} className={e.kind === "arrive" || e.kind === "depart" || e.kind === "end" ? "text-night" : "text-ink/75"}>
                         {e.kind === "depart" && j.departFrom(dName(e.city, locale))}
                         {e.kind === "arrive" && (e.passThrough ? j.passThrough(dName(e.city, locale)) : j.arriveFrom(dName(e.from, locale)))}
+                        {e.kind === "arrive" && (() => {
+                          const l = getLeg(e.from.id, e.city.id);
+                          return <span className="text-muted"> · {hours(l.minutes[0], l.minutes[1])}{l.kind === "rough" ? " *" : ""}</span>;
+                        })()}
                         {e.kind === "stay" && j.fullDay(dName(e.city, locale), e.dayNumber)}
                         {e.kind === "end" && j.endIn(dName(e.city, locale))}
                       </p>
@@ -61,6 +68,9 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
                 </li>
               ))}
             </ol>
+            {g.days.some((d) => d.entries.some((e) => e.kind === "arrive")) && g.stopIndex === groups[0].stopIndex && (
+              <p className="mt-2 text-xs text-muted">{t.engine.legend}</p>
+            )}
             {stop && <StopNotes tripId={trip.id} stopId={stop.id} initial={stop.note} label={j.notes(city)} placeholder={j.notesPh} />}
           </section>
         );

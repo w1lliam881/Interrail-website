@@ -15,11 +15,16 @@ const tags: Tag[] = ["city", "coast", "mountains", "culture", "food", "nightlife
 export function DestinationBrowser({
   inRoute,
   onAdd,
+  onRemove,
   addLabel,
+  addedLabel,
 }: {
   inRoute: Set<string>;
   onAdd?: (id: string) => void;
+  /** When given, selected items can be toggled off (selection mode). */
+  onRemove?: (id: string) => void;
   addLabel?: string;
+  addedLabel?: string;
 }) {
   const { t, locale } = useI18n();
   const [q, setQ] = useState("");
@@ -70,15 +75,16 @@ export function DestinationBrowser({
                 <Photo id={d.id} alt={dName(d, locale)} className={cn("[&>div]:rounded-sm", feature ? "[&>div]:aspect-[4/3] sm:[&>div]:aspect-[16/9]" : "[&>div]:aspect-[4/3]")} imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 33vw" />
                 {onAdd && (
                   <button
-                    onClick={() => !added && onAdd(d.id)}
-                    disabled={added}
+                    onClick={() => (added ? onRemove?.(d.id) : onAdd(d.id))}
+                    disabled={added && !onRemove}
+                    aria-pressed={onRemove ? added : undefined}
                     className={cn(
                       "absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium shadow-soft transition-colors",
-                      added ? "bg-paper/90 text-muted" : "bg-white text-night hover:bg-signal hover:text-white",
+                      added ? (onRemove ? "bg-signal text-white" : "bg-paper/90 text-muted") : "bg-white text-night hover:bg-signal hover:text-white",
                     )}
                   >
                     {added ? <Check className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />}
-                    {added ? t.app.picker.inRoute : addLabel ?? t.app.picker.add}
+                    {added ? addedLabel ?? t.app.picker.inRoute : addLabel ?? t.app.picker.add}
                     <span className="sr-only">{dName(d, locale)}</span>
                   </button>
                 )}

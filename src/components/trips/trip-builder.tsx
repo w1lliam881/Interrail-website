@@ -20,6 +20,9 @@ import { DestinationPickerSheet } from "./destination-picker";
 import { TripForm } from "./trip-form";
 import { SampleBadge } from "./sample-badge";
 import { DayByDay } from "./day-by-day";
+import { ImprovePanel, LegInfo, MetricsLine } from "./route-insights";
+import { evaluate } from "@/features/rail/engine";
+import { Sparkles } from "lucide-react";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
 
@@ -46,6 +49,7 @@ function Journey({ trip }: { trip: Trip }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
+  const [improveOpen, setImproveOpen] = useState(false);
   const rowRefs = useRef(new Map<number, HTMLElement>());
 
   useEffect(() => setOrder(trip.stops), [trip.stops]);
@@ -56,6 +60,14 @@ function Journey({ trip }: { trip: Trip }) {
   const inRoute = useMemo(() => new Set(order.map((s) => s.destinationId)), [order]);
   const cover = route[1]?.destination ?? route[0]?.destination;
   const end = tripEndDate({ ...trip, stops: order });
+  const metrics = useMemo(() => evaluate([trip.originId, ...order.map((s) => s.destinationId)]), [trip.originId, order]);
+
+  const applyOrder = (next: Stop[]) => {
+    const before = trip.stops;
+    setOrder(next);
+    tripActions.reorderStops(trip.id, next);
+    toast(t.engine.applied, { actionLabel: j.undo, action: () => tripActions.reorderStops(trip.id, before) });
+  };
 
   const select = (i: number) => {
     setSelected(i);
@@ -151,6 +163,19 @@ function Journey({ trip }: { trip: Trip }) {
 
         {mode === "route" ? (
           <section className="mt-6" aria-label={j.modeRoute}>
+            {order.length > 0 && (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+                <div>
+                  <MetricsLine m={metrics} />
+                  <p className="mt-0.5 text-xs text-muted">{t.engine.legend}</p>
+                </div>
+                {order.length >= 2 && (
+                  <button onClick={() => setImproveOpen(true)} className="inline-flex items-center gap-1.5 rounded-full border border-night/20 px-3.5 py-1.5 text-sm font-medium text-night transition-colors hover:border-night">
+                    <Sparkles className="size-3.5 text-signal" aria-hidden /> {t.engine.improve}
+                  </button>
+                )}
+              </div>
+            )}
             <RouteRow
               refCb={(el) => el && rowRefs.current.set(0, el)}
               point={route[0]}
@@ -177,6 +202,7 @@ function Journey({ trip }: { trip: Trip }) {
                     onMove={(dir) => move(i, dir)}
                     onRemove={() => removeStop(s)}
                     tripId={trip.id}
+                    prevId={i === 0 ? trip.originId : order[i - 1].destinationId}
                   />
                 ))}
               </AnimatePresence>
@@ -190,7 +216,6 @@ function Journey({ trip }: { trip: Trip }) {
             <Button variant="signal" size="lg" className="mt-6 w-full sm:w-auto" onClick={() => setPickerOpen(true)}>
               <Plus className="size-4" aria-hidden /> {t.app.builder.add}
             </Button>
-            <p className="mt-8 max-w-md text-sm text-muted">{j.travelNote}</p>
             {trip.isSample && <p className="mt-3 max-w-md text-sm text-muted">{t.sampleNote}</p>}
           </section>
         ) : (
@@ -203,6 +228,8 @@ function Journey({ trip }: { trip: Trip }) {
           </button>
         </div>
       </div>
+
+      <ImprovePanel open={improveOpen} onClose={() => setImproveOpen(false)} origin={trip.originId} stops={order} onApply={applyOrder} />
 
       <DestinationPickerSheet
         open={pickerOpen}
@@ -237,10 +264,10 @@ function RouteRow({ point, label, sub, selected, onSelect, refCb }: {
 }
 
 function StopRow({
-  stop, index, count, point, selected, onSelect, refCb, onDragEnd, onMove, onRemove, tripId,
+  stop, index, count, point, selected, onSelect, refCb, onDragEnd, onMove, onRemove, tripId, prevId,
 }: {
   stop: Stop; index: number; count: number; point?: RoutePoint; selected: boolean; onSelect: () => void;
-  refCb: (el: HTMLElement | null) => void; onDragEnd: () => void; onMove: (dir: -1 | 1) => void; onRemove: () => void; tripId: string;
+  refCb: (el: HTMLElement | null) => void; onDragEnd: () => void; onMove: (dir: -1 | 1) => void; onRemove: () => void; tripId: string; prevId: string;
 }) {
   const { t, locale } = useI18n();
   const b = t.app.builder;
@@ -269,6 +296,7 @@ function StopRow({
       className="group relative list-none"
     >
       <span className="absolute bottom-0 left-[8px] top-0 w-0.5 bg-night/80" aria-hidden />
+      <LegInfo from={prevId} to={stop.destinationId} />
       <div className={cn("relative flex items-center gap-3 rounded-sm py-3 pl-1 pr-1 transition-colors sm:gap-4", selected ? "bg-paper" : "hover:bg-paper/60")}>
         <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white transition-colors", selected ? "bg-signal" : "bg-night")} aria-hidden>
           {index + 1}
