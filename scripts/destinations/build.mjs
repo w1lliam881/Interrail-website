@@ -136,17 +136,18 @@ const TYPES = new Set(("Q33506 Q207694 Q570116 Q23413 Q2977 Q16560 Q22698 Q17478
   "Q35666 Q45776 Q12284 Q1785071 Q811979 Q2087181 Q3947 Q1030034 Q10387684 Q15243209 Q2319498 Q1497364 Q11303 Q483453 Q16748868").split(" "));
 cache.top ??= {};
 cache.geo ??= {};
-const pendingGeo = catalog.filter((x) => out[x.id]?.lat && !(cache.top[x.id]?.length) && !cache.done[`geo-${x.id}`]);
+const pendingGeo = catalog.filter((x) => out[x.id]?.lat && !(cache.top[x.id]?.length) && !cache.done[`geo2-${x.id}`]);
 for (const c of pendingGeo) {
   const o = out[c.id];
   const radius = c.tags.includes("city") ? 5000 : 10000;
   const q = new URLSearchParams({
     action: "query", format: "json", formatversion: "2", generator: "geosearch", ggscoord: `${o.lat}|${o.lon}`,
-    ggsradius: String(radius), ggslimit: "80", prop: "pageprops", ppprop: "wikibase_item",
+    ggsradius: String(radius), ggslimit: "100", prop: "pageprops|info", ppprop: "wikibase_item",
   });
   const d = await get("https://en.wikipedia.org/w/api.php?" + q);
-  cache.geo[c.id] = (d.query?.pages ?? []).map((p) => p.pageprops?.wikibase_item).filter((x) => x && x !== o.qid);
-  cache.done[`geo-${c.id}`] = true;
+  // Long articles only (≥ 7 kB): a cheap first filter so we look up far fewer Wikidata entities.
+  cache.geo[c.id] = (d.query?.pages ?? []).filter((p) => (p.length ?? 0) >= 7000).map((p) => p.pageprops?.wikibase_item).filter((x) => x && x !== o.qid);
+  cache.done[`geo2-${c.id}`] = true;
   save();
   console.log("geo", c.id, cache.geo[c.id].length);
   await sleep(700);
