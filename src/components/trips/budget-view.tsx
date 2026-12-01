@@ -5,6 +5,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Plus, X } from "lucide-react";
 import { formatCurrency, formatDate, useI18n } from "@/i18n/provider";
 import { tripActions } from "@/features/trips/store";
+import { budgetBreakdown, placeForDate } from "@/features/trips/budget";
+import { dName } from "@/features/destinations/util";
+import { destinationById } from "@/features/destinations/data";
 import { currencyValues, expenseCategories, type Expense, type ExpenseCategory, type Trip } from "@/features/trips/schema";
 import { toast } from "@/features/ui/toast";
 import { Button } from "@/components/ui/button";
@@ -79,6 +82,8 @@ export function BudgetView({ trip }: { trip: Trip }) {
         </ul>
       )}
 
+      <ByPlace trip={trip} money={money} />
+
       {/* Add */}
       <div className="mt-8">
         <AnimatePresence initial={false} mode="wait">
@@ -124,12 +129,15 @@ export function BudgetView({ trip }: { trip: Trip }) {
 const field = "mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-night outline-none focus:border-night";
 
 function ExpenseForm({ trip, onDone }: { trip: Trip; onDone: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const b = t.budget;
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState(trip.currency);
   const [category, setCategory] = useState<ExpenseCategory>("transport");
-  const [date, setDate] = useState(trip.startDate);
+  const [date, setDate] = useState(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    return placeForDate(trip, today) ? today : trip.startDate;
+  });
   const [description, setDescription] = useState("");
   const [isEstimate, setIsEstimate] = useState(false);
   const value = Number(amount.replace(",", "."));
@@ -153,7 +161,13 @@ function ExpenseForm({ trip, onDone }: { trip: Trip; onDone: () => void }) {
             {expenseCategories.map((c) => <option key={c} value={c}>{b.categories[c]}</option>)}
           </select>
         </label>
-        <label className="text-xs text-muted">{b.date}<input type="date" className={field} value={date} onChange={(e) => setDate(e.target.value)} required /></label>
+        <label className="text-xs text-muted">{b.date}<input type="date" className={field} value={date} onChange={(e) => setDate(e.target.value)} required />
+          <span className="mt-1 block text-[11px] text-muted" aria-live="polite">{(() => {
+            const stopId = /^\d{4}-\d{2}-\d{2}$/.test(date) ? placeForDate(trip, date) : null;
+            const dest = stopId ? destinationById[trip.stops.find((x) => x.id === stopId)?.destinationId ?? ""] : null;
+            return dest ? b.countsFor(dName(dest, locale)) : b.countsOutside;
+          })()}</span>
+        </label>
         <label className="col-span-2 text-xs text-muted sm:col-span-4">{b.description}<input className={field} maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
       </div>
       <label className="mt-3 flex items-center gap-2 text-sm text-ink">
@@ -196,5 +210,33 @@ function BudgetInline({ trip, compact = false }: { trip: Trip; compact?: boolean
       <Button type="submit" variant="signal" disabled={!valid}>{b.saveBudget}</Button>
       {compact && <button type="button" onClick={() => setOpen(false)} className="px-2 py-2 text-sm text-muted hover:text-night">{t.app.form.cancel}</button>}
     </form>
+  );
+}
+
+/** Spending per place (by expense date) and per day – so the user doesn't have to add it up. */
+function ByPlace({ trip, money }: { trip: Trip; money: (n: number) => string }) {
+  const { t, locale } = useI18n();
+  const b = t.budget;
+  const data = useMemo(() => budgetBreakdown(trip), [trip]);
+  if (!data.total || !data.places.length) return null;
+  const max = Math.max(...data.places.map((p) => p.total), 1);
+  return (
+    <section className="mt-8" aria-labelledby="byplace-h">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="byplace-h" className="font-mono text-[11px] uppercase tracking-[0.16em] text-sand">{b.byPlace}</h3>
+        <p className="text-sm text-muted">{b.perDay(money(Math.round(data.perDay)), data.days)}</p>
+      </div>
+      <ul className="mt-3 space-y-2.5">
+        {data.places.map((p) => (
+          <li key={p.stopId} className="grid grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-3 text-sm">
+            <span className="truncate text-ink/85">{dName(p.destination, locale)}</span>
+            <span className="h-1.5 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-sand" style={{ width: `${(p.total / max) * 100}%` }} /></span>
+            <span className="text-right tabular-nums text-ink">{p.total ? money(p.total) : "–"}{p.total > 0 && <span className="block text-[11px] text-muted">{b.perNight(money(Math.round(p.perNight)))}</span>}</span>
+          </li>
+        ))}
+      </ul>
+      {data.outside > 0 && <p className="mt-3 text-xs text-muted">{b.outside(money(data.outside), data.outsideCount)}</p>}
+      <p className="mt-2 text-xs text-muted">{b.byDateNote}</p>
+    </section>
   );
 }

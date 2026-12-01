@@ -355,6 +355,13 @@ export const sv = {
     onTrain: (s: string) => `${s} på tåg`,
   },
   budget: {
+    byPlace: "Per plats",
+    perDay: (m: string, d: number) => `≈ ${m} per dag i snitt (${d} dagar)`,
+    perNight: (m: string) => `${m}/natt`,
+    outside: (m: string, n: number) => `${m} (${n} st) ligger utanför resans datum eller på avresedagen och räknas bara i totalen.`,
+    byDateNote: "Fördelningen följer utgiftens datum: en dag räknas till staden du sover i.",
+    countsFor: (c: string) => `Räknas till ${c}`,
+    countsOutside: "Utanför resans nätter – räknas bara i totalen",
     noBudgetInline: "Ingen budget satt ännu. Ange en så ser du direkt hur mycket som finns kvar.",
     budgetLabel: "Budget för resan",
     saveBudget: "Spara budget",

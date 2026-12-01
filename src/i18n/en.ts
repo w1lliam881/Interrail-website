@@ -357,6 +357,13 @@ export const en: Dictionary = {
     onTrain: (s: string) => `${s} on trains`,
   },
   budget: {
+    byPlace: "Per place",
+    perDay: (m: string, d: number) => `≈ ${m} per day on average (${d} days)`,
+    perNight: (m: string) => `${m}/night`,
+    outside: (m: string, n: number) => `${m} (${n}) falls outside the trip's dates or on departure day and only counts in the total.`,
+    byDateNote: "Split by each expense's date: a day counts towards the city you sleep in.",
+    countsFor: (c: string) => `Counts towards ${c}`,
+    countsOutside: "Outside the trip's nights – only counts in the total",
     noBudgetInline: "No budget set yet. Add one and you'll see straight away how much is left.",
     budgetLabel: "Trip budget",
     saveBudget: "Save budget",

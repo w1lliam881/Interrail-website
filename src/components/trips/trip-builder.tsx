@@ -35,7 +35,7 @@ import { validateRoute } from "@/features/route/candidates";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { CalendarDays, Clock } from "lucide-react";
 import { evaluate } from "@/features/rail/engine";
-import { Sparkles } from "lucide-react";
+import { ArrowDownUp } from "lucide-react";
 
 const networkLines = edges.flatMap((e) => {
   const { coords } = edgeLine(e);
@@ -259,7 +259,7 @@ function Journey({ trip }: { trip: Trip }) {
                 <p className="max-w-[16rem] text-xs text-muted">{t.engine.legend}</p>
                 {order.length >= 2 && (
                   <button onClick={() => setImproveOpen(true)} className="inline-flex items-center gap-1.5 rounded-full border border-night/20 px-3.5 py-1.5 text-sm font-medium text-night transition-colors hover:border-night">
-                    <Sparkles className="size-3.5 text-signal" aria-hidden /> {t.engine.improve}
+                    <ArrowDownUp className="size-3.5 text-signal" aria-hidden /> {t.engine.improve}
                   </button>
                 )}
               </div>

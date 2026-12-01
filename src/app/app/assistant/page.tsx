@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Info, Moon, Send, Sparkles, TrainFront } from "lucide-react";
+import { ArrowRight, Info, Moon, Send, TrainFront } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { countryNames, destinationById, type Tag } from "@/features/destinations/data";
 import { dName } from "@/features/destinations/util";
@@ -179,7 +179,7 @@ export default function AssistantDemoPage() {
 function Avatar() {
   return (
     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-rail text-white" aria-hidden>
-      <Sparkles className="size-4" />
+      <TrainFront className="size-4" />
     </span>
   );
 }

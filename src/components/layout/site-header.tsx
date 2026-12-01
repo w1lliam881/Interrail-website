@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, CircleUserRound, Menu, Search, Sparkles, X } from "lucide-react";
+import { Bookmark, CircleUserRound, Menu, Search, X } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { useAuth } from "@/features/auth/provider";
 import { useSaved } from "@/features/saved/store";
@@ -77,9 +77,6 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               <button onClick={() => setSearchOpen(true)} className={util}>
                 <Search className="size-3.5" aria-hidden /> {t.nav.search} <kbd className="ml-1 rounded border border-line px-1 font-mono text-[10px] text-muted">⌘K</kbd>
               </button>
-              <Link href="/app/assistant" className={util}>
-                <Sparkles className="size-3.5" aria-hidden /> {t.nav.assistant}
-              </Link>
               <Link href="/app/saved" className={util}>
                 <Bookmark className="size-3.5" aria-hidden /> {t.nav.saved}
                 {saved.length > 0 && <span className="rounded-full bg-rail px-1.5 font-mono text-[10px] text-white">{saved.length}</span>}
