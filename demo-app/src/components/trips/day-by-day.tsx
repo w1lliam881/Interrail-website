@@ -27,11 +27,20 @@ const addDays = (iso: string, n: number) => {
 };
 
 /** The trip day by day, grouped by where you sleep: stays, travel days, plans and notes – all from the trip itself. */
-export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePoint[]; onSelect: (i: number) => void }) {
+export function DayByDay({ trip, route, onSelect, onStays, onTrain, labels }: {
+  trip: Trip; route: RoutePoint[]; onSelect: (i: number) => void;
+  /** Stays are managed in their own tab – here just one line per place. */
+  onStays: () => void;
+  onTrain: (stopIndex: number) => void;
+  labels: { today: string; day: (n: number) => string; stayLine: (n: string) => string; noStayLine: string; manageStays: string; trainDetails: string };
+}) {
   const { t, locale } = useI18n();
   const j = t.journey;
   const hours = useHours();
   const days = useMemo(() => buildDays(route), [route]);
+  const today = new Date().toISOString().slice(0, 10);
+  // Highlight today while travelling, otherwise day 1 of an upcoming trip.
+  const focusDate = days.some((d) => d.date === today) ? today : days[0] && days[0].date > today ? days[0].date : null;
   if (!days.length) return <p className="mt-8 text-ink/70">{j.emptyDays}</p>;
 
   const groups: { stopIndex: number; days: typeof days }[] = [];
@@ -59,15 +68,28 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
                 </span>
               </button>
             )}
-            {g.stopIndex > 0 && p.nights > 0 && (
-              <StayBlock trip={trip} dest={p.destination} checkIn={p.arrival} checkOut={addDays(p.arrival, p.nights)} />
-            )}
+            {g.stopIndex > 0 && p.nights > 0 && (() => {
+              const st = trip.stays.find((x) => x.destinationId === p.destination.id && x.bookingStatus !== "cancelled");
+              return (
+                <p className="mt-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-sm">
+                  <span className={st ? "inline-flex items-center gap-2 text-ink" : "inline-flex items-center gap-2 text-signal"}>
+                    <BedDouble className="size-4" aria-hidden /> {st ? labels.stayLine(st.name) : labels.noStayLine}
+                  </span>
+                  <button onClick={onStays} className="text-xs text-muted hover:text-night">{labels.manageStays} →</button>
+                </p>
+              );
+            })()}
             <ol className="mt-3 divide-y divide-line">
               {g.days.map((d) => {
                 const plans = trip.activities.filter((a) => a.destinationId === p.destination.id && a.date === d.date).sort((a, b) => a.time.localeCompare(b.time));
+                const dayNo = days.indexOf(d) + 1;
+                const focus = d.date === focusDate;
                 return (
-                  <li key={d.date} className="grid grid-cols-[6.5rem_1fr] gap-4 py-3.5 sm:grid-cols-[8rem_1fr]">
-                    <time dateTime={d.date} className="text-sm capitalize text-muted">{formatDate(d.date, locale, { weekday: "short", day: "numeric", month: "short" })}</time>
+                  <li key={d.date} data-date={d.date} className={focus ? "-mx-3 grid grid-cols-[6.5rem_1fr] gap-4 rounded-sm border-l-2 border-rail bg-paper px-3 py-3.5 sm:grid-cols-[8rem_1fr]" : "grid grid-cols-[6.5rem_1fr] gap-4 py-3.5 sm:grid-cols-[8rem_1fr]"}>
+                    <div>
+                      <p className={focus ? "meta text-signal" : "meta text-muted"}>{focus && d.date === today ? labels.today : labels.day(dayNo)}</p>
+                      <time dateTime={d.date} className="text-sm capitalize text-ink">{formatDate(d.date, locale, { weekday: "short", day: "numeric", month: "short" })}</time>
+                    </div>
                     <div className="space-y-1.5">
                       {d.entries.filter((e) => !(e.kind === "depart" && d.entries.some((x) => x.kind === "arrive"))).map((e, k) => (
                         <p key={k} className={e.kind === "stay" ? "text-ink/75" : "text-night"}>
@@ -75,7 +97,11 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
                           {e.kind === "arrive" && (e.passThrough ? j.passThrough(dName(e.city, locale)) : j.arriveFrom(dName(e.from, locale)))}
                           {e.kind === "arrive" && (() => {
                             const l = getLeg(e.from.id, e.city.id);
-                            return <span className="text-muted"> · {hours(l.minutes[0], l.minutes[1])} <StatusTag status={l.status} className="ml-1" /></span>;
+                            return (
+                              <span className="text-muted"> · {hours(l.minutes[0], l.minutes[1])} <StatusTag status={l.status} className="ml-1" />{" "}
+                                <button onClick={() => onTrain(g.stopIndex)} className="ml-1 text-xs text-muted underline decoration-line underline-offset-4 hover:text-night">{labels.trainDetails}</button>
+                              </span>
+                            );
                           })()}
                           {e.kind === "stay" && j.fullDay(dName(e.city, locale), e.dayNumber)}
                           {e.kind === "end" && j.endIn(dName(e.city, locale))}
@@ -121,7 +147,7 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
 
 const field = "mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-night outline-none focus:border-night";
 
-function StayBlock({ trip, dest, checkIn, checkOut }: { trip: Trip; dest: Destination; checkIn: string; checkOut: string }) {
+export function StayBlock({ trip, dest, checkIn, checkOut }: { trip: Trip; dest: Destination; checkIn: string; checkOut: string }) {
   const { t, locale } = useI18n();
   const fd = (d: string) => formatDate(d, locale, { day: "numeric", month: "short" });
   const it = t.itinerary;

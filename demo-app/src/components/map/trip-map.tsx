@@ -11,6 +11,8 @@ export type MapPoint = { lat: number; lon: number; label: string; sub?: string }
 export type MapLeg = { label: string; night?: boolean; rough?: boolean };
 export type NetworkLine = { coords: [number, number][]; night: boolean };
 export type LegGeometry = { coords: [number, number][]; kind: "indicative" | "estimated" | "verified" | "user" | "unavailable" };
+/** Extra point markers (e.g. Hidden Gems along the route). */
+export type MapExtra = { id: string; lat: number; lon: number; label: string; kind?: "gem" | "saved" | "food"; active?: boolean };
 export type MapLegendLabels = { rail: string; estimated: string; user: string };
 
 type Box = { x1: number; y1: number; x2: number; y2: number };
@@ -23,7 +25,7 @@ function midpoint(c: [number, number][]): [number, number] {
 }
 
 import { applyMapTheme, MAP_STYLE as STYLE, mapColors } from "./theme";
-const C = { line: mapColors.route, glow: mapColors.routeGlow, sand: "#8a6a3d" };
+const C = { line: mapColors.route, glow: mapColors.routeGlow, sand: "#d8c6aa" };
 
 /** Adds points along long segments so the train glides smoothly. */
 function densify(c: [number, number][]) {
@@ -74,6 +76,8 @@ export function TripMap({
   legend,
   fitLabel,
   messages,
+  extras,
+  onExtra,
 }: {
   points: MapPoint[];
   focus?: number | null;
@@ -98,6 +102,9 @@ export function TripMap({
   /** Label for the "show the whole route" control. */
   fitLabel?: string;
   messages?: { loading: string; failed: string };
+  /** Extra markers (e.g. Hidden Gems along the route); clicking one calls onExtra(id). */
+  extras?: MapExtra[];
+  onExtra?: (id: string) => void;
 }) {
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const lastFit = useRef("");
@@ -112,6 +119,9 @@ export function TripMap({
   const mapRef = useRef<MLMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
   const trainRef = useRef<Marker | null>(null);
+  const extrasRef = useRef<Marker[]>([]);
+  const onExtraRef = useRef(onExtra);
+  onExtraRef.current = onExtra;
   const rafRef = useRef<number>(0);
   const readyRef = useRef(false);
   const key =
@@ -168,12 +178,12 @@ export function TripMap({
             },
           });
           map.addLayer({ id: "network-day", type: "line", source: "network", filter: ["==", ["get", "night"], false], paint: { "line-color": C.sand, "line-width": 1.4, "line-opacity": 0.55 } });
-          map.addLayer({ id: "network-night", type: "line", source: "network", filter: ["==", ["get", "night"], true], paint: { "line-color": "#4d6f8c", "line-width": 1.6, "line-dasharray": [2, 1.5], "line-opacity": 0.8 } });
+          map.addLayer({ id: "network-night", type: "line", source: "network", filter: ["==", ["get", "night"], true], paint: { "line-color": "#8fb0c9", "line-width": 1.6, "line-dasharray": [2, 1.5], "line-opacity": 0.8 } });
         }
         map.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": C.glow, "line-width": 10, "line-opacity": 0.22, "line-blur": 4 }, layout: { "line-cap": "round", "line-join": "round" } });
         map.addLayer({ id: "route-line", type: "line", source: "route", filter: ["all", ["!=", ["get", "kind"], "estimated"], ["!=", ["get", "kind"], "user"]], paint: { "line-color": C.line, "line-width": 2.6 }, layout: { "line-cap": "round", "line-join": "round" } });
-        map.addLayer({ id: "route-user", type: "line", source: "route", filter: ["==", ["get", "kind"], "user"], paint: { "line-color": "#3d7a52", "line-width": 3 }, layout: { "line-cap": "round", "line-join": "round" } });
+        map.addLayer({ id: "route-user", type: "line", source: "route", filter: ["==", ["get", "kind"], "user"], paint: { "line-color": "#a7b99a", "line-width": 3 }, layout: { "line-cap": "round", "line-join": "round" } });
         map.addLayer({ id: "route-estimated", type: "line", source: "route", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": C.glow, "line-width": 2.2, "line-dasharray": [1.5, 1.5] }, layout: { "line-cap": "round" } });
         readyRef.current = true;
       });
@@ -339,6 +349,41 @@ export function TripMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, locale]);
 
+  // Extra markers (gems along the route): redrawn when the list or the active one changes.
+  const extrasKey = (extras ?? []).map((x) => `${x.id}${x.active ? "*" : ""}`).join("|");
+  useEffect(() => {
+    let stop = false;
+    let id: ReturnType<typeof setInterval> | undefined;
+    const draw = async () => {
+      const map = mapRef.current;
+      if (!map || !readyRef.current || stop) return false;
+      const maplibre = await import("maplibre-gl");
+      extrasRef.current.forEach((m) => m.remove());
+      extrasRef.current = (extras ?? []).map((x) => {
+        const node = document.createElement("button");
+        node.type = "button";
+        node.className = `otr-gem${x.active ? " is-active" : ""}`;
+        node.dataset.kind = x.kind ?? "gem";
+        node.title = x.label;
+        node.setAttribute("aria-label", x.label);
+        node.innerHTML = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9Z"/></svg>`;
+        node.addEventListener("click", (e) => { e.stopPropagation(); onExtraRef.current?.(x.id); });
+        return new maplibre.Marker({ element: node }).setLngLat([x.lon, x.lat]).addTo(map);
+      });
+      return true;
+    };
+    draw().then((ok) => {
+      if (ok || stop) return;
+      id = setInterval(() => draw().then((done) => done && clearInterval(id)), 150);
+    });
+    return () => {
+      stop = true;
+      clearInterval(id);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [extrasKey]);
+  useEffect(() => () => extrasRef.current.forEach((m) => m.remove()), []);
+
   // Toggle rail network layers.
   useEffect(() => {
     const apply = () => {
@@ -367,21 +412,21 @@ export function TripMap({
 
   const kinds = new Set((legGeometry ?? []).map((g) => g.kind));
   return (
-    <div className={cn("relative overflow-hidden bg-[#f3ede1]", className)}>
+    <div className={cn("relative overflow-hidden bg-[#0E2433]", className)}>
       <div ref={el} className="h-full w-full" role="region" aria-label={ariaLabel} />
       {status !== "ready" && (
-        <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#f3ede1]", status === "loading" && "animate-pulse")} aria-live="polite">
-          <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#6c766f]">{status === "failed" ? messages?.failed ?? "" : messages?.loading ?? ""}</p>
+        <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#0E2433]", status === "loading" && "animate-pulse")} aria-live="polite">
+          <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#8fa3b1]">{status === "failed" ? messages?.failed ?? "" : messages?.loading ?? ""}</p>
         </div>
       )}
       {legend && points.length > 1 && status === "ready" ? (
-        <ul ref={legendRef} className="pointer-events-none absolute left-2 top-2 space-y-1 rounded-md border border-line bg-shade/85 px-2.5 py-2 text-[11px] text-ink/85 backdrop-blur">
+        <ul ref={legendRef} className="pointer-events-none absolute left-2 top-2 space-y-1 rounded-md border border-line bg-deep/85 px-2.5 py-2 text-[11px] text-ink/85 backdrop-blur">
           <li className="flex items-center gap-2"><span className="h-0.5 w-5 bg-night" aria-hidden />{legend.rail}</li>
           {kinds.has("estimated") && <li className="flex items-center gap-2"><span className="w-5 border-t-2 border-dashed border-signal" aria-hidden />{legend.estimated}</li>}
           {kinds.has("user") && <li className="flex items-center gap-2"><span className="h-[3px] w-5 bg-sage" aria-hidden />{legend.user}</li>}
         </ul>
       ) : approxLabel && points.length > 1 && status === "ready" && (
-        <p className="pointer-events-none absolute left-2 top-2 rounded-full border border-line bg-shade/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-sand backdrop-blur">
+        <p className="pointer-events-none absolute left-2 top-2 rounded-full border border-line bg-deep/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-sand backdrop-blur">
           {approxLabel}
         </p>
       )}

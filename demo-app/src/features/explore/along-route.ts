@@ -30,6 +30,8 @@ export type GemOnRoute = {
   where: "stop" | "line";
   /** Already planned in this trip. */
   inTrip: boolean;
+  /** For "line" results: the two consecutive stops (destination ids) the detour sits between. */
+  between?: [string, string];
 };
 
 export function gemsAlongTrip(trip: Trip, maxKm = 60, pool: Gem[] = gems): GemOnRoute[] {
@@ -38,7 +40,7 @@ export function gemsAlongTrip(trip: Trip, maxKm = 60, pool: Gem[] = gems): GemOn
   const planned = new Set(trip.activities.filter((a) => a.source === "gem").map((a) => a.refId));
   const out: GemOnRoute[] = [];
   for (const gem of pool) {
-    let best = { km: Infinity, near: pts[0].id, where: "stop" as "stop" | "line" };
+    let best: { km: number; near: string; where: "stop" | "line"; between?: [string, string] } = { km: Infinity, near: pts[0].id, where: "stop" };
     for (const d of pts) {
       const km = gem.destinationId === d.id ? 0 : haversineKm(gem, d);
       if (km < best.km) best = { km, near: d.id, where: "stop" };
@@ -47,10 +49,10 @@ export function gemsAlongTrip(trip: Trip, maxKm = 60, pool: Gem[] = gems): GemOn
       const km = distToSegmentKm(gem, pts[i - 1], pts[i]);
       if (km + 5 < best.km) {
         const near = haversineKm(gem, pts[i - 1]) < haversineKm(gem, pts[i]) ? pts[i - 1].id : pts[i].id;
-        best = { km, near, where: "line" };
+        best = { km, near, where: "line", between: [pts[i - 1].id, pts[i].id] };
       }
     }
-    if (best.km <= maxKm) out.push({ gem, km: Math.round(best.km), nearDestinationId: best.near, where: best.where, inTrip: planned.has(gem.id) });
+    if (best.km <= maxKm) out.push({ gem, km: Math.round(best.km), nearDestinationId: best.near, where: best.where, inTrip: planned.has(gem.id), ...(best.between ? { between: best.between } : {}) });
   }
   return out.sort((a, b) => a.km - b.km);
 }

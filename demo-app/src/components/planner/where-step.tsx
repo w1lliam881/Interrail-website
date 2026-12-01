@@ -48,7 +48,7 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, on
           </div>
           <div className="relative mt-6 overflow-hidden rounded-lg border border-line bg-[#0a1b27] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)] lg:mt-0">
             <EuropeMap selection={selection} onToggle={toggle} focusCc={focus} />
-            <p className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6c766f]/70">{w.source}</p>
+            <p className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#8fa3b1]/70">{w.source}</p>
             {eff.length > 0 && (
               <p className="pointer-events-none absolute right-4 top-4 rounded-full bg-shade/80 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-sand backdrop-blur">
                 {w.count(places.length, eff.length)}

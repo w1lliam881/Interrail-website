@@ -125,11 +125,11 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
           </button>
         ))}
       </div>
-      <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[#f3ede1]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
+      <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[#0e2433]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
         <div ref={el} className="h-full w-full" role="region" aria-label={t.discover.mapTitle} />
         {status !== "ready" && (
-          <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#f3ede1]", status === "loading" && "animate-pulse")} aria-live="polite">
-            <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#6c766f]">{status === "failed" ? t.mapUi.failedDiscover : t.mapUi.loading}</p>
+          <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#0e2433]", status === "loading" && "animate-pulse")} aria-live="polite">
+            <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#8fa3b1]">{status === "failed" ? t.mapUi.failedDiscover : t.mapUi.loading}</p>
           </div>
         )}
         <MapLegend showTrip={showTrip} />

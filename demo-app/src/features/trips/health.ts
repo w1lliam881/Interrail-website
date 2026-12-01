@@ -64,3 +64,30 @@ export function tripHealth(trip: Trip): TripHealth {
   ].filter((x) => x.count > 0);
   return { items, missingStays, orphanPlans, orphanStays };
 }
+
+export type ProgressStep = { id: "route" | "stays" | "trains" | "budget" | "plans"; done: boolean; value: number };
+
+/**
+ * How far the planning has come (0–1), from the trip's own data: a route, a bed for every night,
+ * seat reservations settled, a budget target and something planned in each place.
+ */
+export function tripProgress(trip: Trip): { pct: number; steps: ProgressStep[] } {
+  const route = buildRoute(trip).slice(1);
+  const withNights = route.filter((p) => p.nights > 0);
+  const h = tripHealth(trip);
+  const stayShare = withNights.length ? 1 - h.missingStays.length / new Set(withNights.map((p) => p.destination.id)).size : 0;
+  const metrics = evaluate([trip.originId, ...trip.stops.map((s) => s.destinationId)]);
+  const required = metrics.legs.filter((l) => l.reservation === "required").length;
+  const resOpen = h.items.find((x) => x.kind === "reservations")?.count ?? 0;
+  const trainShare = required ? 1 - resOpen / required : trip.stops.length ? 1 : 0;
+  const planned = new Set(trip.activities.map((a) => a.destinationId));
+  const planShare = withNights.length ? withNights.filter((p) => planned.has(p.destination.id)).length / withNights.length : 0;
+  const steps: ProgressStep[] = [
+    { id: "route", done: trip.stops.length >= 2, value: Math.min(1, trip.stops.length / 2) },
+    { id: "stays", done: stayShare >= 1, value: stayShare },
+    { id: "trains", done: trainShare >= 1, value: trainShare },
+    { id: "budget", done: trip.budget > 0, value: trip.budget > 0 ? 1 : 0 },
+    { id: "plans", done: planShare >= 1, value: planShare },
+  ];
+  return { pct: steps.reduce((a, s) => a + s.value, 0) / steps.length, steps };
+}
