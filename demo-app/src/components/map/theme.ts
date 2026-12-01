@@ -2,20 +2,20 @@ import type { Map as MLMap } from "maplibre-gl";
 import { edges } from "@/features/rail/network";
 import { edgeLine } from "@/features/rail/geometry";
 
-/** Shared cartography for every On The Rail map: ivory land, soft blue water, railways in terracotta. */
+/** Shared cartography for every On The Rail map: midnight land, quiet water, real railways in warm red. */
 export const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 
 export const mapColors = {
-  land: "#f3ede1",
-  water: "#c9d9e0",
-  wood: "#e5e9d8",
-  boundary: "#b9ad97",
-  label: "#5f6a63",
-  labelHalo: "#f6f1e7",
-  rail: "#b8573a",
-  network: "#9aa89c",
-  route: "#1f3527",
-  routeGlow: "#b8573a",
+  land: "#0e2433",
+  water: "#081823",
+  wood: "#10283a",
+  boundary: "#3a5568",
+  label: "#8fa3b1",
+  labelHalo: "#0b1f2d",
+  rail: "#c4452d",
+  network: "#4f6b80",
+  route: "#f1e8da",
+  routeGlow: "#e2714a",
 };
 
 /** Our curated connections, drawn along the real rail network where known – shown at overview zooms. */

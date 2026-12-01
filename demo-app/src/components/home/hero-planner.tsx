@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, MapPin, Minus, Plus, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, MapPin, Minus, Plus } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { useCopy } from "@/i18n/copy";
 import { destinations, type Tag } from "@/features/destinations/data";
@@ -56,8 +56,9 @@ export function HeroPlanner() {
     router.push(`/plan?${p}`);
   };
 
-  const fieldLabel = "meta text-muted";
-  const stepBtn = "grid size-8 place-items-center rounded-full border border-line text-night hover:border-night disabled:opacity-30";
+  const lbl = "block text-xs text-[#4a5560]";
+  const field = "mt-1 w-full rounded-md border border-[#d8c6aa] bg-transparent px-3 py-2.5 text-[#0b1f2d] outline-none focus:border-[#0b1f2d] [color-scheme:light] [&>option]:bg-white [&>option]:text-[#0b1f2d]";
+  const stepBtn = "grid size-9 place-items-center rounded-full border border-[#d8c6aa] text-[#0b1f2d] hover:border-[#0b1f2d] disabled:opacity-30";
 
   return (
     <form
@@ -65,127 +66,120 @@ export function HeroPlanner() {
         e.preventDefault();
         start();
       }}
-      className="w-full rounded-2xl bg-paper/95 p-3 text-ink shadow-lift backdrop-blur-md sm:p-4"
+      className="space-y-3"
     >
-      <div className="grid gap-3 md:grid-cols-[1.6fr_1fr_1fr_auto] md:items-stretch md:gap-0 md:divide-x md:divide-line">
-        {/* Destination */}
-        <div className="relative px-2 md:px-4">
-          <label htmlFor="hero-dest" className={fieldLabel}>{f.destination}</label>
-          <div className="mt-1 flex items-center gap-2">
-            <MapPin className="size-4 shrink-0 text-signal" aria-hidden />
-            <input
-              id="hero-dest"
-              ref={inputRef}
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                setDest(null);
-                setListOpen(true);
-              }}
-              onFocus={() => setListOpen(true)}
-              onBlur={() => setTimeout(() => setListOpen(false), 150)}
-              placeholder={f.destinationPh}
-              autoComplete="off"
-              role="combobox"
-              aria-expanded={listOpen}
-              aria-controls="hero-dest-list"
-              className="w-full bg-transparent py-1 text-base text-night outline-none placeholder:text-muted/80"
-            />
-          </div>
-          {listOpen && (
-            <ul id="hero-dest-list" role="listbox" className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl border border-line bg-paper shadow-lift">
-              <li>
-                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { setDest(null); setQ(""); setListOpen(false); }} className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-signal hover:bg-surface">
-                  {f.anywhere}
+      <div className="relative">
+        <label htmlFor="hero-dest" className={lbl}>{f.destination}</label>
+        <div className="relative">
+          <MapPin className="pointer-events-none absolute left-3 top-1/2 mt-0.5 size-4 -translate-y-1/2 text-[#a93a25]" aria-hidden />
+          <input
+            id="hero-dest"
+            ref={inputRef}
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setDest(null);
+              setListOpen(true);
+            }}
+            onFocus={() => setListOpen(true)}
+            onBlur={() => setTimeout(() => setListOpen(false), 150)}
+            placeholder={f.destinationPh}
+            autoComplete="off"
+            role="combobox"
+            aria-expanded={listOpen}
+            aria-controls="hero-dest-list"
+            className={cn(field, "pl-9 placeholder:text-[#4a5560]/70")}
+          />
+        </div>
+        {listOpen && (
+          <ul id="hero-dest-list" role="listbox" className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-md border border-[#d8c6aa] bg-[#f6efe3] text-[#0b1f2d] shadow-lift">
+            <li>
+              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { setDest(null); setQ(""); setListOpen(false); }} className="w-full px-3 py-2 text-left text-sm text-[#a93a25] hover:bg-[#ebdfcd]">
+                {f.anywhere}
+              </button>
+            </li>
+            {matches.map((d) => (
+              <li key={d.id} role="option" aria-selected={dest === d.id}>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setDest(d.id);
+                    setQ(d.name[locale]);
+                    setListOpen(false);
+                  }}
+                  className="flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left hover:bg-[#ebdfcd]"
+                >
+                  <span>{d.name[locale]}</span>
+                  <span className="text-xs text-[#4a5560]">{d.country[locale]}</span>
                 </button>
               </li>
-              {matches.map((d) => (
-                <li key={d.id} role="option" aria-selected={dest === d.id}>
-                  <button
-                    type="button"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => {
-                      setDest(d.id);
-                      setQ(d.name[locale]);
-                      setListOpen(false);
-                    }}
-                    className="flex w-full items-baseline justify-between gap-3 px-4 py-2.5 text-left hover:bg-surface"
-                  >
-                    <span className="text-night">{d.name[locale]}</span>
-                    <span className="text-xs text-muted">{d.country[locale]}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+            ))}
+          </ul>
+        )}
+      </div>
 
-        {/* Duration */}
-        <div className="px-2 md:px-4">
-          <label htmlFor="hero-days" className={fieldLabel}>{f.duration}</label>
-          <select id="hero-days" value={days} onChange={(e) => setDays(+e.target.value)} className="mt-1 w-full bg-transparent py-1 text-base text-night outline-none">
+      <div className="grid grid-cols-2 gap-3">
+        <label className={lbl}>{f.duration}
+          <select value={days} onChange={(e) => setDays(+e.target.value)} className={field}>
             {DAYS.map((d) => <option key={d} value={d}>{f.days(d)}</option>)}
           </select>
-        </div>
-
-        {/* Travellers */}
-        <div className="px-2 md:px-4">
-          <span className={fieldLabel} id="hero-trav">{f.travellers}</span>
-          <div className="mt-1 flex items-center gap-3" role="group" aria-labelledby="hero-trav">
+        </label>
+        <div>
+          <span className={lbl} id="hero-trav">{f.travellers}</span>
+          <div className="mt-1 flex h-[46px] items-center justify-between" role="group" aria-labelledby="hero-trav">
             <button type="button" className={stepBtn} onClick={() => setTravellers((n) => Math.max(1, n - 1))} disabled={travellers <= 1} aria-label="−"><Minus className="size-3.5" aria-hidden /></button>
-            <span className="min-w-[5.5rem] text-center text-base text-night tabular-nums" aria-live="polite">{f.people(travellers)}</span>
+            <span className="font-mono text-[#0b1f2d] tabular-nums" aria-live="polite">{travellers}</span>
             <button type="button" className={stepBtn} onClick={() => setTravellers((n) => Math.min(12, n + 1))} disabled={travellers >= 12} aria-label="+"><Plus className="size-3.5" aria-hidden /></button>
           </div>
         </div>
+      </div>
 
-        <div className="flex items-center gap-2 px-2 md:pl-4">
-          <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="grid size-12 shrink-0 place-items-center rounded-full border border-line text-night hover:border-night" aria-label={more ? f.less : f.more}>
-            <SlidersHorizontal className="size-4" aria-hidden />
-          </button>
-          <button type="submit" className="inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-rail px-6 font-medium text-white transition-colors hover:bg-rail-dark md:flex-none">
-            {f.start} <ArrowRight className="size-4" aria-hidden />
-          </button>
+      <div>
+        <label htmlFor="hero-budget" className={lbl}>{f.budget}</label>
+        <div className="mt-1 flex items-center gap-3">
+          <input id="hero-budget" type="range" min={locale === "sv" ? 3000 : 300} max={locale === "sv" ? 40000 : 3600} step={locale === "sv" ? 500 : 50} value={budget} onChange={(e) => setBudget(+e.target.value)} className="w-full accent-[#c4452d]" />
+          <span className="whitespace-nowrap font-mono text-sm text-[#0b1f2d]">{new Intl.NumberFormat(locale === "sv" ? "sv-SE" : "en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(budget)}</span>
         </div>
       </div>
 
+      <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="text-xs text-[#4a5560] underline underline-offset-4 hover:text-[#0b1f2d]">
+        {more ? f.less : f.more}
+      </button>
+
       <AnimatePresence initial={false}>
         {more && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="mt-3 grid gap-4 border-t border-line px-2 pt-4 md:grid-cols-[1.6fr_1fr_1fr] md:px-4">
-              <fieldset>
-                <legend className={fieldLabel}>{f.interests}</legend>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {INTERESTS.map((t) => {
-                    const on = picked.includes(t);
-                    return (
-                      <button key={t} type="button" onClick={() => toggle(t)} aria-pressed={on} className={cn("rounded-full border px-3 py-1 text-sm transition-colors", on ? "border-night bg-night text-paper" : "border-line text-ink hover:border-night/40")}>
-                        {c.interests[t]}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <div>
-                <label htmlFor="hero-budget" className={fieldLabel}>{f.budget}</label>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <input id="hero-budget" type="range" min={locale === "sv" ? 3000 : 300} max={locale === "sv" ? 40000 : 3600} step={locale === "sv" ? 500 : 50} value={budget} onChange={(e) => setBudget(+e.target.value)} className="w-full accent-[#b8573a]" />
-                  <span className="whitespace-nowrap font-mono text-sm text-night">{new Intl.NumberFormat(locale === "sv" ? "sv-SE" : "en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(budget)}</span>
-                </div>
-              </div>
-              <fieldset>
-                <legend className={fieldLabel}>{f.style}</legend>
-                <div className="mt-2 inline-flex rounded-full border border-line p-0.5">
-                  {(["slow", "balanced", "fast"] as const).map((s) => (
-                    <button key={s} type="button" onClick={() => setStyle(s)} aria-pressed={style === s} className={cn("rounded-full px-3.5 py-1 text-sm", style === s ? "bg-night text-paper" : "text-ink hover:text-night")}>
-                      {f.styles[s]}
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="space-y-3 overflow-hidden">
+            <fieldset>
+              <legend className={lbl}>{f.interests}</legend>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {INTERESTS.map((t) => {
+                  const on = picked.includes(t);
+                  return (
+                    <button key={t} type="button" onClick={() => toggle(t)} aria-pressed={on} className={cn("rounded-full border px-2.5 py-1 text-xs transition-colors", on ? "border-[#0b1f2d] bg-[#0b1f2d] text-[#f1e8da]" : "border-[#d8c6aa] text-[#0b1f2d] hover:border-[#0b1f2d]")}>
+                      {c.interests[t]}
                     </button>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className={lbl}>{f.style}</legend>
+              <div className="mt-1.5 grid grid-cols-3 overflow-hidden rounded-md border border-[#d8c6aa]">
+                {(["slow", "balanced", "fast"] as const).map((s) => (
+                  <button key={s} type="button" onClick={() => setStyle(s)} aria-pressed={style === s} className={cn("py-1.5 text-xs", style === s ? "bg-[#0b1f2d] text-[#f1e8da]" : "text-[#0b1f2d] hover:bg-[#ebdfcd]")}>
+                    {f.styles[s]}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <button type="submit" className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-rail py-3 font-medium text-white transition-colors hover:bg-rail-dark">
+        {f.start} <ArrowRight className="size-4" aria-hidden />
+      </button>
     </form>
   );
 }

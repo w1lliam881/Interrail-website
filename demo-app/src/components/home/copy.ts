@@ -2,7 +2,7 @@ import { defineCopy } from "@/i18n/copy";
 
 export const homeCopy = defineCopy({
   sv: {
-    kicker: "On The Rail · Europa med tåg",
+    kicker: "Nr 02 · Europa med tåg",
     title: "Vart tar din nästa resa dig?",
     sub: "Upptäck Europa på ett annat sätt. Hitta dolda platser, bygg oförglömliga tågresor och res tillsammans.",
     credit: "Landwasserviadukten, Schweiz",
@@ -44,6 +44,10 @@ export const homeCopy = defineCopy({
       noTrips: "Inga resor ännu – börja med en dröm här ovanför.",
       stops: (n: number) => (n === 1 ? "1 stopp" : `${n} stopp`),
       members: (n: number) => `${n} resenärer`,
+      boardDate: "Avgång",
+      boardTrip: "Resa",
+      boardStatus: "Status",
+      boardDeparts: "Om",
     },
     recs: { kicker: "För dig", title: "Utvalt efter det du gillar", because: (x: string) => `För att du gillar ${x.toLowerCase()}` },
     gems: { kicker: "Veckans Hidden Gems", title: "Fem platser de flesta åker förbi", cta: "Alla Hidden Gems", fromStation: (km: number, st: string) => `≈ ${km} km från ${st}` },
@@ -53,9 +57,11 @@ export const homeCopy = defineCopy({
     season: { kicker: "Säsongens bästa", cta: "Utforska" },
     near: { kicker: "Nära din nästa resa", title: (trip: string) => `Längs vägen på ${trip}`, km: (km: number, place: string) => (km === 0 ? `I ${place}` : `≈ ${km} km från ${place}`), cta: "Hitta fler längs rutten" },
     estimate: "uppskattning",
+    band: { explore: "Utforska Europa", planSub: "Berätta lite om drömmen – vi bygger rutten." },
+    closing: "Din resa. Ditt sällskap. Ditt Europa.",
   },
   en: {
-    kicker: "On The Rail · Europe by train",
+    kicker: "No. 02 · Europe by train",
     title: "Where will your next journey take you?",
     sub: "Discover Europe differently. Find hidden places, build unforgettable railway journeys and travel together.",
     credit: "Landwasser Viaduct, Switzerland",
@@ -97,6 +103,10 @@ export const homeCopy = defineCopy({
       noTrips: "No trips yet – start with a dream up above.",
       stops: (n: number) => (n === 1 ? "1 stop" : `${n} stops`),
       members: (n: number) => `${n} travellers`,
+      boardDate: "Departs",
+      boardTrip: "Trip",
+      boardStatus: "Status",
+      boardDeparts: "In",
     },
     recs: { kicker: "For you", title: "Picked for what you love", because: (x: string) => `Because you like ${x.toLowerCase()}` },
     gems: { kicker: "Hidden Gems of the Week", title: "Five places most people ride straight past", cta: "All Hidden Gems", fromStation: (km: number, st: string) => `≈ ${km} km from ${st}` },
@@ -106,6 +116,8 @@ export const homeCopy = defineCopy({
     season: { kicker: "Best this season", cta: "Explore" },
     near: { kicker: "Near your next trip", title: (trip: string) => `Along the way on ${trip}`, km: (km: number, place: string) => (km === 0 ? `In ${place}` : `≈ ${km} km from ${place}`), cta: "Find more along the route" },
     estimate: "estimate",
+    band: { explore: "Explore Europe", planSub: "Tell us a little about the dream – we'll build the route." },
+    closing: "Your journey. Your people. Your Europe.",
   },
 });
 
