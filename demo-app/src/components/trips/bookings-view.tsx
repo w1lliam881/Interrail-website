@@ -17,7 +17,8 @@ export function BookingsView({ trip }: { trip: Trip }) {
   const bk = t.bookings;
   const [adding, setAdding] = useState(false);
   const pendingDelete = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  const sorted = [...trip.bookings].sort((a, z) => (a.date || "9999").localeCompare(z.date || "9999"));
+  // Travel Hub demo bookings are shown as tickets in the Documents tab; this list is the user's own.
+  const sorted = trip.bookings.filter((b) => !b.demo).sort((a, z) => (a.date || "9999").localeCompare(z.date || "9999"));
 
   const remove = (b: Booking) => {
     const before = trip.bookings;
@@ -33,9 +34,9 @@ export function BookingsView({ trip }: { trip: Trip }) {
   };
 
   return (
-    <section className="mt-6" aria-label={bk.tab}>
-      <p className="text-ink/75">{bk.intro}</p>
-      <div className="mt-6">
+    <section aria-label={bk.tab}>
+      <p className="text-sm text-ink/75">{bk.intro}</p>
+      <div className="mt-4">
         <AnimatePresence initial={false} mode="wait">
           {adding ? (
             <motion.div key="f" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
@@ -43,7 +44,7 @@ export function BookingsView({ trip }: { trip: Trip }) {
             </motion.div>
           ) : (
             <motion.div key="b" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <Button variant="signal" onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden /> {bk.add}</Button>
+              <Button variant="secondary" size="sm" className="rounded-sm" onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden /> {bk.add}</Button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -56,7 +57,7 @@ export function BookingsView({ trip }: { trip: Trip }) {
           {sorted.map((b) => {
             const Icon = icons[b.kind];
             return (
-              <li key={b.id} className="group relative rounded-md border border-line bg-paper p-4">
+              <li key={b.id} className="group relative rounded-sm border border-line bg-paper p-4">
                 <div className="flex items-start gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-forest"><Icon className="size-4" aria-hidden /></span>
                   <div className="min-w-0 flex-1">

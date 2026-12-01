@@ -59,7 +59,7 @@ export function ExpensesPanel({ trip }: { trip: Trip }) {
         </Stat>
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* Expenses list */}
         <section aria-labelledby="gx-list">
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -79,7 +79,7 @@ export function ExpensesPanel({ trip }: { trip: Trip }) {
                   <Avatar userId={e.paidBy} size={36} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-night">{e.title}</p>
-                    <p className="truncate text-xs text-muted">
+                    <p className="text-xs leading-relaxed text-muted">
                       <span className="meta mr-1.5">{c.categories[e.category]}</span>
                       {e.date ? `${formatDate(e.date, locale)} · ` : ""}
                       {c.paidLine(firstName(e.paidBy, c), e.splitAmong.length, fmt(e.amount / Math.max(1, e.splitAmong.length)))}

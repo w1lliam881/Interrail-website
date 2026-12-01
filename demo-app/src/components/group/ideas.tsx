@@ -116,7 +116,7 @@ function IdeaCard({ trip, s }: { trip: Trip; s: Suggestion }) {
           </h3>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
             {dest && <span className="inline-flex items-center gap-1"><MapPin className="size-3" aria-hidden />{dest.name[locale]}</span>}
-            <span>{dest ? "· " : ""}{c.suggestedBy(firstName(s.byId, c))} · {formatDate(s.createdAt, locale)}</span>
+            <span>{dest ? "· " : ""}{c.suggestedBy(s.byId === ME_ID ? c.youObj : firstName(s.byId))} · {formatDate(s.createdAt, locale)}</span>
           </p>
         </div>
       </div>

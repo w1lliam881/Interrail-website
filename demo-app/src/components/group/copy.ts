@@ -46,6 +46,8 @@ const sv = {
   sharedEmpty: "Inget delat ännu. Dela en plats i chatten så hamnar den här.",
   recommendedBy: "Tips från",
   sharedInChat: "Delad i chatten",
+  showAll: (n: number) => `Visa alla ${n}`,
+  showLess: "Visa färre",
 
   // Ideas
   ideasTitle: "Idéer och omröstningar",
@@ -74,7 +76,7 @@ const sv = {
   reopen: "Öppna igen",
   addToItinerary: "Lägg i resplanen",
   inItinerary: "Finns i resplanen",
-  suggestedBy: (name: string) => `Föreslog ${name}`,
+  suggestedBy: (name: string) => `Förslag från ${name}`,
   noIdeas: "Inga förslag här ännu.",
   ideaPosted: "Förslaget är upplagt – gruppen röstar",
   ideaAdded: (title: string) => `${title} ligger nu i resplanen`,
@@ -233,6 +235,8 @@ const en: typeof sv = {
   sharedEmpty: "Nothing shared yet. Share a place in the chat and it shows up here.",
   recommendedBy: "Tip from",
   sharedInChat: "Shared in chat",
+  showAll: (n: number) => `Show all ${n}`,
+  showLess: "Show fewer",
 
   ideasTitle: "Ideas and votes",
   ideasLead: "Suggest, vote, and put what the group likes into the itinerary.",

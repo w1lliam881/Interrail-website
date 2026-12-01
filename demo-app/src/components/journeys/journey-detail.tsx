@@ -109,25 +109,25 @@ export function JourneyDetail({ id }: { id: string }) {
               })}
             </ol>
             {journey.note && (
-              <p role="note" className="mt-2 flex gap-2 rounded-md border border-sand/40 bg-paper p-4 text-sm text-ink/85"><Info className="mt-0.5 size-4 shrink-0 text-sand" aria-hidden />{journey.note[locale]}</p>
+              <p role="note" className="mt-2 flex gap-2 rounded-sm border border-sand/40 bg-paper p-4 text-sm text-ink/85"><Info className="mt-0.5 size-4 shrink-0 text-sand" aria-hidden />{journey.note[locale]}</p>
             )}
             {f.estimated > 0 && !journey.note && <p className="mt-2 text-sm text-signal">{j.estimated(f.estimated)}</p>}
             <p className="mt-4 text-xs text-muted">{t.engine.legend}</p>
           </section>
 
           <div className="lg:col-span-7">
-            <div className="h-[56svh] min-h-[360px] overflow-hidden rounded-md border border-line lg:sticky lg:top-32">
+            <div className="h-[56svh] min-h-[360px] overflow-hidden rounded-sm border border-line lg:sticky lg:top-32">
               <TripMap locale={locale} points={pts} legs={legs} legGeometry={f.metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))} ariaLabel={j.mapLabel(journey.title[locale])} legend={t.mapUi.legend} fitLabel={t.mapUi.fit} messages={t.mapUi} className="h-full w-full" />
             </div>
           </div>
         </div>
 
-        <section className="mt-16 rounded-md bg-ivory p-6 text-[#1f2a33] md:p-10" aria-labelledby="use-h">
+        <section className="mt-16 rounded-sm bg-ivory p-6 text-[#1f2a33] md:p-10" aria-labelledby="use-h">
           <h2 id="use-h" className="font-serif text-3xl md:text-4xl">{j.useTitle}</h2>
           <p className="mt-2 max-w-2xl text-[#3d4852]">{j.useBody}</p>
           <div className="mt-6 flex flex-wrap items-end gap-4">
             <label className="block text-sm text-[#4a5560]">{j.from}
-              <select value={from} onChange={(e) => setOrigin(e.target.value)} className="mt-1.5 block w-64 rounded-md border border-[#c9bba4] bg-white px-3 py-2.5 text-[#1f2a33] [color-scheme:light]">
+              <select value={from} onChange={(e) => setOrigin(e.target.value)} className="mt-1.5 block w-64 rounded-sm border border-[#c9bba4] bg-white px-3 py-2.5 text-[#1f2a33] [color-scheme:light]">
                 {origins.map((d) => <option key={d.id} value={d.id}>{d.name[locale]} – {d.country[locale]}</option>)}
               </select>
             </label>
@@ -143,7 +143,7 @@ export function JourneyDetail({ id }: { id: string }) {
               {others.map((x) => (
                 <li key={x.id}>
                   <Link href={`/journeys/${x.id}`} className="group block">
-                    <Photo id={x.cover} alt="" className="[&>div]:aspect-[4/3] [&>div]:rounded-md" sizes="33vw" />
+                    <Photo id={x.cover} alt="" className="[&>div]:aspect-[4/3] [&>div]:rounded-sm" sizes="33vw" />
                     <p className="mt-3 font-serif text-2xl text-night group-hover:text-signal">{x.title[locale]}</p>
                   </Link>
                 </li>

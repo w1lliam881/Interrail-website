@@ -38,7 +38,7 @@ export default function JourneysPage() {
       {lead && (
         <Link href={`/journeys/${lead.x.id}`} className="group mt-12 grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
-            <Photo id={lead.x.cover} alt={lead.x.title[locale]} credit="below" creditLabel={t.photo.by} className="[&>div]:aspect-[16/10] [&>div]:rounded-md" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 1024px) 100vw, 66vw" />
+            <Photo id={lead.x.cover} alt={lead.x.title[locale]} credit="below" creditLabel={t.photo.by} className="[&>div]:aspect-[16/10] [&>div]:rounded-sm" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 1024px) 100vw, 66vw" />
           </div>
           <div className="lg:col-span-4">
             <Meta f={lead.f} nightsLabel={j.nights(lead.f.nights)} />
@@ -54,7 +54,7 @@ export default function JourneysPage() {
         {rest.map(({ x, f }, i) => (
           <li key={x.id} className={cn(i % 5 === 3 && "lg:col-span-2")}>
             <Link href={`/journeys/${x.id}`} className="group block">
-              <Photo id={x.cover} alt={x.title[locale]} className={cn("[&>div]:rounded-md", i % 5 === 3 ? "[&>div]:aspect-[16/9]" : "[&>div]:aspect-[4/3]")} imgClassName="transition-transform duration-700 group-hover:scale-[1.04]" sizes="(max-width: 640px) 100vw, 33vw" />
+              <Photo id={x.cover} alt={x.title[locale]} className={cn("[&>div]:rounded-sm", i % 5 === 3 ? "[&>div]:aspect-[16/9]" : "[&>div]:aspect-[4/3]")} imgClassName="transition-transform duration-700 group-hover:scale-[1.04]" sizes="(max-width: 640px) 100vw, 33vw" />
               <div className="mt-4"><Meta f={f} nightsLabel={j.nights(f.nights)} /></div>
               <h2 className="mt-2 font-serif text-3xl leading-tight text-night group-hover:text-signal">{x.title[locale]}</h2>
               <p className="mt-2 line-clamp-3 text-ink/75">{x.intro[locale]}</p>

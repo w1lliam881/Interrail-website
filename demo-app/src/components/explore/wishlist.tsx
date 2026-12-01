@@ -139,7 +139,7 @@ function EmptySaved() {
                 <Photo id={v.photo} alt="" className="aspect-[3/4] overflow-hidden rounded-sm" imgClassName="transition-transform duration-700 group-hover:scale-[1.04]" sizes="200px" />
                 <p className="mt-2 font-serif text-lg text-night group-hover:text-signal">{v.title}</p>
               </Link>
-              <button onClick={() => demo.toggleSave(v.ref)} className="mt-1 inline-flex items-center gap-1 text-xs text-muted hover:text-night"><Plus className="size-3" aria-hidden /> {v.subtitle}</button>
+              <button onClick={() => demo.toggleSave(v.ref)} className="mt-1 inline-flex items-center gap-1 text-xs text-muted hover:text-night"><Plus className="size-3" aria-hidden /> {c.save}</button>
             </li>
           ))}
         </ul>

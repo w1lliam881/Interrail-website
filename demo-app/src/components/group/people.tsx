@@ -53,7 +53,7 @@ export function PeoplePanel({ trip }: { trip: Trip }) {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section aria-labelledby="gp-people">
         <PanelHeader
           title={c.peopleTitle}
@@ -247,6 +247,8 @@ function SharedPlaces({ trip }: { trip: Trip }) {
     }
     return [...map.values()].filter((x) => resolveItem(x.ref, locale)).sort((a, b) => Number(b.chat) - Number(a.chat) || b.by.size - a.by.size);
   }, [g.messages, g.members, locale]);
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, 6);
 
   return (
     <section className="mt-10" aria-labelledby="gp-shared">
@@ -256,7 +258,7 @@ function SharedPlaces({ trip }: { trip: Trip }) {
         <p className="mt-4 rounded-md border border-dashed border-line p-6 text-center text-sm text-muted">{c.sharedEmpty}</p>
       ) : (
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {items.map(({ ref, by, chat }) => {
+          {shown.map(({ ref, by, chat }) => {
             const v = resolveItem(ref, locale)!;
             const att = attachmentView({ kind: ref.kind, id: ref.id, title: v.title, url: "" }, trip, locale, c);
             const addRef: ItemRef | null = ref.kind === "gem" ? ref : v.destinationId ? { kind: "destination", id: v.destinationId } : null;
@@ -270,8 +272,8 @@ function SharedPlaces({ trip }: { trip: Trip }) {
                     <span className="block truncate font-medium text-night group-hover:underline">{v.title}</span>
                     <span className="block truncate text-xs text-muted">{v.subtitle}</span>
                     <span className="mt-1.5 flex items-center gap-2 text-xs text-muted">
-                      <AvatarStack ids={[...by]} size={20} max={3} />
                       {chat ? c.sharedInChat : c.recommendedBy}
+                      <AvatarStack ids={[...by]} size={20} max={3} />
                     </span>
                   </span>
                 </Link>
@@ -287,6 +289,9 @@ function SharedPlaces({ trip }: { trip: Trip }) {
             );
           })}
         </ul>
+      )}
+      {items.length > 6 && (
+        <button onClick={() => setAll(!all)} className="mt-3 text-sm text-signal underline-offset-4 hover:underline">{all ? c.showLess : c.showAll(items.length)}</button>
       )}
     </section>
   );
