@@ -204,7 +204,7 @@ function Dashboard() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <p className="meta text-sand">{c.hello(name.split(" ")[0])} · {c.upcoming}</p>
-            <Link href="/trips" className="meta text-white/60 hover:text-white">{c.seeAll} →</Link>
+            <Link href="/trips" className="meta text-white/60 hover:text-white">{c.seeAll}</Link>
           </div>
           <div className="meta mt-4 grid grid-cols-[4.5rem_1fr_6rem] gap-4 border-t border-white/15 pb-3 pt-4 text-white/55 sm:grid-cols-[7rem_1fr_10rem_8rem]">
             <span>{c.boardDate}</span><span>{c.boardTrip}</span><span className="hidden sm:block">{c.boardStatus}</span><span className="text-right">{c.boardDeparts}</span>
@@ -290,7 +290,7 @@ function Dashboard() {
           <div className="lg:col-span-12">
             <div className="mb-4 flex items-baseline justify-between">
               <p className="meta text-signal">{c.saved}</p>
-              <Link href="/explore/wishlist" className="text-sm text-signal hover:text-night">{c.seeAll} →</Link>
+              <Link href="/explore/wishlist" className="text-sm text-signal hover:text-night">{c.seeAll}</Link>
             </div>
             <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
               {savedItems.map((it, i) => (

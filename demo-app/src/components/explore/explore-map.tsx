@@ -23,7 +23,7 @@ import { exploreCopy } from "./copy";
 
 export type MapLayer = "destination" | "gem" | "food" | "experience" | "route" | "saved";
 const LAYERS: MapLayer[] = ["destination", "gem", "food", "experience", "route", "saved"];
-const SWATCH: Record<MapLayer, string> = { destination: "#f1e8da", gem: "#c4452d", food: "#a7845a", experience: "#142c3b", route: "#6b8ca6", saved: "#6b8ca6" };
+const SWATCH: Record<MapLayer, string> = { destination: "#f1e8da", gem: "#c4452d", food: "#a7845a", experience: "#142c3b", route: "#d8c6aa", saved: "#6b8ca6" };
 
 /** Which layer an entry is drawn on (saved wins, so saved places stand out). */
 function layerOf(e: FeedEntry, saved: Set<string>): MapLayer | null {
@@ -86,8 +86,8 @@ export function ExploreMap({ entries, focusKey, onFocus }: { entries: FeedEntry[
         loaded = true;
         applyMapTheme(map, locale, { corridors: false });
         map.addSource("journeys", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({ id: "journeys-glow", type: "line", source: "journeys", paint: { "line-color": "#6b8ca6", "line-width": 7, "line-opacity": 0.18, "line-blur": 2 } });
-        map.addLayer({ id: "journeys", type: "line", source: "journeys", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#6b8ca6", "line-width": ["case", ["==", ["get", "active"], true], 3.5, 2], "line-opacity": 0.85 } });
+        map.addLayer({ id: "journeys-glow", type: "line", source: "journeys", paint: { "line-color": "#d8c6aa", "line-width": 7, "line-opacity": 0.18, "line-blur": 2 } });
+        map.addLayer({ id: "journeys", type: "line", source: "journeys", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#d8c6aa", "line-width": ["case", ["==", ["get", "active"], true], 3.5, 2], "line-opacity": 0.85 } });
         map.addSource("dest", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({
           id: "dest", type: "circle", source: "dest",
@@ -167,7 +167,7 @@ export function ExploreMap({ entries, focusKey, onFocus }: { entries: FeedEntry[
         node.type = "button";
         node.className = cn("otr-gem", e.key === resolvedFocus && "is-active");
         node.dataset.kind = layer;
-        if (layer === "route") { node.style.background = "#0b1f2d"; node.style.color = "#6b8ca6"; node.style.borderColor = "#6b8ca6"; }
+        if (layer === "route") { node.style.background = "#0b1f2d"; node.style.color = "#d8c6aa"; node.style.borderColor = "#d8c6aa"; }
         node.textContent = layer === "route" ? "▸" : layer === "saved" ? "★" : layer === "food" ? "◆" : "●";
         const v = entryView(e, locale, c);
         node.setAttribute("aria-label", `${v.kindLabel}: ${v.title}`);

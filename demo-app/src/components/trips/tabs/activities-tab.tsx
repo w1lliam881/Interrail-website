@@ -37,7 +37,7 @@ export function ActivitiesTab({ trip, route, rowRef, selected, onSelect }: Works
   if (!places.length) return <p className="pb-16 text-ink/80">{c.empty}</p>;
   return (
     <div className="pb-16">
-      <Section kicker={c.title} aside={<Link href={`/hub?trip=${trip.id}&tab=activities`} className="rounded-sm bg-rail px-3.5 py-1.5 text-sm font-medium text-white hover:bg-rail-dark">{c.book} →</Link>}>
+      <Section kicker={c.title} aside={<Link href={`/hub?trip=${trip.id}&tab=activities`} className="rounded-sm bg-rail px-3.5 py-1.5 text-sm font-medium text-white hover:bg-rail-dark">{c.book}</Link>}>
         <p className="max-w-xl text-sm text-ink/80">{c.intro}</p>
         {adding ? (
           <AddForm trip={trip} route={route} onDone={() => setAdding(false)} />

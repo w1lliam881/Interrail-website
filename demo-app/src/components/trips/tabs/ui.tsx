@@ -1,17 +1,16 @@
 import { cn } from "@/lib/utils";
 
-/** Section with a departure-board kicker and a serif heading – hairlines instead of boxes. */
+/** A section of a tab: a serif heading, an optional action, hairline rules instead of boxes. */
 export function Section({ kicker, title, aside, children, className, id }: {
+  /** Short heading (rendered as a quiet serif heading). */
   kicker?: string; title?: string; aside?: React.ReactNode; children: React.ReactNode; className?: string; id?: string;
 }) {
+  const heading = title ?? kicker;
   return (
-    <section id={id} className={cn("border-t border-line pt-6 first:border-t-0 first:pt-0", className)} aria-label={title ?? kicker}>
-      {(kicker || title || aside) && (
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <div>
-            {kicker && <p className="meta text-signal">{kicker}</p>}
-            {title && <h2 className="mt-1 font-serif text-2xl leading-tight text-night sm:text-3xl">{title}</h2>}
-          </div>
+    <section id={id} className={cn("border-t border-line pt-6 first:border-t-0 first:pt-0", className)} aria-label={heading}>
+      {(heading || aside) && (
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          {heading && <h2 className={cn("font-serif leading-tight text-night", title ? "text-3xl" : "text-2xl")}>{heading}</h2>}
           {aside}
         </div>
       )}

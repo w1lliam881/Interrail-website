@@ -26,7 +26,7 @@ export function DocumentsTab({ trip, go }: WorkspaceCtx) {
 
   return (
     <div className="space-y-12 pb-16">
-      <Section kicker={d.title} aside={<Link href={`/hub?trip=${trip.id}`} className={linkCls}>{d.openHub} →</Link>}>
+      <Section kicker={d.title} aside={<Link href={`/hub?trip=${trip.id}`} className={linkCls}>{d.openHub}</Link>}>
         <p className="max-w-xl text-sm text-ink/80">{d.intro}</p>
         <p className="meta mt-2 text-signal">{d.demoNote}</p>
         {demoBookings.length === 0 ? (
@@ -61,7 +61,7 @@ export function DocumentsTab({ trip, go }: WorkspaceCtx) {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-muted">{d.noPass} <button onClick={() => go("transport")} className={linkCls}>{c.tabs.transport} →</button></p>
+          <p className="text-sm text-muted">{d.noPass} <button onClick={() => go("transport")} className={linkCls}>{c.tabs.transport}</button></p>
         )}
       </Section>
 

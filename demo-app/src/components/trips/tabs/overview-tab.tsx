@@ -77,8 +77,8 @@ export function OverviewTab({ trip, route, go, onSelect }: WorkspaceCtx) {
             </div>
           )}
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-            <button onClick={() => go("journal")} className={linkCls}>{o.writeJournal} →</button>
-            <Link href="/trips/passport" className={linkCls}>{o.passport} →</Link>
+            <button onClick={() => go("journal")} className={linkCls}>{o.writeJournal}</button>
+            <Link href="/trips/passport" className={linkCls}>{o.passport}</Link>
           </div>
         </Section>
       ) : (
@@ -154,7 +154,7 @@ export function OverviewTab({ trip, route, go, onSelect }: WorkspaceCtx) {
               <div className={cn("h-full transition-[width] duration-500", est.total > trip.budget ? "bg-rail" : "bg-forest-light")} style={{ width: `${Math.min(100, (est.total / trip.budget) * 100)}%` }} />
             </div>
           )}
-          <button onClick={() => go("budget")} className={cn(linkCls, "mt-3 inline-block")}>{o.openBudget} →</button>
+          <button onClick={() => go("budget")} className={cn(linkCls, "mt-3 inline-block")}>{o.openBudget}</button>
         </Section>
         <Section kicker={o.upcoming} className="border-t-0 pt-0">
           {upcoming.length === 0 ? (

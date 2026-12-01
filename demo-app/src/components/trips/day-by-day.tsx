@@ -75,7 +75,7 @@ export function DayByDay({ trip, route, onSelect, onStays, onTrain, labels }: {
                   <span className={st ? "inline-flex items-center gap-2 text-ink" : "inline-flex items-center gap-2 text-signal"}>
                     <BedDouble className="size-4" aria-hidden /> {st ? labels.stayLine(st.name) : labels.noStayLine}
                   </span>
-                  <button onClick={onStays} className="text-xs text-muted hover:text-night">{labels.manageStays} →</button>
+                  <button onClick={onStays} className="text-xs text-muted hover:text-night">{labels.manageStays}</button>
                 </p>
               );
             })()}

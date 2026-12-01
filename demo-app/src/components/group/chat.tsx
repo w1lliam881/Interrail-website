@@ -49,8 +49,8 @@ export function ChatPanel({ trip }: { trip: Trip }) {
 
   // Mark read on open and whenever new messages arrive while the chat is on screen.
   useEffect(() => {
-    setActiveChat(trip.id);
-    return () => setActiveChat(null);
+    setActiveChat(trip.id, true);
+    return () => setActiveChat(trip.id, false);
   }, [trip.id]);
   useEffect(() => {
     if (document.visibilityState === "visible") groupActions.markRead(trip.id);

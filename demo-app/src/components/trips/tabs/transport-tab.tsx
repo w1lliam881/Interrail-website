@@ -41,7 +41,7 @@ export function TransportTab({ trip, route, order, setOrder, selected, rowRef }:
 
   return (
     <div className="space-y-10 pb-16">
-      <Section kicker={tr.title} aside={<Link href={hub} className="rounded-sm bg-rail px-3.5 py-1.5 text-sm font-medium text-white hover:bg-rail-dark">{tr.book} →</Link>}>
+      <Section kicker={tr.title} aside={<Link href={hub} className="rounded-sm bg-rail px-3.5 py-1.5 text-sm font-medium text-white hover:bg-rail-dark">{tr.book}</Link>}>
         <dl className="grid grid-cols-2 gap-4 border-y border-line py-4 sm:grid-cols-4">
           <div><dt className="meta text-muted">{tr.legs(metrics.legs.length)}</dt><dd className="mt-1 font-serif text-2xl text-night">{hours(metrics.total[0], metrics.total[1]).replace("≈ ", "≈ ")}</dd><dd className="text-xs text-muted">{tr.onTrain}</dd></div>
           <div><dt className="meta text-muted">{tr.changes}</dt><dd className="mt-1 font-serif text-2xl text-night">{metrics.transfers}</dd></div>

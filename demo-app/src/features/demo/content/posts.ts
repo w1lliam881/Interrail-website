@@ -392,7 +392,7 @@ export const posts: Post[] = [
     id: "p-noah-murren",
     authorId: "noah",
     kind: "clip",
-    photos: ["grindelwald", "lauterbrunnen", "interlaken"].filter((p) => p !== "grindelwald"),
+    photos: ["lauterbrunnen", "interlaken"],
     caption: l(
       "Linbanan upp till Grütschalp, sedan lilla tåget längs klippkanten till Mürren. Vi gick den platta stigen bredvid spåret i stället – Eiger, Mönch och Jungfrau hela vägen. Tog en timme och kändes som tio minuter.",
       "Cable car up to Grütschalp, then the little train along the cliff edge to Mürren. We walked the flat path beside the tracks instead – Eiger, Mönch and Jungfrau the whole way. Took an hour and felt like ten minutes.",
@@ -817,8 +817,8 @@ export const posts: Post[] = [
     kind: "clip",
     photos: ["mostar", "sarajevo"],
     caption: l(
-      "Tåget Sarajevo–Mostar genom Neretvadalen: tunnlar, gröna sjöar, en flod som byter färg varje kilometer. Ungefär två timmar, och varje minut värd det. Sitt på vänster sida mot Mostar.",
-      "The Sarajevo–Mostar train through the Neretva valley: tunnels, green lakes, a river that changes colour every kilometre. About two hours, and every minute worth it. Sit on the left towards Mostar.",
+      "Tåget Sarajevo–Mostar genom Neretvadalen: tunnlar, gröna sjöar, en flod som byter färg varje kilometer. Ungefär två timmar, och varje minut värd det.",
+      "The Sarajevo–Mostar train through the Neretva valley: tunnels, green lakes, a river that changes colour every kilometre. About two hours, and every minute worth it.",
     ),
     destinationId: "mostar",
     topics: ["rail", "nature", "stories", "foryou"],
@@ -949,8 +949,8 @@ export const posts: Post[] = [
     createdAt: daysAgo(14, 7),
     likes: 5370,
     comments: [
-      c("p-freya-north-route-c1", "leo", "Raumabanan! Underskattad. Kjenndalsbrua?", 14, 9),
-      c("p-freya-north-route-c2", "freya", "@leo Kylling bridge, yes. Left side heading down.", 14, 10),
+      c("p-freya-north-route-c1", "leo", "Raumabanan! Underskattad. Kyllingbrua?", 14, 9),
+      c("p-freya-north-route-c2", "freya", "@leo Yes, near Verma. Have your camera ready.", 14, 10),
       c("p-freya-north-route-c3", "noah", "Hiking from Åndalsnes is world-class. Romsdalseggen!", 13, 18),
     ],
   },

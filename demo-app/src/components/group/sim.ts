@@ -38,11 +38,12 @@ export function notifyGroup(kind: NotificationKind, tripId: string, tab: string,
 const tripName = (tripId: string) => getTrip(tripId)?.name ?? "";
 
 // ── Which chat is on screen (to decide whether a reply needs a notification) ──
-let activeChat: string | null = null;
-export function setActiveChat(tripId: string | null) {
-  activeChat = tripId;
+const activeChats = new Map<string, number>();
+/** Called by the chat panel on mount (true) and unmount (false); counted, so overlapping remounts can't clear it. */
+export function setActiveChat(tripId: string, on: boolean) {
+  activeChats.set(tripId, Math.max(0, (activeChats.get(tripId) ?? 0) + (on ? 1 : -1)));
 }
-const viewingChat = (tripId: string) => activeChat === tripId && typeof document !== "undefined" && document.visibilityState === "visible";
+const viewingChat = (tripId: string) => (activeChats.get(tripId) ?? 0) > 0 && typeof document !== "undefined" && document.visibilityState === "visible";
 
 // ── Typing indicator store ──────────────────────────────────────────────
 const typing: Record<string, string | null> = {};
