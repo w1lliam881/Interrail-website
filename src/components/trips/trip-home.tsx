@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemo } from "react";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Plus } from "lucide-react";
@@ -8,6 +10,7 @@ import { useSyncState, useTrips } from "@/features/trips/store";
 import { buildRoute, tripEndDate } from "@/features/trips/route";
 import { createSampleTrip } from "@/features/trips/sample";
 import { latestTrip } from "@/features/trips/select";
+import { tripHealth } from "@/features/trips/health";
 import { dName } from "@/features/destinations/util";
 import type { Trip } from "@/features/trips/schema";
 import { Photo } from "@/components/ui/photo";
@@ -88,6 +91,7 @@ function Collection({ lead, rest }: { lead: Trip; rest: Trip[] }) {
         </div>
       </Link>
       </div>
+      <ContinueStrip trip={lead} />
 
       {(["ongoing", "upcoming", "draft", "completed"] as TripStatus[]).map((st) => {
         const group = rest.filter((x) => tripStatus(x) === st);
@@ -107,6 +111,7 @@ function Collection({ lead, rest }: { lead: Trip; rest: Trip[] }) {
                       <p className="mt-4 flex items-center gap-2 text-sm text-muted">{dateRange(trip, locale)} {trip.isSample && <SampleBadge />}</p>
                       <h3 className="mt-1 font-serif text-3xl text-night transition-colors group-hover:text-signal">{trip.name}</h3>
                       <p className="mt-1 truncate text-sm text-ink/65">{route.map((p) => dName(p.destination, locale)).join(" — ")}</p>
+                      <HealthLine trip={trip} />
                     </Link>
                   </li>
                 );
@@ -118,4 +123,37 @@ function Collection({ lead, rest }: { lead: Trip; rest: Trip[] }) {
       {mode === "local" && <p className="mt-12 text-sm text-muted">{t.app.localNotice}</p>}
     </div>
   );
+}
+
+const ago = (iso: string, locale: "sv" | "en") => {
+  const min = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  const rtf = new Intl.RelativeTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { numeric: "auto" });
+  if (min < 60) return rtf.format(-Math.max(1, min), "minute");
+  if (min < 60 * 24) return rtf.format(-Math.round(min / 60), "hour");
+  return rtf.format(-Math.round(min / 1440), "day");
+};
+
+/** "Continue where you left off": when you last worked on the trip and what is still open. */
+function ContinueStrip({ trip }: { trip: Trip }) {
+  const { t, locale } = useI18n();
+  const c = t.checklist;
+  const h = useMemo(() => tripHealth(trip), [trip]);
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line pb-5">
+      <div className="min-w-0">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-sand">{c.continueTitle} · {c.edited(ago(trip.updatedAt, locale))}</p>
+        <p className="mt-1 text-sm text-ink/85">
+          {!trip.stops.length ? c.noStops : h.items.length ? h.items.slice(0, 2).map((x) => c.items[x.kind](x.count)).join(" · ") : c.allGood}
+        </p>
+      </div>
+      <Link href={`/app/trips/${trip.id}`} className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-[#a93a25]">{c.continue} →</Link>
+    </div>
+  );
+}
+
+function HealthLine({ trip }: { trip: Trip }) {
+  const { t } = useI18n();
+  const h = useMemo(() => tripHealth(trip), [trip]);
+  if (!trip.stops.length) return <p className="mt-1 text-xs text-muted">{t.checklist.noStops}</p>;
+  return <p className="mt-1 text-xs text-muted">{h.items.length ? t.checklist.title(h.items.length) : t.checklist.ready}</p>;
 }

@@ -28,6 +28,7 @@ import { BudgetView } from "./budget-view";
 import { BookingsView } from "./bookings-view";
 import { SavedRoutes } from "./saved-routes";
 import { TripMenu } from "./trip-menu";
+import { TripChecklist } from "./trip-checklist";
 import { edges } from "@/features/rail/network";
 import { validateRoute } from "@/features/route/candidates";
 import { Maximize2, Minimize2 } from "lucide-react";
@@ -70,6 +71,7 @@ function Journey({ trip }: { trip: Trip }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [improveOpen, setImproveOpen] = useState(false);
   const rowRefs = useRef(new Map<number, HTMLElement>());
+  const tabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setOrder(trip.stops), [trip.stops]);
 
@@ -227,7 +229,7 @@ function Journey({ trip }: { trip: Trip }) {
         </AnimatePresence>
 
         {/* Mode switch */}
-        <div className="mt-8 flex overflow-x-auto border-b border-line" role="tablist">
+        <div ref={tabsRef} className="mt-8 flex scroll-mt-24 overflow-x-auto border-b border-line" role="tablist">
           {(["route", "days", "budget", "bookings"] as const).map((m) => (
             <button
               key={m}
@@ -244,6 +246,7 @@ function Journey({ trip }: { trip: Trip }) {
 
         {mode === "route" ? (
           <section className="mt-6" aria-label={j.modeRoute}>
+            <TripChecklist trip={trip} onGo={(tab) => { setMode(tab); if (tab !== "route") tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
             {issues.length > 0 && (
               <ul className="mb-5 space-y-1 rounded-md border border-sand/60 bg-sand/10 p-3 text-sm text-ink" role="status">
                 {issues.map((x) => <li key={x}>{t.checks[x]}</li>)}
@@ -251,7 +254,7 @@ function Journey({ trip }: { trip: Trip }) {
             )}
             {order.length > 0 && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
-                <p className="max-w-[16rem] text-xs text-muted">{t.engine.legend}{metrics.longDays > 0 && <span className="text-signal"> · {t.engine.longDays(metrics.longDays)}</span>}</p>
+                <p className="max-w-[16rem] text-xs text-muted">{t.engine.legend}</p>
                 {order.length >= 2 && (
                   <button onClick={() => setImproveOpen(true)} className="inline-flex items-center gap-1.5 rounded-full border border-night/20 px-3.5 py-1.5 text-sm font-medium text-night transition-colors hover:border-night">
                     <Sparkles className="size-3.5 text-signal" aria-hidden /> {t.engine.improve}

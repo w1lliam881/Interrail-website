@@ -12,6 +12,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { tripSchema, type Activity, type Booking, type Expense, type PassRecord, type SavedRoute, type Stay, type Stop, type TrainDetail, type Trip, type TripInput } from "./schema";
 import { deleteTrip, fetchTrips, saveTrip } from "./remote";
 import { registerPlaces, type CustomPlace } from "@/features/destinations/registry";
+import { realignToStops } from "./dates";
 
 const registerAll = (trips: Trip[]) => trips.forEach((t) => registerPlaces(t.customPlaces));
 
@@ -226,7 +227,15 @@ export const tripActions = {
     return t;
   },
   update(id: string, patch: Partial<Omit<Trip, "id" | "createdAt">>) {
-    commit(all().map((t) => (t.id === id ? tripSchema.parse({ ...t, ...patch, updatedAt: now() }) : t)), id);
+    commit(
+      all().map((t) => {
+        if (t.id !== id) return t;
+        // Route edits carry the city's own plans along (single place for this rule – see features/trips/dates).
+        const carry = patch.stops && !patch.startDate && !patch.activities && !patch.stays ? realignToStops(t, patch.stops) : null;
+        return tripSchema.parse({ ...t, ...patch, ...(carry ?? {}), updatedAt: now() });
+      }),
+      id,
+    );
   },
   /** Puts a deleted trip back (used by "Undo"). */
   restore(trip: Trip) {
