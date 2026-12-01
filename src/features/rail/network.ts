@@ -402,6 +402,10 @@ const allEdges: Edge[] = [
   e("athens", "kalabaka", 270, 300, 1, "recommended", "low", { via: "Paleofarsalos" }),
   e("ljubljana", "maribor", 110, 140, 0, "no", "low"),
   e("graz", "maribor", 60, 70, 0, "no", "low"),
+  e("ljubljana", "bled", 55, 75, 0, "no", "low", { via: "Lesce-Bled + buss/bus" }),
+  e("trieste", "ljubljana", 150, 200, 1, "no", "low", { via: "Villa Opicina / Sežana" }),
+  e("paris", "berlin", 480, 540, 0, "required", "low"),
+  e("bucharest", "sofia", 540, 620, 0, "recommended", "low", { via: "Ruse" }),
 ];
 
 /** Only edges whose both ends exist in the destination dataset (guards against catalog/network drift). */

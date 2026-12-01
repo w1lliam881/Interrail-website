@@ -91,3 +91,8 @@ select option { background: #142c3b; color: #f1e8da; }
 .otr-pill[data-night="true"] { background: #0b1f2d; color: #d8c6aa; border-color: #d8c6aa; }
 .otr-pill[data-rough="true"] { color: #e2714a; border-color: #e2714a; border-style: dashed; }
 .otr-compact .otr-pill { display: none; }
+
+/* Selection pulse on the country map */
+@keyframes otr-pulse { from { r: 6; opacity: 0.9; } to { r: 46; opacity: 0; } }
+.otr-pulse { animation: otr-pulse 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@media (prefers-reduced-motion: reduce) { .otr-pulse { animation: none; opacity: 0; } }

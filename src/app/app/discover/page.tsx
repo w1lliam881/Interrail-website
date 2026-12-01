@@ -11,7 +11,6 @@ import { dName } from "@/features/destinations/util";
 import { themes } from "@/features/destinations/themes";
 import { tripActions, useTrips } from "@/features/trips/store";
 import { latestTrip } from "@/features/trips/select";
-import { createTripFrom } from "@/features/trips/compose";
 import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
 import { DestinationBrowser } from "@/components/trips/destination-picker";
@@ -84,13 +83,9 @@ export default function DiscoverPage() {
   }, [locale]);
   const sub = dc.subnav;
   const subLinks: [string, string][] = [["karta", sub.map], ["samlingar", sub.collections], ["teman", sub.themes], ["lander", sub.countries], ["alla", sub.all]];
+  const journeysCta = sub.journeys;
 
-  const makeTrip = (themeId: string) => {
-    const th = themes.find((x) => x.id === themeId)!;
-    const id = createTripFrom({ name: th.title[locale], originId: trip?.originId ?? "stockholm", ids: th.destinations, locale });
-    toast(dc.created);
-    router.push(`/app/trips/${id}`);
-  };
+  const makeTrip = (themeId: string) => router.push(`/app/journeys/${themeId}`);
 
   return (
     <div>
@@ -104,7 +99,7 @@ export default function DiscoverPage() {
           <p className="mt-5 max-w-xl text-lg text-white/80">{lead.intro[locale]}</p>
           <p className="mt-4 text-white/60">{lead.destinations.map((id) => dName(destinationById[id], locale)).join(" · ")}</p>
           <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-rail px-6 py-3.5 font-medium hover:bg-[#a93a25]">
-            {dc.makeTrip} <ArrowRight className="size-4" aria-hidden />
+            {t.journeys.open} <ArrowRight className="size-4" aria-hidden />
           </button>
         </div>
       </section>
@@ -139,9 +134,12 @@ export default function DiscoverPage() {
 
         <div className="h-24 md:h-32" aria-hidden />
         {/* Themes: alternating editorial spreads */}
-        <h2 id="teman" className="scroll-mt-44 font-mono text-xs uppercase tracking-[0.2em] text-sand">{dc.themes}</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="teman" className="scroll-mt-44 font-mono text-xs uppercase tracking-[0.2em] text-sand">{dc.themes}</h2>
+          <Link href="/app/journeys" className="inline-flex items-center gap-1.5 text-sm text-signal hover:text-night">{journeysCta} <ArrowRight className="size-3.5" aria-hidden /></Link>
+        </div>
         <div className="mt-10 space-y-24 md:space-y-32">
-          {rest.map((th, i) => (
+          {rest.slice(0, 6).map((th, i) => (
             <Reveal key={th.id} className="grid items-center gap-8 md:grid-cols-12 md:gap-12">
               <div className={cn("md:col-span-7", i % 2 && "md:order-2 md:col-start-6")}>
                 <Photo id={th.cover} alt={th.title[locale]} credit="below" creditLabel={t.photo.by} className="[&>div]:aspect-[4/3] [&>div]:rounded-sm" sizes="(max-width: 768px) 100vw, 58vw" />
@@ -161,7 +159,7 @@ export default function DiscoverPage() {
                   ))}
                 </ol>
                 <button onClick={() => makeTrip(th.id)} className="mt-8 inline-flex items-center gap-2 font-medium text-night underline decoration-signal decoration-2 underline-offset-4 hover:text-signal">
-                  {dc.makeTrip} <ArrowRight className="size-4" aria-hidden />
+                  {t.journeys.open} <ArrowRight className="size-4" aria-hidden />
                 </button>
               </div>
             </Reveal>
