@@ -9,6 +9,12 @@ import { useI18n } from "@/i18n/provider";
 import { destinations } from "@/features/destinations/data";
 import { searchPlaces, photonAttribution, type Place } from "@/features/places/photon";
 import { Photo } from "@/components/ui/photo";
+import { Avatar } from "@/components/ui/avatar";
+import { useCopy } from "@/i18n/copy";
+import { gems } from "@/features/demo/content/gems";
+import { stories } from "@/features/demo/content/stories";
+import { users } from "@/features/demo/content/users";
+import { shellCopy } from "./shell-copy";
 
 /** Global search: our curated destinations instantly, plus any town in Europe via Photon (OpenStreetMap). */
 export function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -37,18 +43,31 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
     () => (needle ? destinations.filter((d) => [d.name.sv, d.name.en, d.country.sv, d.country.en].some((x) => x.toLocaleLowerCase(locale).includes(needle))).slice(0, 6) : []),
     [needle, locale],
   );
+  const sc = useCopy(shellCopy);
+  const extra = useMemo(() => {
+    if (needle.length < 2) return { gems: [], stories: [], people: [] };
+    const has = (...xs: string[]) => xs.some((x) => x.toLocaleLowerCase(locale).includes(needle));
+    return {
+      gems: gems.filter((g) => has(g.name.sv, g.name.en, g.station, g.description[locale])).slice(0, 5),
+      stories: stories.filter((x) => has(x.title.sv, x.title.en, x.dek[locale])).slice(0, 3),
+      people: users.filter((u) => u.id !== "me" && has(u.name, u.handle)).slice(0, 4),
+    };
+  }, [needle, locale]);
   const pages = useMemo(() => {
     const all = [
-      { href: "/explore", label: t.nav.discover },
+      { href: "/", label: sc.nav.home },
+      { href: "/explore", label: sc.nav.explore },
+      { href: "/plan", label: sc.nav.plan },
+      { href: "/trips", label: sc.nav.trips },
+      { href: "/hub", label: sc.nav.hub },
+      { href: "/community", label: sc.nav.community },
+      { href: "/explore/wishlist", label: sc.saved },
+      { href: "/trips/passport", label: sc.passport },
       { href: "/journeys", label: t.nav.journeys },
-      { href: "/plan", label: t.nav.plan },
-      { href: "/trips", label: t.nav.trips },
-      { href: "/explore/map", label: t.nav.map },
-      { href: "/guide", label: t.nav.guide },
-      { href: "/explore/wishlist", label: t.nav.saved },
+      { href: "/guide", label: sc.guide },
     ];
     return needle ? all.filter((p) => p.label.toLocaleLowerCase(locale).includes(needle)) : all;
-  }, [needle, t, locale]);
+  }, [needle, t, locale, sc]);
 
   useEffect(() => {
     if (needle.length < 2) return setRemote([]);
@@ -88,7 +107,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -16, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-4 w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-lg border border-line bg-paper shadow-lift sm:mt-20"
+            className="mx-auto mt-4 w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-line bg-paper shadow-lift sm:mt-20"
           >
             <div className="flex items-center gap-3 border-b border-line px-4">
               <Search className="size-5 text-muted" aria-hidden />
@@ -114,6 +133,37 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
                   ))}
                 </Section>
               )}
+              {extra.gems.length > 0 && (
+                <Section title="Hidden Gems">
+                  {extra.gems.map((g) => (
+                    <button key={g.id} onClick={() => go(`/gems/${g.id}`)} className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-surface">
+                      <Photo id={g.photo} alt="" className="size-11 shrink-0 [&>div]:rounded" sizes="44px" />
+                      <span className="flex-1"><span className="block text-night">{g.name[locale]}</span><span className="text-xs text-muted">{g.station}</span></span>
+                      <ArrowRight className="size-4 text-muted" aria-hidden />
+                    </button>
+                  ))}
+                </Section>
+              )}
+              {extra.stories.length > 0 && (
+                <Section title={locale === "sv" ? "Reseberättelser" : "Travel stories"}>
+                  {extra.stories.map((x) => (
+                    <button key={x.id} onClick={() => go(`/stories/${x.id}`)} className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-surface">
+                      <Photo id={x.cover} alt="" className="size-11 shrink-0 [&>div]:rounded" sizes="44px" />
+                      <span className="flex-1 font-serif text-lg text-night">{x.title[locale]}</span>
+                    </button>
+                  ))}
+                </Section>
+              )}
+              {extra.people.length > 0 && (
+                <Section title={locale === "sv" ? "Resenärer" : "Travellers"}>
+                  {extra.people.map((u) => (
+                    <button key={u.id} onClick={() => go(`/community/u/${u.id}`)} className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-surface">
+                      <Avatar userId={u.id} size={40} />
+                      <span className="flex-1"><span className="block text-night">{u.name}</span><span className="text-xs text-muted">@{u.handle}</span></span>
+                    </button>
+                  ))}
+                </Section>
+              )}
               {needle.length >= 2 && (
                 <Section title={s.anywhere}>
                   {state === "loading" && !remote.length && <p className="px-2 py-2 text-sm text-muted">{s.loading}</p>}
@@ -128,7 +178,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
                       <span className="flex-1"><span className="block text-night">{p.name}</span><span className="text-xs text-muted">{[p.region, p.country].filter(Boolean).join(", ")}</span></span>
                     </button>
                   ))}
-                  {state === "idle" && !remote.length && !curated.length && <p className="px-2 py-2 text-sm text-muted">{s.none}</p>}
+                  {state === "idle" && !remote.length && !curated.length && !extra.gems.length && !extra.people.length && <p className="px-2 py-2 text-sm text-muted">{s.none}</p>}
                   <p className="px-2 pb-1 pt-2 text-[11px] text-muted">{s.hint} · {photonAttribution}</p>
                 </Section>
               )}

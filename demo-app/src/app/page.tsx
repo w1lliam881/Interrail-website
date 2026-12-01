@@ -1,3 +1,5 @@
-export default function Home() {
-  return <div className="mx-auto max-w-7xl px-4 py-24">Home – under construction</div>;
+import { Home } from "@/components/home/home";
+
+export default function Page() {
+  return <Home />;
 }
