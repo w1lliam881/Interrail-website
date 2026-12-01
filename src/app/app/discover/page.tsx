@@ -95,7 +95,7 @@ export default function DiscoverPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/40 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-14 sm:px-8 md:pb-20">
           <p className="text-sand">{dc.title}</p>
-          <h1 className="mt-2 max-w-4xl font-serif text-[clamp(2.75rem,7vw,5.75rem)] leading-[0.95]">{lead.title[locale]}</h1>
+          <h1 className="mt-2 max-w-4xl font-serif text-[clamp(2.2rem,7vw,5.75rem)] leading-[0.95] [overflow-wrap:break-word]">{lead.title[locale]}</h1>
           <p className="mt-5 max-w-xl text-lg text-white/80">{lead.intro[locale]}</p>
           <p className="mt-4 text-white/60">{lead.destinations.map((id) => dName(destinationById[id], locale)).join(" · ")}</p>
           <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-rail px-6 py-3.5 font-medium hover:bg-[#a93a25]">

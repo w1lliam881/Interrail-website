@@ -101,14 +101,14 @@ export function Landing() {
         <HeroSlideshow slides={t.slides.items} labels={{ pause: t.slides.pause, play: t.slides.play, show: t.slides.show, credit: t.photo.by, prev: t.slides.prev, next: t.slides.next }} />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(11_31_45/0.88)_0%,rgb(11_31_45/0.45)_45%,rgb(11_31_45/0)_75%)]" aria-hidden />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-deep to-transparent" aria-hidden />
-        <div className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pt-24 sm:px-8 [&_a]:pointer-events-auto">
+        <div className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-28 pt-24 sm:px-8 md:justify-center md:pb-0 [&_a]:pointer-events-auto">
           <Reveal>
             <p className="meta mb-6 text-sand">{t.hero.kicker}</p>
-            <h1 className="max-w-3xl font-serif text-[clamp(3rem,7.5vw,6.25rem)] font-medium leading-[0.98] tracking-[-0.015em]">
+            <h1 className="max-w-3xl font-serif text-[clamp(2.6rem,7.5vw,6.25rem)] font-medium leading-[0.98] tracking-[-0.015em]">
               {words.slice(0, -1).join(" ")} <span className="text-signal">{words[words.length - 1]}</span>
             </h1>
             <p className="mt-6 font-serif text-2xl text-white/90 sm:text-3xl">{t.hero.sub}</p>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-white/75">{t.hero.body}</p>
+            <p className="mt-4 hidden max-w-lg text-base leading-relaxed text-white/75 min-[380px]:block">{t.hero.body}</p>
             <div className="mt-9 flex flex-wrap items-center gap-5">
               <Link href="/app/trips/new" className="group inline-flex items-center gap-2 rounded-full bg-rail px-7 py-3.5 font-medium text-white transition-colors hover:bg-[#a93a25]">
                 {t.nav.start} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />

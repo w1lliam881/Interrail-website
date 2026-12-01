@@ -719,6 +719,7 @@ export const en: Dictionary = {
     noTrip: "Create a trip and it will appear here.",
   },
   savedPage: {
+    startWith: "A few places to start with",
     title: "Saved places",
     body: "Places you've saved. Pick up to three to compare them.",
     empty: "You haven't saved any places yet. Tap the bookmark on a destination to save it.",

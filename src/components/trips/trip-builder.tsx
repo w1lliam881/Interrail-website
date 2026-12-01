@@ -169,7 +169,7 @@ function Journey({ trip }: { trip: Trip }) {
               key={k}
               onClick={() => setNet((n) => ({ ...n, [k]: !n[k] }))}
               aria-pressed={net[k]}
-              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors", net[k] ? "bg-night text-deep" : "text-ink hover:bg-deep/5")}
+              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors", net[k] ? "bg-night text-deep" : "text-ink hover:bg-surface")}
             >
               <span className={cn("h-0.5 w-4", k === "day" ? "bg-sand" : "border-t-2 border-dashed border-forest-light bg-transparent")} aria-hidden />
               {t.train.network[k]}

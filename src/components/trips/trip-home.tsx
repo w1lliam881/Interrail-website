@@ -67,7 +67,7 @@ function Collection({ lead, rest }: { lead: Trip; rest: Trip[] }) {
   return (
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-8 md:pt-12">
       <div className="flex items-end justify-between gap-4">
-        <h1 className="font-serif text-5xl text-night md:text-6xl">{t.nav.trips}</h1>
+        <h1 className="font-serif text-4xl text-night sm:text-5xl md:text-6xl">{t.nav.trips}</h1>
         <Link href="/app/trips/new" className="inline-flex items-center gap-1.5 pb-2 text-sm font-medium text-night hover:text-signal">
           <Plus className="size-4" aria-hidden /> {t.app.trips.new}
         </Link>

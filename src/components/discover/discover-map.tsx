@@ -175,9 +175,13 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
 export function MapLegend({ showTrip }: { showTrip?: boolean }) {
   const { t } = useI18n();
   const l = t.legend;
+  // Collapsed by default on small screens, where an open legend would cover most of the map.
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(window.matchMedia("(min-width: 768px)").matches), []);
   return (
-    <div className="pointer-events-none absolute left-3 top-3 w-56 rounded-md border border-line bg-deep/90 p-3 text-xs text-ink shadow-soft backdrop-blur">
-      <p className="meta mb-2 text-muted">{l.title}</p>
+    <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="absolute left-3 top-3 w-56 max-w-[calc(100%-4.5rem)] rounded-md border border-line bg-deep/90 p-3 text-xs text-ink shadow-soft backdrop-blur">
+      <summary className="meta cursor-pointer list-none text-muted">{l.title} {open ? "▴" : "▾"}</summary>
+      <div className="mt-2">
       <ul className="space-y-1.5">
         <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-signal shadow-[0_0_6px_#e2714a]" aria-hidden /> {l.corridors}</li>
         <li className="flex items-center gap-2"><span className="h-px w-6 bg-[#4f6b80]" aria-hidden /> {l.network}</li>
@@ -189,6 +193,7 @@ export function MapLegend({ showTrip }: { showTrip?: boolean }) {
         <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-sand" aria-hidden /> {t.discover.legendSaved}</li>
       </ul>
       <p className="mt-2 text-[10px] leading-snug text-muted">{l.note}</p>
-    </div>
+      </div>
+    </details>
   );
 }

@@ -717,6 +717,7 @@ export const sv = {
     noTrip: "Skapa en resa så visas den här.",
   },
   savedPage: {
+    startWith: "Några platser att börja med",
     title: "Sparade platser",
     body: "Platser du har sparat. Välj upp till tre för att jämföra dem.",
     empty: "Du har inte sparat några platser än. Tryck på bokmärket på en destination för att spara den.",

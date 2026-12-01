@@ -36,11 +36,11 @@ export default function JourneysPage() {
       </div>
 
       {lead && (
-        <Link href={`/app/journeys/${lead.x.id}`} className="group mt-12 grid gap-8 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-8">
-            <Photo id={lead.x.cover} alt={lead.x.title[locale]} credit="below" creditLabel={t.photo.by} className="[&>div]:aspect-[16/10] [&>div]:rounded-md" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 768px) 100vw, 66vw" />
+        <Link href={`/app/journeys/${lead.x.id}`} className="group mt-12 grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <Photo id={lead.x.cover} alt={lead.x.title[locale]} credit="below" creditLabel={t.photo.by} className="[&>div]:aspect-[16/10] [&>div]:rounded-md" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 1024px) 100vw, 66vw" />
           </div>
-          <div className="md:col-span-4">
+          <div className="lg:col-span-4">
             <Meta f={lead.f} nightsLabel={j.nights(lead.f.nights)} />
             <h2 className="mt-3 font-serif text-4xl leading-tight text-night group-hover:text-signal md:text-5xl">{lead.x.title[locale]}</h2>
             <p className="mt-3 text-ink/80">{lead.x.intro[locale]}</p>

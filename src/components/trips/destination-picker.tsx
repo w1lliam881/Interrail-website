@@ -83,7 +83,7 @@ export function DestinationBrowser({
               key={tg ?? "all"}
               onClick={() => setTag(tg)}
               aria-pressed={tag === tg}
-              className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm", tag === tg ? "bg-night text-deep" : "text-ink hover:bg-deep/5")}
+              className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm", tag === tg ? "bg-night text-deep" : "text-ink hover:bg-surface")}
             >
               {tg ? t.tags[tg] : t.app.picker.all}
             </button>
@@ -109,14 +109,14 @@ export function DestinationBrowser({
         </div>
       )}
       {list.length === 0 && <p className="py-16 text-center text-muted">{t.app.picker.none}</p>}
-      <ul className="mt-6 grid gap-x-5 gap-y-8 sm:grid-flow-dense sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={cn("mt-6 grid", extended ? "gap-x-5 gap-y-8 sm:grid-flow-dense sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4")}>
         {list.map((d, i) => {
           const added = inRoute.has(d.id);
-          const feature = i % 7 === 0;
+          const feature = extended && i % 7 === 0;
           return (
             <li key={d.id} className={cn("group relative", feature && "sm:col-span-2")}>
               <div className="relative">
-                <Photo id={d.id} alt={dName(d, locale)} className={cn("[&>div]:rounded-sm", feature ? "[&>div]:aspect-[4/3] sm:[&>div]:aspect-[16/9]" : "[&>div]:aspect-[4/3]")} imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 33vw" />
+                <Photo id={d.id} alt={dName(d, locale)} className={cn("[&>div]:rounded-sm", feature ? "[&>div]:aspect-[4/3] sm:[&>div]:aspect-[16/9]" : extended ? "[&>div]:aspect-[4/3]" : "[&>div]:aspect-[3/2]")} imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 33vw" />
                 {extended && (
                   <button
                     onClick={() => toggleSaved(d.id)}
@@ -135,7 +135,8 @@ export function DestinationBrowser({
                     disabled={added && !onRemove}
                     aria-pressed={onRemove ? added : undefined}
                     className={cn(
-                      "absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium shadow-soft transition-colors",
+                      "absolute inline-flex items-center gap-1.5 rounded-full font-medium shadow-soft transition-colors",
+                      extended ? "bottom-3 right-3 px-3.5 py-2 text-sm" : "bottom-2 right-2 px-3 py-1.5 text-xs",
                       added ? (onRemove ? "bg-rail text-white" : "bg-paper/90 text-muted") : "bg-night text-deep hover:bg-rail hover:text-white",
                     )}
                   >
@@ -145,13 +146,13 @@ export function DestinationBrowser({
                   </button>
                 )}
               </div>
-              <div className="mt-3 flex items-baseline justify-between gap-3">
-                <h3 className={cn("font-serif text-night", feature ? "text-3xl" : "text-2xl")}>
+              <div className={cn("mt-3", extended ? "flex items-baseline justify-between gap-3" : "")}>
+                <h3 className={cn("font-serif text-night", feature ? "text-3xl" : extended ? "text-2xl" : "text-lg leading-tight")}>
                   {linkToDetail ? <Link href={`/app/discover/${d.id}`} className="hover:text-signal after:absolute after:inset-0">{dName(d, locale)}</Link> : dName(d, locale)}
                 </h3>
                 <p className="meta text-muted">{dCountry(d, locale)}</p>
               </div>
-              {dLine(d, locale) && <p className="mt-1 text-sm leading-relaxed text-ink/75">{dLine(d, locale)}</p>}
+              {dLine(d, locale) && <p className={cn("mt-1 text-ink/75", extended ? "text-sm leading-relaxed" : "line-clamp-2 text-xs leading-snug")}>{dLine(d, locale)}</p>}
             </li>
           );
         })}
@@ -247,7 +248,7 @@ export function DestinationPickerSheet({
           <div className="sticky top-0 z-10 border-b border-line bg-bg/95 backdrop-blur">
             <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-8">
               <h2 className="font-serif text-2xl text-night">{t.app.picker.title}</h2>
-              <button onClick={onClose} className="grid size-10 place-items-center rounded-full hover:bg-deep/5" aria-label={t.app.picker.close}>
+              <button onClick={onClose} className="grid size-10 place-items-center rounded-full hover:bg-surface" aria-label={t.app.picker.close}>
                 <X className="size-5" />
               </button>
             </div>
