@@ -676,6 +676,13 @@ export const en: Dictionary = {
     readd: (c: string) => `Put ${c} back in the trip`,
     remove: "Remove",
   },
+  mapUi: {
+    failedDiscover: "The map couldn't load right now. All places are in the list further down.",
+    legend: { rail: "Along the rail network – approximate", estimated: "No rail data – estimated", user: "With your own train details" },
+    fit: "Show the whole route",
+    loading: "Loading the map …",
+    failed: "The map couldn't load right now. The route is in the list.",
+  },
   legend: {
     title: "Legend",
     corridors: "Our connections – along real tracks, simplified",

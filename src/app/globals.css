@@ -47,17 +47,22 @@ html { color-scheme: dark; }
 .meta { font-family: var(--font-plexmono), monospace; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* Map markers */
-.otr-stop { display: flex; align-items: center; gap: 6px; cursor: default; }
+.otr-stop { position: relative; cursor: default; }
+.otr-stop.is-active { z-index: 5; }
 .otr-stop span {
   display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
   background: #c4452d; color: #fff; font: 600 11px/1 var(--font-plexmono); border: 2px solid #f1e8da;
   box-shadow: 0 0 0 4px rgb(196 69 45 / 0.25), 0 2px 8px rgb(0 0 0 / 0.5); transition: transform .25s ease;
 }
 .otr-stop[data-origin="true"] span { width: 14px; height: 14px; background: #0b1f2d; border: 3px solid #f1e8da; box-shadow: none; }
+/* The label hangs beside the dot, so the dot itself sits exactly on the place. */
 .otr-stop em {
+  position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%);
   font: 500 12px/1 var(--font-plex); font-style: normal; color: #f1e8da; background: rgb(11 31 45 / 0.88);
-  padding: 4px 7px; border-radius: 4px; white-space: nowrap; border: 1px solid #263f50;
+  padding: 4px 7px; border-radius: 4px; white-space: nowrap; border: 1px solid #263f50; transition: opacity .15s ease;
 }
+.otr-stop.otr-left em { left: auto; right: calc(100% + 6px); }
+.otr-stop.otr-nolabel em, .otr-pill.otr-hidden { opacity: 0; pointer-events: none; }
 .otr-stop.is-active span { background: #f1e8da; color: #0b1f2d; transform: scale(1.25); }
 .otr-train {
   display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px;
@@ -78,8 +83,6 @@ select option { background: #142c3b; color: #f1e8da; }
 }
 
 @keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
-.otr-compact .otr-stop em { display: none; }
-.otr-compact .otr-stop.is-active em { display: inline; }
 @keyframes slide-progress { from { width: 0; } to { width: 100%; } }
 .otr-stop em { display: flex; flex-direction: column; line-height: 1.15; padding: 4px 7px; box-shadow: 0 1px 4px rgb(20 32 26 / 0.15); }
 .otr-stop em b { font: 600 12px/1.15 var(--font-plex), sans-serif; }
@@ -90,7 +93,7 @@ select option { background: #142c3b; color: #f1e8da; }
 }
 .otr-pill[data-night="true"] { background: #0b1f2d; color: #d8c6aa; border-color: #d8c6aa; }
 .otr-pill[data-rough="true"] { color: #e2714a; border-color: #e2714a; border-style: dashed; }
-.otr-compact .otr-pill { display: none; }
+.otr-pill { transition: opacity .15s ease; }
 
 /* Selection pulse on the country map */
 @keyframes otr-pulse { from { r: 6; opacity: 0.9; } to { r: 46; opacity: 0; } }

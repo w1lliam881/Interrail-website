@@ -30,6 +30,7 @@ import { SavedRoutes } from "./saved-routes";
 import { TripMenu } from "./trip-menu";
 import { TripChecklist } from "./trip-checklist";
 import { edges } from "@/features/rail/network";
+import { edgeLine } from "@/features/rail/geometry";
 import { validateRoute } from "@/features/route/candidates";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { CalendarDays, Clock } from "lucide-react";
@@ -37,11 +38,10 @@ import { evaluate } from "@/features/rail/engine";
 import { Sparkles } from "lucide-react";
 
 const networkLines = edges.flatMap((e) => {
-  const a = destinationById[e.a], b = destinationById[e.b];
-  if (!a || !b) return [];
-  const line = { from: [a.lon, a.lat] as [number, number], to: [b.lon, b.lat] as [number, number] };
-  // Every corridor has day trains; corridors with a known night train get an extra night line.
-  return e.night ? [{ ...line, night: false }, { ...line, night: true }] : [{ ...line, night: false }];
+  const { coords } = edgeLine(e);
+  if (coords.length < 2) return [];
+  // Drawn along the (generalised) rail network, like the route. Corridors with a known night train get a night line too.
+  return e.night ? [{ coords, night: false }, { coords, night: true }] : [{ coords, night: false }];
 });
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
@@ -148,8 +148,10 @@ function Journey({ trip }: { trip: Trip }) {
           focus={selected}
           onSelect={select}
           ariaLabel={trip.name}
-          approxLabel={t.story.approx}
-          legGeometry={metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))}
+          legend={t.mapUi.legend}
+          fitLabel={t.mapUi.fit}
+          messages={t.mapUi}
+          legGeometry={metrics.legs.map((l) => ({ coords: l.geometry, kind: trip.trainDetails.some((d) => d.fromId === l.from && d.toId === l.to) ? "user" : l.status }))}
           network={networkLines}
           showNetwork={net}
           className="h-full w-full"
@@ -410,7 +412,7 @@ function StopRow({
     >
       <span className="absolute bottom-0 left-[8px] top-0 w-0.5 bg-line" aria-hidden />
       <TravelCard trip={trip} from={prevId} to={stop.destinationId} date={point.arrival} />
-      <div className={cn("relative grid grid-cols-[18px_1fr] items-center gap-x-3 gap-y-2 rounded-sm py-3 pl-1 pr-1 transition-colors sm:flex sm:gap-4", selected ? "bg-paper" : "hover:bg-paper/60")}>
+      <div className={cn("relative grid grid-cols-[18px_1fr] items-center gap-x-3 gap-y-2 rounded-sm py-3 pl-1 pr-1 transition-colors sm:flex sm:gap-4 lg:grid lg:gap-x-3", selected ? "bg-paper" : "hover:bg-paper/60")}>
         <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold transition-colors", selected ? "bg-rail text-white" : "bg-night text-deep")} aria-hidden>
           {index + 1}
         </span>
@@ -421,8 +423,8 @@ function StopRow({
             <span className="block text-sm text-muted">{dates}</span>
           </span>
         </button>
-        <div className="col-start-2 flex items-center justify-between gap-2 sm:contents">
-          <div className="flex items-center rounded-full border border-line sm:border-0" role="group" aria-label={t.story.nights(stop.nights)}>
+        <div className="col-start-2 flex items-center justify-between gap-2 sm:contents lg:flex">
+          <div className="flex items-center rounded-full border border-line sm:border-0 lg:border" role="group" aria-label={t.story.nights(stop.nights)}>
             <button className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-night disabled:opacity-30 sm:size-8" disabled={stop.nights <= 0} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights - 1 })} aria-label={`${b.nightsLess} – ${name}`}>
               <Minus className="size-3.5" aria-hidden />
             </button>

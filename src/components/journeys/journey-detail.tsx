@@ -117,7 +117,7 @@ export function JourneyDetail({ id }: { id: string }) {
 
           <div className="lg:col-span-7">
             <div className="h-[56svh] min-h-[360px] overflow-hidden rounded-md border border-line lg:sticky lg:top-32">
-              <TripMap locale={locale} points={pts} legs={legs} legGeometry={f.metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))} ariaLabel={j.mapLabel(journey.title[locale])} approxLabel={t.story.approx} className="h-full w-full" />
+              <TripMap locale={locale} points={pts} legs={legs} legGeometry={f.metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))} ariaLabel={j.mapLabel(journey.title[locale])} legend={t.mapUi.legend} fitLabel={t.mapUi.fit} messages={t.mapUi} className="h-full w-full" />
             </div>
           </div>
         </div>

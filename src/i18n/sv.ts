@@ -674,6 +674,13 @@ export const sv = {
     readd: (c: string) => `Lägg tillbaka ${c} i resan`,
     remove: "Ta bort",
   },
+  mapUi: {
+    failedDiscover: "Kartan kunde inte laddas just nu. Alla platser finns i listan längre ner.",
+    legend: { rail: "Längs järnvägsnätet – ungefärligt", estimated: "Ingen tågdata – uppskattad", user: "Med dina egna tågdetaljer" },
+    fit: "Visa hela rutten",
+    loading: "Laddar kartan …",
+    failed: "Kartan kunde inte laddas just nu. Rutten finns i listan.",
+  },
   legend: {
     title: "Teckenförklaring",
     corridors: "Våra förbindelser – längs verkliga spår, förenklat",

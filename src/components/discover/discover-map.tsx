@@ -21,6 +21,7 @@ const TAGS: Tag[] = ["mountains", "coast", "nature", "scenic", "city", "culture"
 
 /** Explore every destination on a calm map. Saved places and places in your trip are highlighted. */
 export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean; showTrip?: boolean } = {}) {
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const { t, locale } = useI18n();
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
@@ -56,7 +57,11 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
       map.addControl(new maplibre.AttributionControl({ compact: true }), "bottom-right");
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
       mapRef.current = map;
+      let loaded = false;
+      map.on("error", () => { if (!loaded) setStatus("failed"); });
       map.on("load", () => {
+        loaded = true;
+        setStatus("ready");
         el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
         applyMapTheme(map, locale, { corridors: true });
         map.addSource("trip", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -115,13 +120,18 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
     <div className="relative">
       <div className="flex flex-wrap gap-1.5">
         {[null, ...TAGS].map((tg) => (
-          <button key={tg ?? "all"} onClick={() => setTag(tg)} aria-pressed={tag === tg} className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", tag === tg ? "bg-night text-deep" : "text-ink hover:bg-deep/5")}>
+          <button key={tg ?? "all"} onClick={() => setTag(tg)} aria-pressed={tag === tg} className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", tag === tg ? "bg-night text-deep" : "text-ink hover:bg-paper hover:text-night")}>
             {tg ? t.tags[tg] : t.app.picker.all}
           </button>
         ))}
       </div>
       <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[#0E2433]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
         <div ref={el} className="h-full w-full" role="region" aria-label={t.discover.mapTitle} />
+        {status !== "ready" && (
+          <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#0E2433]", status === "loading" && "animate-pulse")} aria-live="polite">
+            <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#8fa3b1]">{status === "failed" ? t.mapUi.failedDiscover : t.mapUi.loading}</p>
+          </div>
+        )}
         <MapLegend showTrip={showTrip} />
         <AnimatePresence>
           {d && (
