@@ -184,7 +184,7 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
             <section className="mt-12">
               <h2 className="text-sm text-muted">{dc.inThemes}</h2>
               <ul className="mt-2 space-y-1">
-                {partOf.map((th) => <li key={th.id}><Link href="/app/discover" className="font-serif text-2xl text-night hover:text-signal">{th.title[locale]}</Link></li>)}
+                {partOf.map((th) => <li key={th.id}><Link href={`/app/journeys/${th.id}`} className="font-serif text-2xl text-night hover:text-signal">{th.title[locale]}</Link></li>)}
               </ul>
             </section>
           )}

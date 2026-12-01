@@ -3,7 +3,9 @@
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
 import { useI18n } from "@/i18n/provider";
-import { destinationById } from "@/features/destinations/data";
+import { countryNames, destinationById } from "@/features/destinations/data";
+import { regionById } from "@/features/geo/regions";
+import { TriangleAlert } from "lucide-react";
 import type { Suggestion } from "@/features/route/candidates";
 import { Photo } from "@/components/ui/photo";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,8 @@ export function useReasons() {
     out.push(f.directionChanges === 0 ? r.coherent : r.changes(f.directionChanges));
     out.push(r.pace(f.avgNights.toLocaleString(locale === "sv" ? "sv-SE" : "en-GB")));
     if (f.mustIncluded) out.push(r.must(f.mustIncluded));
+    if (f.coverage && f.coverage[1] > 1) out.push(t.planner.coverage(f.coverage[0], f.coverage[1]));
+    if (s.kind === "scenic" && f.scenicStops) out.push(t.planner.scenicShare(f.scenicStops, f.places));
     out.push(f.legsWithRailData === f.legsTotal ? r.allData : r.data(f.legsWithRailData, f.legsTotal));
     out.push(r.km(f.straightKm.toLocaleString(locale === "sv" ? "sv-SE" : "en-GB")));
     return out;
@@ -54,35 +58,56 @@ export function SuggestionMap({ originId, s }: { originId: string; s: Suggestion
   return <TripMap locale={locale} points={pts} legs={legs} legGeometry={s.metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))} ariaLabel={t.planner.s2Title} approxLabel={t.story.approx} className="h-full w-full" />;
 }
 
-export function SuggestionCard({ s, originId, selected, onSelect, onChoose }: { s: Suggestion; originId: string; selected: boolean; onSelect: () => void; onChoose: () => void }) {
+export function SuggestionCard({ s, originId, selected, onSelect, onChoose, title }: { s: Suggestion; originId: string; selected: boolean; onSelect: () => void; onChoose: () => void; title?: string }) {
   const { t, locale } = useI18n();
+  const p = t.planner;
   const reasons = useReasons();
   const rail = useRailTime();
-  const first = destinationById[s.stops[Math.floor(s.stops.length / 2)]?.destinationId];
+  const f = s.facts;
+  const lead = [...s.stops].map((x) => destinationById[x.destinationId]).sort((a, b) => (b?.population ?? 0) - (a?.population ?? 0))[0];
+  const ccs = [...new Set(s.stops.map((x) => destinationById[x.destinationId]?.cc))].filter(Boolean) as string[];
+  const estimated = f.legsTotal - f.legsWithRailData;
+  const limits = [
+    f.missingCountries?.length ? p.missing(f.missingCountries.map((c) => countryNames[c]?.[locale] ?? c).join(", ")) : null,
+    f.outside ? p.outside(f.outside) : null,
+    estimated ? p.estimatedLegs(estimated) : null,
+    s.metrics.longDays > 0 ? t.engine.longDays(s.metrics.longDays) : null,
+  ].filter(Boolean) as string[];
   return (
-    <article className={cn("overflow-hidden rounded-md border transition-colors", selected ? "border-night bg-paper shadow-lift" : "border-line hover:border-night/40")}>
+    <article className={cn("overflow-hidden rounded-md border transition-colors", selected ? "border-sand/60 bg-paper shadow-lift" : "border-line hover:border-sand/40")}>
       <button onClick={onSelect} className="block w-full text-left" aria-pressed={selected}>
         <div className="flex gap-4 p-4">
-          {first && <Photo id={first.id} alt="" className="size-20 shrink-0 [&>div]:rounded-sm" sizes="80px" />}
+          {lead && <Photo id={lead.id} alt="" className="size-24 shrink-0 [&>div]:rounded-sm" sizes="96px" />}
           <div className="min-w-0">
-            <p className="text-sm text-signal">{t.planner.kinds[s.kind]}</p>
-            <p className="mt-1 text-sm leading-relaxed text-ink">
-              {[originId, ...s.stops.map((x) => x.destinationId)].map((id) => destinationById[id]?.name[locale]).join(" → ")}
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-signal">{title ?? p.kinds[s.kind]}</p>
+            <p className="mt-0.5 text-xs text-muted">{s.regionId ? p.kindHints.region : p.kindHints[s.kind]}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink">
+              {[originId, ...s.stops.map((x) => x.destinationId)].map((id, k) => (
+                <span key={id + k}>{k > 0 && <span className="text-muted"> → </span>}<span className={k === 0 ? "text-muted" : ""}>{destinationById[id]?.name[locale]}</span></span>
+              ))}
             </p>
-            <p className="mt-1 text-xs text-muted">
-              {t.planner.rows.nights}: {s.facts.nights} · {t.planner.rows.rail}: {rail(s)}
+            <p className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+              <span>{ccs.map((c) => countryNames[c]?.[locale]).join(" · ")}</span>
+              <span>{f.places} {p.rows.places.toLowerCase()}</span>
+              <span>{f.nights} {p.rows.nights.toLowerCase()}</span>
+              <span>{rail(s)}</span>
             </p>
           </div>
         </div>
       </button>
       {selected && (
         <div className="border-t border-line px-4 pb-4 pt-3">
-          <p className="text-sm font-medium text-night">{t.planner.why}</p>
+          <p className="text-sm font-medium text-night">{p.why}</p>
           <ul className="mt-2 space-y-1 text-sm text-ink/80">
             {reasons(s).map((r) => <li key={r}>— {r}</li>)}
           </ul>
-          {s.metrics.longDays > 0 && <p className="mt-2 text-sm text-signal">{t.engine.longDays(s.metrics.longDays)}</p>}
-          <Button variant="signal" className="mt-4" onClick={onChoose}>{t.planner.choose}</Button>
+          {limits.length > 0 && (
+            <>
+              <p className="mt-4 text-sm font-medium text-night">{p.limitations}</p>
+              <ul className="mt-2 space-y-1 text-sm text-signal">{limits.map((l) => <li key={l} className="flex gap-2"><TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />{l}</li>)}</ul>
+            </>
+          )}
+          <Button variant="signal" className="mt-4" onClick={onChoose}>{p.choose}</Button>
         </div>
       )}
     </article>
@@ -100,6 +125,8 @@ export function CompareTable({ list }: { list: Suggestion[] }) {
     [t.planner.rows.straight, (s) => `${nf(s.facts.straightKm)} km`],
     [t.planner.rows.rail, rail],
     [t.planner.rows.interests, (s) => `${s.facts.interestMatches}/${s.facts.places}`],
+    [t.planner.rows.scenic, (s) => `${s.facts.scenicStops ?? 0}/${s.facts.places}`],
+    [t.planner.rows.noRail, (s) => nf(s.facts.legsTotal - s.facts.legsWithRailData)],
   ];
   return (
     <div className="overflow-x-auto">
@@ -108,7 +135,7 @@ export function CompareTable({ list }: { list: Suggestion[] }) {
         <thead>
           <tr className="border-b border-line text-left">
             <th className="py-2 pr-3 font-normal text-muted" scope="col"><span className="sr-only">—</span></th>
-            {list.map((s) => <th key={s.id} scope="col" className="py-2 pr-3 font-medium text-night">{t.planner.kinds[s.kind]}</th>)}
+            {list.map((s) => <th key={s.id} scope="col" className="py-2 pr-3 font-medium text-night">{s.regionId ? regionById[s.regionId].name[locale] : t.planner.kinds[s.kind]}</th>)}
           </tr>
         </thead>
         <tbody>

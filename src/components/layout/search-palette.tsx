@@ -40,6 +40,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   const pages = useMemo(() => {
     const all = [
       { href: "/app/discover", label: t.nav.discover },
+      { href: "/app/journeys", label: t.nav.journeys },
       { href: "/app/trips/new", label: t.nav.plan },
       { href: "/app/trips", label: t.nav.trips },
       { href: "/app/map", label: t.nav.map },

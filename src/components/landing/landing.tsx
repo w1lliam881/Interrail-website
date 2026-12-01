@@ -183,7 +183,7 @@ export function Landing() {
             <p className="mt-5 text-xs text-[#4a5560]">{h.popular}</p>
             <ul className="mt-2 grid grid-cols-3 gap-2">
               {themes.slice(0, 3).map((th) => (
-                <li key={th.id}><Link href="/app/discover" aria-label={th.title[locale]} className="block overflow-hidden rounded"><Photo id={th.cover} alt="" className="[&>div]:aspect-[4/3]" sizes="90px" /></Link></li>
+                <li key={th.id}><Link href={`/app/journeys/${th.id}`} aria-label={th.title[locale]} className="block overflow-hidden rounded"><Photo id={th.cover} alt="" className="[&>div]:aspect-[4/3]" sizes="90px" /></Link></li>
               ))}
             </ul>
           </div>
@@ -248,12 +248,12 @@ export function Landing() {
             <Kicker>{h.filmKicker}</Kicker>
             <h2 className="font-serif text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[1.04] text-night">{h.filmTitle}</h2>
             <p className="mt-5 text-ink/85">{h.filmBody}</p>
-            <Link href="/app/discover" className="mt-6 inline-flex items-center gap-1.5 text-signal hover:text-night">{h.filmCta} <ArrowRight className="size-4" aria-hidden /></Link>
+            <Link href="/app/journeys" className="mt-6 inline-flex items-center gap-1.5 text-signal hover:text-night">{h.filmCta} <ArrowRight className="size-4" aria-hidden /></Link>
           </Reveal>
           <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:col-span-8">
-            {themes.slice(0, 6).map((th, i) => (
+            {themes.slice(0, 10).map((th, i) => (
               <li key={th.id} className="w-40 shrink-0 snap-start sm:w-44">
-                <Link href="/app/discover" className="group block">
+                <Link href={`/app/journeys/${th.id}`} className="group block">
                   <Photo id={th.cover} alt="" className={cn("[&>div]:rounded-md", i % 2 ? "[&>div]:aspect-[9/16]" : "[&>div]:aspect-[9/15]")} imgClassName="transition-transform duration-700 group-hover:scale-105" sizes="176px" />
                   <p className="mt-2 font-serif text-base leading-snug text-night group-hover:text-signal">{th.title[locale]}</p>
                 </Link>

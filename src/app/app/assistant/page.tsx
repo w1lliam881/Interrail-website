@@ -7,7 +7,7 @@ import { ArrowRight, Info, Moon, Send, Sparkles, TrainFront } from "lucide-react
 import { useI18n } from "@/i18n/provider";
 import { countryNames, destinationById, type Tag } from "@/features/destinations/data";
 import { dName } from "@/features/destinations/util";
-import { suggestRoutes, type PlanPrefs, type Suggestion } from "@/features/route/candidates";
+import { buildSuggestion, suggestRoutes, type PlanPrefs, type Suggestion } from "@/features/route/candidates";
 import { tripActions, uid } from "@/features/trips/store";
 import { useHours } from "@/components/trips/route-insights";
 import { useReasons, SuggestionMap } from "@/components/planner/suggestion-view";
@@ -76,15 +76,17 @@ export default function AssistantDemoPage() {
     if (typing) return;
     setMsgs((x) => [...x, { id: uid(), role: "user", text: sc.prompt[locale] }]);
     const list = suggestRoutes(sc.prefs);
-    const s = list.find((x) => x.kind === "recommended") ?? list[0];
+    const s = list.find((x) => x.kind === "bestFit" || x.kind === "region") ?? list[0];
     if (!s) return;
-    reply({ id: uid(), role: "assistant", kind: "answer", scenario: sc, s, alt: list.find((x) => x.kind === "slower") });
+    reply({ id: uid(), role: "assistant", kind: "answer", scenario: sc, s, alt: list.find((x) => x.kind === "slow") });
   };
 
   const follow = (sc: Scenario, kind: Suggestion["kind"], label: string) => {
     if (typing) return;
     setMsgs((x) => [...x, { id: uid(), role: "user", text: label }]);
-    const s = suggestRoutes(sc.prefs).find((x) => x.kind === kind);
+    const prev = [...msgs].reverse().find((m) => m.role === "assistant" && m.scenario.id === sc.id) as Extract<Msg, { kind: "answer" }> | undefined;
+    const region = prev?.s.regionId;
+    const s = buildSuggestion(region ? { ...sc.prefs, regions: [region] } : sc.prefs, kind);
     if (s) reply({ id: uid(), role: "assistant", kind: "followup", scenario: sc, s, label });
   };
 
@@ -262,7 +264,7 @@ function Answer({ msg, onCreate, onFollow }: { msg: Extract<Msg, { role: "assist
         </button>
         {onFollow && (
           <>
-            <button onClick={() => onFollow("slower", a.askSlower)} className="rounded-full border border-line px-4 py-2.5 text-sm text-ink/90 hover:border-sand">{a.askSlower}</button>
+            <button onClick={() => onFollow("slow", a.askSlower)} className="rounded-full border border-line px-4 py-2.5 text-sm text-ink/90 hover:border-sand">{a.askSlower}</button>
             <button onClick={() => onFollow("morePlaces", a.askMore)} className="rounded-full border border-line px-4 py-2.5 text-sm text-ink/90 hover:border-sand">{a.askMore}</button>
           </>
         )}

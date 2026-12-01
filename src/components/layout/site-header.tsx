@@ -19,6 +19,7 @@ export function usePrimaryNav() {
   return [
     { href: "/", label: t.nav.home, match: (p: string) => p === "/" },
     { href: "/app/discover", label: t.nav.discover, match: (p: string) => p.startsWith("/app/discover") || p.startsWith("/app/place") },
+    { href: "/app/journeys", label: t.nav.journeys, match: (p: string) => p.startsWith("/app/journeys") },
     { href: "/app/trips/new", label: t.nav.plan, match: (p: string) => p === "/app/trips/new" },
     { href: "/app/trips", label: t.nav.trips, match: (p: string) => p.startsWith("/app/trips") && p !== "/app/trips/new" },
     { href: "/app/map", label: t.nav.map, match: (p: string) => p.startsWith("/app/map") },
