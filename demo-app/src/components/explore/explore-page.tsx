@@ -139,6 +139,22 @@ export function ExplorePage() {
   const shown = list.slice(0, limit);
   const fade = reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 }, transition: { duration: 0.25 } };
 
+  const controls = (
+    <>
+          <button onClick={() => setFiltersOpen(true)} className={cn("relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-sm", activeCount ? "text-signal" : "text-night hover:bg-surface")} aria-label={`${c.filters}${activeCount ? ` (${c.activeFilters(activeCount)})` : ""}`}>
+            <SlidersHorizontal className="size-4" aria-hidden /><span className="hidden md:inline">{c.filters}</span>
+            {activeCount > 0 && <span className="font-mono text-xs">{activeCount}</span>}
+          </button>
+          <div role="group" aria-label={c.viewLabel} className="flex shrink-0 rounded-md border border-line p-0.5">
+            {([["feed", Rows3], ["grid", LayoutGrid], ["map", MapIcon]] as const).map(([v, Icon]) => (
+              <button key={v} onClick={() => setView(v)} aria-pressed={view === v} aria-label={c.view[v]} className={cn("inline-flex h-8 items-center gap-1.5 rounded-sm px-2 text-sm transition-colors sm:px-2.5", view === v ? "bg-night text-deep" : "text-muted hover:text-night")}>
+                <Icon className="size-4" aria-hidden /><span className="hidden lg:inline">{c.view[v]}</span>
+              </button>
+            ))}
+          </div>
+    </>
+  );
+
   return (
     <div className="pb-16">
       {/* Masthead */}
@@ -166,7 +182,8 @@ export function ExplorePage() {
             <button onClick={() => setSurprise(true)} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-line px-3 text-sm text-night hover:border-night/50 sm:px-4">
               <Dices className="size-4" aria-hidden /><span className="hidden sm:inline">{c.surprise}</span>
             </button>
-            <Link href="/explore/wishlist" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-line px-3 text-sm text-night hover:border-night/50 sm:px-4" aria-label={c.wishlist}>
+            <div className="flex items-center gap-1 sm:hidden">{controls}</div>
+            <Link href="/explore/wishlist" className="hidden h-11 sm:inline-flex shrink-0 items-center gap-2 rounded-md border border-line px-3 text-sm text-night hover:border-night/50 sm:px-4" aria-label={c.wishlist}>
               <Bookmark className="size-4" aria-hidden /><span className="hidden lg:inline">{c.wishlist}</span>
             </Link>
           </div>
@@ -188,17 +205,7 @@ export function ExplorePage() {
               </button>
             ))}
           </nav>
-          <button onClick={() => setFiltersOpen(true)} className={cn("relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-sm", activeCount ? "text-signal" : "text-night hover:bg-surface")} aria-label={`${c.filters}${activeCount ? ` (${c.activeFilters(activeCount)})` : ""}`}>
-            <SlidersHorizontal className="size-4" aria-hidden /><span className="hidden md:inline">{c.filters}</span>
-            {activeCount > 0 && <span className="font-mono text-xs">{activeCount}</span>}
-          </button>
-          <div role="group" aria-label={c.viewLabel} className="flex shrink-0 rounded-md border border-line p-0.5">
-            {([["feed", Rows3], ["grid", LayoutGrid], ["map", MapIcon]] as const).map(([v, Icon]) => (
-              <button key={v} onClick={() => setView(v)} aria-pressed={view === v} aria-label={c.view[v]} className={cn("inline-flex h-8 items-center gap-1.5 rounded-sm px-2 text-sm transition-colors sm:px-2.5", view === v ? "bg-night text-deep" : "text-muted hover:text-night")}>
-                <Icon className="size-4" aria-hidden /><span className="hidden lg:inline">{c.view[v]}</span>
-              </button>
-            ))}
-          </div>
+          <div className="hidden items-center gap-3 sm:flex">{controls}</div>
         </div>
       </div>
 

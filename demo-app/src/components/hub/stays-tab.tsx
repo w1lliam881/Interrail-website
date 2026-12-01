@@ -79,8 +79,8 @@ export function StaysTab({ trip }: { trip: Trip | null }) {
             {win && <> · {c.nightsInTrip(win.nights)} · <span className={missing(current) ? "text-signal" : "text-forest-light"}>{missing(current) ? c.needsStay : c.hasStay}</span></>}
           </p>
         </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]" role="group" aria-label={c.type}>
+        <div className="flex min-w-0 max-w-full flex-wrap items-end gap-3">
+          <div className="flex min-w-0 max-w-full gap-1.5 overflow-x-auto [scrollbar-width:none]" role="group" aria-label={c.type}>
             <Chip active={type === "all"} onClick={() => setType("all")}>{c.all}</Chip>
             {(["hotel", "hostel", "apartment", "guesthouse"] as StayType[]).map((t) => (
               <Chip key={t} active={type === t} onClick={() => setType(t)}>{c.stayTypes[t]}</Chip>

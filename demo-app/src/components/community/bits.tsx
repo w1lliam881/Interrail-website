@@ -39,7 +39,7 @@ export function FollowButton({ userId, className, size = "sm" }: { userId: UserI
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 rounded-full border text-sm transition-colors",
         size === "md" ? "h-10 px-5" : "h-8 px-3",
-        on ? "border-line text-muted hover:border-night hover:text-night" : "border-rail bg-rail text-white hover:bg-rail-dark",
+        on ? "border-line text-muted hover:border-night hover:text-night" : "border-night/40 text-night hover:border-night hover:bg-surface",
         className,
       )}
     >

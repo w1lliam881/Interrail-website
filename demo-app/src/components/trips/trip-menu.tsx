@@ -42,15 +42,29 @@ export function TripMenu({ trip, light = false, className }: { trip: Trip; light
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={c.more}
-        className={cn("grid size-9 place-items-center rounded-full transition-colors", light ? "bg-deep/30 text-white backdrop-blur hover:bg-surface0" : "text-muted hover:bg-surface hover:text-night")}
+        className={cn("grid size-9 place-items-center rounded-full transition-colors", light ? "bg-shade/40 text-white backdrop-blur hover:bg-shade/60" : "text-muted hover:bg-surface hover:text-night")}
       >
         <MoreHorizontal className="size-5" aria-hidden />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-11 z-30 w-56 overflow-hidden rounded-md border border-line bg-paper py-1 shadow-lift" onClick={(e) => e.stopPropagation()}>
+        <div role="menu" className="absolute right-0 top-11 z-30 w-56 overflow-hidden rounded-sm border border-line bg-paper py-1 shadow-lift" onClick={(e) => e.stopPropagation()}>
           <button role="menuitem" className={item} onClick={(e) => { e.preventDefault(); const copy = tripActions.duplicate(trip.id, c.copySuffix); setOpen(false); if (copy) { toast(c.duplicated); router.push(`/trips/${copy.id}`); } }}>{c.duplicate}</button>
           <button role="menuitem" className={item} onClick={(e) => { e.preventDefault(); exportIcs(trip, locale); setOpen(false); }}>{c.exportIcs}</button>
           <button role="menuitem" className={item} onClick={(e) => { e.preventDefault(); exportJson(trip); setOpen(false); }}>{c.exportJson}</button>
+          <button
+            role="menuitem"
+            className={cn(item, "border-t border-line text-signal")}
+            onClick={(e) => {
+              e.preventDefault();
+              const snapshot = trip;
+              setOpen(false);
+              tripActions.remove(trip.id);
+              router.push("/trips");
+              toast(t.journey.tripDeleted, { actionLabel: t.journey.undo, action: () => tripActions.restore(snapshot) });
+            }}
+          >
+            {t.app.builder.deleteTrip}
+          </button>
         </div>
       )}
     </div>

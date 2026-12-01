@@ -28,7 +28,7 @@ export function PostDetail({ id }: { id: string }) {
   }, [all, post]);
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-4 pb-16 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="mx-auto w-full max-w-2xl lg:mx-0">
         <Link href="/community" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-night"><ArrowLeft className="size-4" aria-hidden /> {c.back}</Link>
         {!post ? (

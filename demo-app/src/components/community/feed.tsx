@@ -55,7 +55,7 @@ export function CommunityFeed() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="mx-auto w-full max-w-2xl lg:mx-0">
           <nav className="sticky top-16 z-20 -mx-4 border-b border-line bg-deep/95 px-4 backdrop-blur sm:mx-0 sm:px-0" aria-label={c.filtersLabel}>
             <ul className="flex gap-6 overflow-x-auto [scrollbar-width:none]">
