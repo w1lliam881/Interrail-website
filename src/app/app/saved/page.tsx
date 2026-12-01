@@ -39,7 +39,29 @@ export default function SavedPage() {
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-8">
       <h1 className="font-serif text-5xl text-night">{sp.title}</h1>
       <p className="mt-3 max-w-xl text-ink/80">{saved.length ? sp.body : sp.empty}</p>
-      {!saved.length && <Link href="/app/discover" className="mt-6 inline-flex rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-[#a93a25]">{t.nav.discover}</Link>}
+      {!saved.length && (
+        <>
+          <Link href="/app/discover" className="mt-6 inline-flex rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-[#a93a25]">{t.nav.discover}</Link>
+          {/* A useful empty state: a few well-connected places to start a shortlist with. */}
+          <section className="mt-14" aria-labelledby="start-h">
+            <h2 id="start-h" className="font-mono text-[11px] uppercase tracking-[0.16em] text-sand">{sp.startWith}</h2>
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+              {["lisbon", "ljubljana", "krakow", "bergen"].map((id) => destinationById[id]).filter(Boolean).map((d) => (
+                <li key={d.id} className="relative">
+                  <Link href={`/app/discover/${d.id}`} className="group block">
+                    <Photo id={d.id} alt="" className="[&>div]:aspect-[4/3] [&>div]:rounded-sm" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 50vw, 25vw" />
+                    <p className="mt-2 font-serif text-xl text-night group-hover:text-signal">{d.name[locale]}</p>
+                    <p className="text-xs text-muted">{d.country[locale]}</p>
+                  </Link>
+                  <button onClick={() => toggleSaved(d.id)} aria-label={`${t.guide.save} – ${d.name[locale]}`} className="absolute left-2 top-2 grid size-9 place-items-center rounded-full bg-deep/50 text-white backdrop-blur hover:bg-deep/70">
+                    <Bookmark className="size-4" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
 
       {picked.length >= 2 && (
         <section className="mt-10 overflow-x-auto rounded-lg border border-line bg-paper p-5" aria-labelledby="cmp">

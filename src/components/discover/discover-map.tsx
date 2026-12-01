@@ -21,6 +21,7 @@ const TAGS: Tag[] = ["mountains", "coast", "nature", "scenic", "city", "culture"
 
 /** Explore every destination on a calm map. Saved places and places in your trip are highlighted. */
 export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean; showTrip?: boolean } = {}) {
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const { t, locale } = useI18n();
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
@@ -56,7 +57,11 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
       map.addControl(new maplibre.AttributionControl({ compact: true }), "bottom-right");
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
       mapRef.current = map;
+      let loaded = false;
+      map.on("error", () => { if (!loaded) setStatus("failed"); });
       map.on("load", () => {
+        loaded = true;
+        setStatus("ready");
         el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
         applyMapTheme(map, locale, { corridors: true });
         map.addSource("trip", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -115,13 +120,18 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
     <div className="relative">
       <div className="flex flex-wrap gap-1.5">
         {[null, ...TAGS].map((tg) => (
-          <button key={tg ?? "all"} onClick={() => setTag(tg)} aria-pressed={tag === tg} className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", tag === tg ? "bg-night text-deep" : "text-ink hover:bg-deep/5")}>
+          <button key={tg ?? "all"} onClick={() => setTag(tg)} aria-pressed={tag === tg} className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", tag === tg ? "bg-night text-deep" : "text-ink hover:bg-paper hover:text-night")}>
             {tg ? t.tags[tg] : t.app.picker.all}
           </button>
         ))}
       </div>
       <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[#0E2433]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
         <div ref={el} className="h-full w-full" role="region" aria-label={t.discover.mapTitle} />
+        {status !== "ready" && (
+          <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#0E2433]", status === "loading" && "animate-pulse")} aria-live="polite">
+            <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#8fa3b1]">{status === "failed" ? t.mapUi.failedDiscover : t.mapUi.loading}</p>
+          </div>
+        )}
         <MapLegend showTrip={showTrip} />
         <AnimatePresence>
           {d && (
@@ -165,9 +175,13 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
 export function MapLegend({ showTrip }: { showTrip?: boolean }) {
   const { t } = useI18n();
   const l = t.legend;
+  // Collapsed by default on small screens, where an open legend would cover most of the map.
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(window.matchMedia("(min-width: 768px)").matches), []);
   return (
-    <div className="pointer-events-none absolute left-3 top-3 w-56 rounded-md border border-line bg-deep/90 p-3 text-xs text-ink shadow-soft backdrop-blur">
-      <p className="meta mb-2 text-muted">{l.title}</p>
+    <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="absolute left-3 top-3 w-56 max-w-[calc(100%-4.5rem)] rounded-md border border-line bg-deep/90 p-3 text-xs text-ink shadow-soft backdrop-blur">
+      <summary className="meta cursor-pointer list-none text-muted">{l.title} {open ? "▴" : "▾"}</summary>
+      <div className="mt-2">
       <ul className="space-y-1.5">
         <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-signal shadow-[0_0_6px_#e2714a]" aria-hidden /> {l.corridors}</li>
         <li className="flex items-center gap-2"><span className="h-px w-6 bg-[#4f6b80]" aria-hidden /> {l.network}</li>
@@ -179,6 +193,7 @@ export function MapLegend({ showTrip }: { showTrip?: boolean }) {
         <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-sand" aria-hidden /> {t.discover.legendSaved}</li>
       </ul>
       <p className="mt-2 text-[10px] leading-snug text-muted">{l.note}</p>
-    </div>
+      </div>
+    </details>
   );
 }

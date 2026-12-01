@@ -42,7 +42,7 @@ export function TripMenu({ trip, light = false, className }: { trip: Trip; light
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={c.more}
-        className={cn("grid size-9 place-items-center rounded-full transition-colors", light ? "bg-deep/30 text-white backdrop-blur hover:bg-deep/50" : "text-muted hover:bg-deep/5 hover:text-night")}
+        className={cn("grid size-9 place-items-center rounded-full transition-colors", light ? "bg-deep/30 text-white backdrop-blur hover:bg-surface0" : "text-muted hover:bg-surface hover:text-night")}
       >
         <MoreHorizontal className="size-5" aria-hidden />
       </button>

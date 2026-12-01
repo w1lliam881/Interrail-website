@@ -117,7 +117,7 @@ export function ImprovePanel({
           >
             <div className="flex items-start justify-between gap-4">
               <h2 className="font-serif text-3xl text-night">{e.panelTitle}</h2>
-              <button onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-deep/5" aria-label={t.a11y.close}>
+              <button onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-surface" aria-label={t.a11y.close}>
                 <X className="size-4" />
               </button>
             </div>

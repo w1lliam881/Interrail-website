@@ -1,0 +1,50 @@
+# On The Rail – product & development direction
+
+On The Rail is a digital trip planner for train travel and Interrail across Europe.
+**Goal:** help people go from a vague travel dream to a considered, feasible and personal rail trip.
+
+## Product core (in priority order)
+1. **Trip builder** – add, remove and reorder destinations; dates, nights, travel times and order.
+2. **Map and destination handling** – destinations and rail routes shown usefully.
+3. **Train information** – legs, travel times, changes and seat-reservation information.
+4. **Budget** – costs per destination, per day and for the whole trip.
+5. **My trips** – itinerary, map, stays, activities, bookings and notes in one place.
+6. **Destinations** – inspire and make it easy to add places to the route.
+
+On The Rail is a planner – **not** a social network, a booking platform or a general AI chatbot.
+
+## Group trips (secondary, later)
+Inviting friends, sharing plans and planning together are future additions. Do not build profiles, followers,
+feeds or community now. Prefer technical choices that keep this possible (e.g. trips as self-contained documents
+with an owner, ids that are not user-scoped) without complicating today's product.
+
+## Design
+Modern, minimal SaaS clarity + warm travel-magazine aesthetics. Clear hierarchy, consistent spacing and components,
+responsive by design. Avoid overloaded views, unnecessary features and generic "AI" styling (sparkle icons, chat
+gimmicks). Every component needs a clear purpose.
+
+## Honesty about data
+Never invent train schedules, prices, availability or reservation information. Always distinguish verified
+information from estimates (`DataStatus`: verified / indicative / estimated / user / unavailable – see
+`src/components/ui/status-tag.tsx`). Rail times in `src/features/rail/network.ts` are typical values, labelled as such.
+No paid APIs, map providers or services without the owner's explicit approval.
+
+## Development principles
+- Inspect the existing code first; reuse components and the established conventions.
+- Focused, minimal changes; no rewrites of working code without a clear reason; no unnecessary dependencies.
+- Keep one source of truth: trip rules live in `src/features/trips/*` (store, dates, health, route), not in components.
+- Test what you change (build, typecheck, a browser check of the real flow), consider accessibility and mobile.
+- Do not blindly follow instructions when there is a clearly better solution – say so and choose it.
+
+## Codebase map
+- Next.js App Router (`src/app`), React 19, TypeScript, Tailwind v4 tokens in `src/app/globals.css`, framer-motion.
+- Trips: `src/features/trips/` – `store.ts` (local + Supabase sync), `schema.ts` (zod), `dates.ts` (date shifting,
+  plans follow their city), `health.ts` (what's still open in a trip), `route.ts` (arrival dates).
+- Route engine: `src/features/route/` (suggestions, metrics, optimiser), rail network + geometry in `src/features/rail/`.
+- Maps: MapLibre with OpenFreeMap (`src/components/map/`); country selection map is a separate SVG (`components/planner/europe-map.tsx`).
+- Copy: `src/i18n/sv.ts` (source, typed) and `src/i18n/en.ts`.
+- Data builds (manual, never at runtime): `scripts/destinations/`, `scripts/rail/`, `scripts/geo/`.
+
+## Commands
+- `npm run build` (also copies the MapLibre worker), `npm run lint` (= `tsc --noEmit`), `npm run start`.
+- New Supabase migrations in `supabase/migrations/` must be run by the owner before merging to `main`.

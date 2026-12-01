@@ -7,6 +7,8 @@ import { dName } from "@/features/destinations/util";
 import type { Destination } from "@/features/destinations/data";
 import { useDestinationDetails } from "@/features/destinations/use-details";
 import { buildDays } from "@/features/trips/itinerary";
+import { tripHealth } from "@/features/trips/health";
+import { destinationById } from "@/features/destinations/data";
 import { tripActions } from "@/features/trips/store";
 import type { RoutePoint } from "@/features/trips/route";
 import type { Stay, Trip } from "@/features/trips/schema";
@@ -112,6 +114,7 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
           </section>
         );
       })}
+      <Orphans trip={trip} route={route} />
     </div>
   );
 }
@@ -119,7 +122,8 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
 const field = "mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-night outline-none focus:border-night";
 
 function StayBlock({ trip, dest, checkIn, checkOut }: { trip: Trip; dest: Destination; checkIn: string; checkOut: string }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const fd = (d: string) => formatDate(d, locale, { day: "numeric", month: "short" });
   const it = t.itinerary;
   const [adding, setAdding] = useState(false);
   const stays = trip.stays.filter((s) => s.destinationId === dest.id);
@@ -131,9 +135,25 @@ function StayBlock({ trip, dest, checkIn, checkOut }: { trip: Trip; dest: Destin
         <div key={s.id} className="group mt-2 flex items-start justify-between gap-3 text-sm">
           <div>
             <p className="text-night">{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-4 hover:decoration-signal">{s.name}</a> : s.name}</p>
-            <p className="text-xs text-muted">{it.kinds[s.kind]} · {it.statuses[s.bookingStatus]}{s.checkIn && ` · ${s.checkIn} → ${s.checkOut}`}</p>
+            <p className="text-xs text-muted">{it.kinds[s.kind]} · {it.statuses[s.bookingStatus]}{s.checkIn && ` · ${fd(s.checkIn)} → ${s.checkOut ? fd(s.checkOut) : "?"}`}</p>
+            {s.checkIn && s.bookingStatus !== "cancelled" && (s.checkIn !== checkIn || (s.checkOut && s.checkOut !== checkOut)) && (
+              <p className="mt-1 text-xs text-signal" role="status">
+                {it.stayMismatch(fd(checkIn), fd(checkOut))}{" "}
+                {s.bookingStatus === "booked" ? it.stayBookedCheck : (
+                  <button onClick={() => tripActions.saveStay(trip.id, { ...s, checkIn, checkOut })} className="font-medium text-night underline decoration-signal underline-offset-4">{it.useDates}</button>
+                )}
+              </p>
+            )}
           </div>
-          <button onClick={() => tripActions.setStays(trip.id, trip.stays.filter((x) => x.id !== s.id))} className="text-muted hover:text-signal" aria-label={`${t.app.builder.remove} – ${s.name}`}><X className="size-3.5" aria-hidden /></button>
+          <button
+            onClick={() => {
+              const before = trip.stays;
+              tripActions.setStays(trip.id, trip.stays.filter((x) => x.id !== s.id));
+              toast(it.stayRemoved(s.name), { actionLabel: t.journey.undo, action: () => tripActions.setStays(trip.id, before) });
+            }}
+            className="text-muted hover:text-signal"
+            aria-label={`${t.app.builder.remove} – ${s.name}`}
+          ><X className="size-3.5" aria-hidden /></button>
         </div>
       ))}
       {adding ? (
@@ -277,3 +297,44 @@ function StopNotes({ tripId, stopId, initial, label, placeholder }: { tripId: st
   );
 }
 export { wikiUrl };
+
+/** Plans and stays that lost their place in the route – shown, never silently dropped. */
+function Orphans({ trip, route }: { trip: Trip; route: RoutePoint[] }) {
+  const { t, locale } = useI18n();
+  const o = t.orphans;
+  const { orphanPlans, orphanStays } = useMemo(() => tripHealth(trip), [trip]);
+  if (!orphanPlans.length && !orphanStays.length) return null;
+  const firstDay = (id: string) => route.find((p) => p.stopId && p.destination.id === id)?.arrival;
+  const name = (id: string) => (destinationById[id] ? dName(destinationById[id], locale) : id);
+  const readd = (id: string) => { tripActions.addStop(trip.id, id); toast(t.journey.added(name(id))); };
+  return (
+    <section className="rounded-md border border-signal/40 p-4" aria-labelledby="orphans-h">
+      <h3 id="orphans-h" className="font-serif text-2xl text-night">{o.title}</h3>
+      <p className="mt-1 text-sm text-ink/75">{o.body}</p>
+      <ul className="mt-4 divide-y divide-line">
+        {orphanPlans.map((a) => {
+          const day = firstDay(a.destinationId);
+          return (
+            <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm">
+              <span className="flex-1 text-ink"><span className="text-night">{a.title}</span> <span className="text-muted">· {name(a.destinationId)}{a.date && ` · ${formatDate(a.date, locale, { day: "numeric", month: "short" })}`}</span></span>
+              {day ? (
+                <button onClick={() => tripActions.saveActivity(trip.id, { ...a, date: day })} className="text-night underline decoration-line underline-offset-4 hover:decoration-signal">{o.moveTo(formatDate(day, locale, { day: "numeric", month: "short" }))}</button>
+              ) : (
+                <button onClick={() => readd(a.destinationId)} className="text-night underline decoration-line underline-offset-4 hover:decoration-signal">{o.readd(name(a.destinationId))}</button>
+              )}
+              <button onClick={() => tripActions.setActivities(trip.id, trip.activities.filter((x) => x.id !== a.id))} className="text-muted hover:text-signal">{o.remove}</button>
+            </li>
+          );
+        })}
+        {orphanStays.map((st) => (
+          <li key={st.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm">
+            <BedDouble className="size-4 text-muted" aria-hidden />
+            <span className="flex-1 text-ink"><span className="text-night">{st.name}</span> <span className="text-muted">· {name(st.destinationId)}</span></span>
+            <button onClick={() => readd(st.destinationId)} className="text-night underline decoration-line underline-offset-4 hover:decoration-signal">{o.readd(name(st.destinationId))}</button>
+            <button onClick={() => tripActions.setStays(trip.id, trip.stays.filter((x) => x.id !== st.id))} className="text-muted hover:text-signal">{o.remove}</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

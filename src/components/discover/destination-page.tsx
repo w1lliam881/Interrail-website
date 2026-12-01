@@ -68,7 +68,7 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/30 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-between px-4 pb-12 pt-6 sm:px-8 md:pb-16">
           <div className="flex items-center justify-between">
-            <Link href="/app/discover" className="inline-flex items-center gap-1.5 text-sm text-white/85 hover:text-white">
+            <Link href="/app/discover" className="inline-flex items-center gap-1.5 rounded-full bg-deep/40 px-3.5 py-2 text-sm text-white backdrop-blur hover:bg-deep/60">
               <ArrowLeft className="size-4" aria-hidden /> {dc.back}
             </Link>
             <button onClick={() => toggleSaved(id)} aria-pressed={isSaved} className="inline-flex items-center gap-1.5 rounded-full bg-deep/40 px-3.5 py-2 text-sm backdrop-blur hover:bg-deep/60">

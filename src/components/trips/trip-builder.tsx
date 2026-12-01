@@ -11,6 +11,7 @@ import { destinationById } from "@/features/destinations/data";
 import { dName } from "@/features/destinations/util";
 import { tripActions, useTrip } from "@/features/trips/store";
 import { buildRoute, tripEndDate, type RoutePoint } from "@/features/trips/route";
+import { daysBetween, planShift } from "@/features/trips/dates";
 import type { Stop, Trip } from "@/features/trips/schema";
 import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
@@ -27,19 +28,20 @@ import { BudgetView } from "./budget-view";
 import { BookingsView } from "./bookings-view";
 import { SavedRoutes } from "./saved-routes";
 import { TripMenu } from "./trip-menu";
+import { TripChecklist } from "./trip-checklist";
 import { edges } from "@/features/rail/network";
+import { edgeLine } from "@/features/rail/geometry";
 import { validateRoute } from "@/features/route/candidates";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { CalendarDays, Clock } from "lucide-react";
 import { evaluate } from "@/features/rail/engine";
-import { Sparkles } from "lucide-react";
+import { ArrowDownUp } from "lucide-react";
 
 const networkLines = edges.flatMap((e) => {
-  const a = destinationById[e.a], b = destinationById[e.b];
-  if (!a || !b) return [];
-  const line = { from: [a.lon, a.lat] as [number, number], to: [b.lon, b.lat] as [number, number] };
-  // Every corridor has day trains; corridors with a known night train get an extra night line.
-  return e.night ? [{ ...line, night: false }, { ...line, night: true }] : [{ ...line, night: false }];
+  const { coords } = edgeLine(e);
+  if (coords.length < 2) return [];
+  // Drawn along the (generalised) rail network, like the route. Corridors with a known night train get a night line too.
+  return e.night ? [{ coords, night: false }, { coords, night: true }] : [{ coords, night: false }];
 });
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
@@ -69,6 +71,7 @@ function Journey({ trip }: { trip: Trip }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [improveOpen, setImproveOpen] = useState(false);
   const rowRefs = useRef(new Map<number, HTMLElement>());
+  const tabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setOrder(trip.stops), [trip.stops]);
 
@@ -115,6 +118,7 @@ function Journey({ trip }: { trip: Trip }) {
     toast(j.removed(name), { actionLabel: j.undo, action: () => tripActions.reorderStops(trip.id, before) });
   };
 
+  const [announce, setAnnounce] = useState("");
   const move = (i: number, dir: -1 | 1) => {
     const k = i + dir;
     if (k < 0 || k >= order.length) return;
@@ -122,6 +126,8 @@ function Journey({ trip }: { trip: Trip }) {
     [next[i], next[k]] = [next[k], next[i]];
     setOrder(next);
     tripActions.reorderStops(trip.id, next);
+    setAnnounce(j.moved(dName(destinationById[next[k].destinationId], locale), k + 1));
+    if (selected === i + 1) setSelected(k + 1);
   };
 
   const deleteTrip = () => {
@@ -134,7 +140,7 @@ function Journey({ trip }: { trip: Trip }) {
   return (
     <div className="lg:grid lg:grid-cols-[minmax(26rem,34rem)_1fr]">
       {/* Map – the journey, always in view */}
-      <div className={cn("sticky top-16 z-10 border-b border-line transition-[height] duration-500 lg:order-2 lg:h-[calc(100svh-4rem)] lg:border-b-0 lg:border-l", bigMap ? "h-[72svh]" : mode === "budget" || mode === "bookings" ? "h-[20svh]" : "h-[36svh]")}>
+      <div className={cn("sticky top-16 z-20 border-b border-line transition-[height] duration-500 lg:order-2 lg:h-[calc(100svh-4rem)] lg:border-b-0 lg:border-l", bigMap ? "h-[72svh]" : mode === "budget" || mode === "bookings" ? "h-[20svh]" : "h-[36svh]")}>
         <TripMap
           locale={locale}
           points={mapPoints}
@@ -142,8 +148,10 @@ function Journey({ trip }: { trip: Trip }) {
           focus={selected}
           onSelect={select}
           ariaLabel={trip.name}
-          approxLabel={t.story.approx}
-          legGeometry={metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))}
+          legend={t.mapUi.legend}
+          fitLabel={t.mapUi.fit}
+          messages={t.mapUi}
+          legGeometry={metrics.legs.map((l) => ({ coords: l.geometry, kind: trip.trainDetails.some((d) => d.fromId === l.from && d.toId === l.to) ? "user" : l.status }))}
           network={networkLines}
           showNetwork={net}
           className="h-full w-full"
@@ -161,7 +169,7 @@ function Journey({ trip }: { trip: Trip }) {
               key={k}
               onClick={() => setNet((n) => ({ ...n, [k]: !n[k] }))}
               aria-pressed={net[k]}
-              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors", net[k] ? "bg-night text-deep" : "text-ink hover:bg-deep/5")}
+              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors", net[k] ? "bg-night text-deep" : "text-ink hover:bg-surface")}
             >
               <span className={cn("h-0.5 w-4", k === "day" ? "bg-sand" : "border-t-2 border-dashed border-forest-light bg-transparent")} aria-hidden />
               {t.train.network[k]}
@@ -206,8 +214,15 @@ function Journey({ trip }: { trip: Trip }) {
                   submitLabel={t.app.form.save}
                   onCancel={() => setEditing(false)}
                   onSubmit={(v) => {
+                    const days = v.startDate !== trip.startDate ? daysBetween(trip.startDate, v.startDate) : 0;
                     tripActions.update(trip.id, v);
                     setEditing(false);
+                    if (!days) return toast(j.saved);
+                    const { patch, moved, booked } = planShift(trip, days);
+                    // Offer – never force – to move the user's own dated plans along with the trip.
+                    if (moved > 0) toast(j.datesMoved(days, moved, booked), { actionLabel: j.moveToo, action: () => tripActions.update(trip.id, patch) });
+                    else if (booked > 0) toast(j.checkBooked(booked));
+                    else toast(j.saved);
                   }}
                 />
               </div>
@@ -216,7 +231,7 @@ function Journey({ trip }: { trip: Trip }) {
         </AnimatePresence>
 
         {/* Mode switch */}
-        <div className="mt-8 flex overflow-x-auto border-b border-line" role="tablist">
+        <div ref={tabsRef} className="mt-8 flex scroll-mt-24 overflow-x-auto border-b border-line" role="tablist">
           {(["route", "days", "budget", "bookings"] as const).map((m) => (
             <button
               key={m}
@@ -233,6 +248,7 @@ function Journey({ trip }: { trip: Trip }) {
 
         {mode === "route" ? (
           <section className="mt-6" aria-label={j.modeRoute}>
+            <TripChecklist trip={trip} onGo={(tab) => { setMode(tab); if (tab !== "route") tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
             {issues.length > 0 && (
               <ul className="mb-5 space-y-1 rounded-md border border-sand/60 bg-sand/10 p-3 text-sm text-ink" role="status">
                 {issues.map((x) => <li key={x}>{t.checks[x]}</li>)}
@@ -240,10 +256,10 @@ function Journey({ trip }: { trip: Trip }) {
             )}
             {order.length > 0 && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
-                <p className="max-w-[16rem] text-xs text-muted">{t.engine.legend}{metrics.longDays > 0 && <span className="text-signal"> · {t.engine.longDays(metrics.longDays)}</span>}</p>
+                <p className="max-w-[16rem] text-xs text-muted">{t.engine.legend}</p>
                 {order.length >= 2 && (
                   <button onClick={() => setImproveOpen(true)} className="inline-flex items-center gap-1.5 rounded-full border border-night/20 px-3.5 py-1.5 text-sm font-medium text-night transition-colors hover:border-night">
-                    <Sparkles className="size-3.5 text-signal" aria-hidden /> {t.engine.improve}
+                    <ArrowDownUp className="size-3.5 text-signal" aria-hidden /> {t.engine.improve}
                   </button>
                 )}
               </div>
@@ -258,6 +274,7 @@ function Journey({ trip }: { trip: Trip }) {
               dot="origin"
             />
             {order.length === 0 && <p className="py-6 pl-10 text-ink/70">{t.app.builder.empty}</p>}
+            <p className="sr-only" aria-live="polite">{announce}</p>
             <Reorder.Group axis="y" values={order} onReorder={setOrder} as="ol">
               <AnimatePresence initial={false}>
                 {order.map((s, i) => (
@@ -348,7 +365,7 @@ function RouteRow({ point, label, sub, selected, onSelect, refCb }: {
   if (!point) return null;
   return (
     <div ref={refCb} className="relative">
-      <span className="absolute bottom-0 left-[8px] top-1/2 w-0.5 bg-deep/80" aria-hidden />
+      <span className="absolute bottom-0 left-[8px] top-1/2 w-0.5 bg-line" aria-hidden />
       <button onClick={onSelect} className={cn("relative flex w-full items-center gap-4 rounded-sm py-3 pl-1 text-left transition-colors", selected && "bg-paper")}>
         <span className="relative z-10 size-3.5 shrink-0 rounded-full border-[3px] border-night bg-bg" aria-hidden />
         <span>
@@ -390,46 +407,47 @@ function StopRow({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -24, transition: { duration: 0.2 } }}
+      layout="position"
       className="group relative list-none"
     >
-      <span className="absolute bottom-0 left-[8px] top-0 w-0.5 bg-deep/80" aria-hidden />
+      <span className="absolute bottom-0 left-[8px] top-0 w-0.5 bg-line" aria-hidden />
       <TravelCard trip={trip} from={prevId} to={stop.destinationId} date={point.arrival} />
-      <div className={cn("relative flex items-center gap-3 rounded-sm py-3 pl-1 pr-1 transition-colors sm:gap-4", selected ? "bg-paper" : "hover:bg-paper/60")}>
-        <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white transition-colors", selected ? "bg-rail" : "bg-night")} aria-hidden>
+      <div className={cn("relative grid grid-cols-[18px_1fr] items-center gap-x-3 gap-y-2 rounded-sm py-3 pl-1 pr-1 transition-colors sm:flex sm:gap-4 lg:grid lg:gap-x-3", selected ? "bg-paper" : "hover:bg-paper/60")}>
+        <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold transition-colors", selected ? "bg-rail text-white" : "bg-night text-deep")} aria-hidden>
           {index + 1}
         </span>
-        <button onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-3 text-left sm:gap-4">
+        <button onClick={onSelect} aria-pressed={selected} className="flex min-w-0 flex-1 items-center gap-3 text-left sm:gap-4">
           <Photo id={d.id} alt="" className="size-12 shrink-0 sm:size-14 [&>div]:rounded-sm" sizes="56px" />
           <span className="min-w-0">
-            <span className="block font-serif text-xl leading-tight text-night [overflow-wrap:anywhere] sm:text-2xl">{name}</span>
+            <span className="block font-serif text-xl leading-tight text-night [overflow-wrap:break-word] sm:text-2xl">{name}</span>
             <span className="block text-sm text-muted">{dates}</span>
           </span>
         </button>
-        <div className="flex items-center" role="group" aria-label={t.story.nights(stop.nights)}>
-          <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-deep/5 hover:text-night disabled:opacity-30" disabled={stop.nights <= 0} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights - 1 })} aria-label={`${b.nightsLess} – ${name}`}>
-            <Minus className="size-3.5" aria-hidden />
-          </button>
-          <span className="w-[4.25rem] whitespace-nowrap text-center text-sm text-ink" aria-live="polite">{t.story.nights(stop.nights)}</span>
-          <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-deep/5 hover:text-night disabled:opacity-30" disabled={stop.nights >= 30} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights + 1 })} aria-label={`${b.nightsMore} – ${name}`}>
-            <Plus className="size-3.5" aria-hidden />
-          </button>
-        </div>
-        {/* Secondary controls: visible on hover/focus (always on touch screens) */}
-        <div className="flex items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
-          <button onPointerDown={(e) => controls.start(e)} className="hidden cursor-grab touch-none p-1 text-muted hover:text-night active:cursor-grabbing sm:block" aria-label={b.drag}>
-            <GripVertical className="size-4" aria-hidden />
-          </button>
-          <div className="flex flex-col">
-            <button className="text-muted hover:text-night disabled:opacity-20" disabled={index === 0} onClick={() => onMove(-1)} aria-label={`${b.moveUp} – ${name}`}>
-              <ArrowUp className="size-3.5" aria-hidden />
+        <div className="col-start-2 flex items-center justify-between gap-2 sm:contents lg:flex">
+          <div className="flex items-center rounded-full border border-line sm:border-0 lg:border" role="group" aria-label={t.story.nights(stop.nights)}>
+            <button className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-night disabled:opacity-30 sm:size-8" disabled={stop.nights <= 0} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights - 1 })} aria-label={`${b.nightsLess} – ${name}`}>
+              <Minus className="size-3.5" aria-hidden />
             </button>
-            <button className="text-muted hover:text-night disabled:opacity-20" disabled={index === count - 1} onClick={() => onMove(1)} aria-label={`${b.moveDown} – ${name}`}>
-              <ArrowDown className="size-3.5" aria-hidden />
+            <span className="w-[4.5rem] whitespace-nowrap text-center text-sm tabular-nums text-ink" aria-live="polite">{t.story.nights(stop.nights)}</span>
+            <button className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-night disabled:opacity-30 sm:size-8" disabled={stop.nights >= 30} onClick={() => tripActions.updateStop(tripId, stop.id, { nights: stop.nights + 1 })} aria-label={`${b.nightsMore} – ${name}`}>
+              <Plus className="size-3.5" aria-hidden />
             </button>
           </div>
-          <button className="p-1 text-muted hover:text-signal" onClick={onRemove} aria-label={`${b.remove} – ${name}`}>
-            <X className="size-4" aria-hidden />
-          </button>
+          {/* Secondary controls: visible on hover/focus (always on touch screens) */}
+          <div className="flex items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
+            <button onPointerDown={(e) => controls.start(e)} className="hidden cursor-grab touch-none p-1 text-muted hover:text-night active:cursor-grabbing sm:block" aria-label={b.drag}>
+              <GripVertical className="size-4" aria-hidden />
+            </button>
+            <button className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-night disabled:opacity-20 sm:size-7" disabled={index === 0} onClick={() => onMove(-1)} aria-label={`${b.moveUp} – ${name}`}>
+              <ArrowUp className="size-4 sm:size-3.5" aria-hidden />
+            </button>
+            <button className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-night disabled:opacity-20 sm:size-7" disabled={index === count - 1} onClick={() => onMove(1)} aria-label={`${b.moveDown} – ${name}`}>
+              <ArrowDown className="size-4 sm:size-3.5" aria-hidden />
+            </button>
+            <button className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-signal sm:size-7" onClick={onRemove} aria-label={`${b.remove} – ${name}`}>
+              <X className="size-4" aria-hidden />
+            </button>
+          </div>
         </div>
       </div>
     </Reorder.Item>

@@ -55,9 +55,9 @@ export function JourneyDetail({ id }: { id: string }) {
         <Photo id={journey.cover} alt={journey.title[locale]} priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} />
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/45 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-12 sm:px-8 md:pb-16">
-          <Link href="/app/journeys" className="mb-auto mt-6 inline-flex items-center gap-1.5 self-start text-sm text-white/80 hover:text-white"><ArrowLeft className="size-4" aria-hidden /> {j.back}</Link>
+          <Link href="/app/journeys" className="mb-auto mt-6 inline-flex items-center gap-1.5 self-start rounded-full bg-deep/40 px-3.5 py-2 text-sm text-white backdrop-blur hover:bg-deep/60"><ArrowLeft className="size-4" aria-hidden /> {j.back}</Link>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-sand">{f.countries.map((c) => countryNames[c][locale]).join(" · ")}</p>
-          <h1 className="mt-3 max-w-4xl font-serif text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.95]">{journey.title[locale]}</h1>
+          <h1 className="mt-3 max-w-4xl font-serif text-[clamp(2.2rem,7vw,5.5rem)] leading-[0.95] [overflow-wrap:break-word]">{journey.title[locale]}</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/85">{journey.intro[locale]}</p>
         </div>
       </header>
@@ -117,7 +117,7 @@ export function JourneyDetail({ id }: { id: string }) {
 
           <div className="lg:col-span-7">
             <div className="h-[56svh] min-h-[360px] overflow-hidden rounded-md border border-line lg:sticky lg:top-32">
-              <TripMap locale={locale} points={pts} legs={legs} legGeometry={f.metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))} ariaLabel={j.mapLabel(journey.title[locale])} approxLabel={t.story.approx} className="h-full w-full" />
+              <TripMap locale={locale} points={pts} legs={legs} legGeometry={f.metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))} ariaLabel={j.mapLabel(journey.title[locale])} legend={t.mapUi.legend} fitLabel={t.mapUi.fit} messages={t.mapUi} className="h-full w-full" />
             </div>
           </div>
         </div>

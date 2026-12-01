@@ -87,7 +87,7 @@ export function HeroSlideshow({ slides, labels }: { slides: Slide[]; labels: { p
       <div className="absolute inset-x-0 bottom-6 z-10 sm:bottom-8">
         <div className="mx-auto flex max-w-7xl flex-col-reverse items-start gap-1 px-4 sm:px-8 md:flex-row md:items-end md:justify-between md:gap-6">
           <div className="flex items-center gap-3 text-white">
-            <span className="meta tabular-nums text-white/80" aria-live="polite">{index + 1} / {slides.length}</span>
+            <span className="meta whitespace-nowrap tabular-nums text-white/80" aria-live="polite">{index + 1} / {slides.length}</span>
             <button onClick={() => go((index - 1 + slides.length) % slides.length)} aria-label={labels.prev} className="grid size-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white">
               <ChevronLeft className="size-4" aria-hidden />
             </button>
