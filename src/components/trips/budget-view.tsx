@@ -48,7 +48,7 @@ export function BudgetView({ trip }: { trip: Trip }) {
       {trip.budget > 0 ? (
         <div>
           <p className="font-serif text-4xl text-night">{money(paid + planned)}</p>
-          <p className="mt-1 text-sm text-muted">{b.of(money(paid + planned), money(trip.budget))}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">{b.of(money(paid + planned), money(trip.budget))} <BudgetInline trip={trip} compact /></p>
           <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-line" role="img" aria-label={b.of(money(paid + planned), money(trip.budget))}>
             <motion.span className="bg-night" initial={{ width: 0 }} animate={{ width: `${(paid / scale) * 100}%` }} transition={{ duration: 0.6 }} />
             <motion.span className="bg-[repeating-linear-gradient(45deg,#6b8ca6_0_4px,#36576b_4px_8px)]" initial={{ width: 0 }} animate={{ width: `${(planned / scale) * 100}%` }} transition={{ duration: 0.6, delay: 0.1 }} />
@@ -60,7 +60,11 @@ export function BudgetView({ trip }: { trip: Trip }) {
           </dl>
         </div>
       ) : (
-        <p className="text-ink/75">{b.noBudget}</p>
+        <div>
+          {paid + planned > 0 && <p className="mb-3 font-serif text-4xl text-night">{money(paid + planned)}</p>}
+          <p className="text-ink/75">{b.noBudgetInline}</p>
+          <BudgetInline trip={trip} />
+        </div>
       )}
 
       {byCat.length > 0 && (
@@ -159,6 +163,38 @@ function ExpenseForm({ trip, onDone }: { trip: Trip; onDone: () => void }) {
         <Button type="submit" size="sm">{b.save}</Button>
         <Button type="button" size="sm" variant="ghost" onClick={onDone}>{b.cancel}</Button>
       </div>
+    </form>
+  );
+}
+
+/** Set or change the trip budget right where it matters – no detour via the trip settings. */
+function BudgetInline({ trip, compact = false }: { trip: Trip; compact?: boolean }) {
+  const { t } = useI18n();
+  const b = t.budget;
+  const [open, setOpen] = useState(!compact);
+  const [value, setValue] = useState(trip.budget ? String(trip.budget) : "");
+  const n = Number(value.replace(/\s/g, "").replace(",", "."));
+  const valid = value.trim() !== "" && Number.isFinite(n) && n >= 0 && n <= 10_000_000;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="text-night underline decoration-line underline-offset-4 hover:decoration-signal">{b.changeBudget}</button>;
+  return (
+    <form
+      className={cn("flex flex-wrap items-end gap-2", compact ? "mt-2 w-full" : "mt-3")}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!valid) return;
+        tripActions.update(trip.id, { budget: Math.round(n) });
+        toast(b.budgetSaved);
+        if (compact) setOpen(false);
+      }}
+    >
+      <label className="text-sm text-muted">{b.budgetLabel}
+        <span className="mt-1 flex items-center rounded-md border border-line bg-surface focus-within:border-night">
+          <input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} aria-invalid={value !== "" && !valid} className="w-32 bg-transparent px-3 py-2 text-night outline-none" />
+          <span className="pr-3 text-sm text-muted">{trip.currency}</span>
+        </span>
+      </label>
+      <Button type="submit" variant="signal" disabled={!valid}>{b.saveBudget}</Button>
+      {compact && <button type="button" onClick={() => setOpen(false)} className="px-2 py-2 text-sm text-muted hover:text-night">{t.app.form.cancel}</button>}
     </form>
   );
 }

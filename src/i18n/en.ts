@@ -209,6 +209,11 @@ export const en: Dictionary = {
   sample: "Sample",
   sampleNote: "Sample trip – dates and route are made up to show how the planner works.",
   journey: {
+    saved: "Changes saved",
+    datesMoved: (d: number, n: number, booked: number) => `The trip moved ${Math.abs(d)} ${Math.abs(d) === 1 ? "day" : "days"} ${d > 0 ? "later" : "earlier"}. Move ${n} of your own dates too (trains, stays, day plans)?${booked ? " Booked items stay as they are." : ""}`,
+    moveToo: "Move them",
+    checkBooked: (n: number) => `Dates changed. Check ${n} booked ${n === 1 ? "item" : "items"} – they don't change automatically.`,
+    moved: (name: string, pos: number) => `${name} moved to position ${pos}`,
     modeRoute: "The route",
     modeDays: "Day by day",
     departFrom: (c: string) => `Depart from ${c}`,
@@ -325,6 +330,8 @@ export const en: Dictionary = {
     none: "Add places to see which pass fits.",
   },
   train: {
+    dateMismatch: (mine: string, plan: string) => `Your train details are for ${mine}, but the itinerary travels on ${plan}.`,
+    useDate: "Use the itinerary date",
     add: "Add my train details",
     edit: "Edit train details",
     confirmed: "Confirmed by you",
@@ -350,6 +357,11 @@ export const en: Dictionary = {
     onTrain: (s: string) => `${s} on trains`,
   },
   budget: {
+    noBudgetInline: "No budget set yet. Add one and you'll see straight away how much is left.",
+    budgetLabel: "Trip budget",
+    saveBudget: "Save budget",
+    changeBudget: "Change budget",
+    budgetSaved: "Budget saved",
     tab: "Budget",
     of: (spent: string, total: string) => `${spent} of ${total}`,
     paid: "Paid",

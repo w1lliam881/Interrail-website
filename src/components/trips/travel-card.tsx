@@ -25,6 +25,7 @@ export function TravelCard({ trip, from, to, date }: { trip: Trip; from: string;
   const tr = t.train;
   const hours = useHours();
   const [editing, setEditing] = useState(false);
+  const [links, setLinks] = useState(false);
   const leg = getLeg(from, to);
   const detail = trip.trainDetails.find((d) => d.fromId === from && d.toId === to);
   const long = meanMinutes(leg) > 360 && !leg.night;
@@ -86,17 +87,30 @@ export function TravelCard({ trip, from, to, date }: { trip: Trip; from: string;
           )}
           {detail?.reservation && <span className="rounded-full bg-mint px-2 py-1 text-forest">{tr.reservation}: {tr.res[detail.reservation]}</span>}
           {detail?.bookingRef && <span className="rounded-full bg-bg px-2 py-1 font-mono text-ink">{detail.bookingRef}</span>}
-          <button onClick={() => setEditing((v) => !v)} className="ml-auto inline-flex items-center gap-1 text-muted hover:text-night">
-            <Pencil className="size-3" aria-hidden /> {detail ? tr.edit : tr.add}
-          </button>
         </div>
 
-        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-2.5 text-xs">
-          <span className="text-muted" title={t.itinerary.railNote}>{t.itinerary.rail}:</span>
-          {railLinks(destinationById[from]?.cc ?? "", destinationById[to]?.cc ?? "").map((l) => (
-            <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" className="text-night underline decoration-line underline-offset-4 hover:decoration-signal">{l.label}</a>
-          ))}
-        </p>
+        {detail && detail.date !== date && (
+          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-sm bg-signal/10 px-2.5 py-2 text-xs text-signal" role="status">
+            <TriangleAlert className="size-3.5" aria-hidden />
+            {tr.dateMismatch(formatDate(detail.date, locale, { day: "numeric", month: "short" }), formatDate(date, locale, { day: "numeric", month: "short" }))}
+            <button onClick={() => tripActions.saveTrainDetail(trip.id, { ...detail, date })} className="font-medium text-night underline decoration-signal underline-offset-4">{tr.useDate}</button>
+          </p>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-2.5 text-xs">
+          <button onClick={() => setLinks((v) => !v)} aria-expanded={links} className="text-muted hover:text-night">{t.itinerary.rail} {links ? "▴" : "▾"}</button>
+          <button onClick={() => setEditing((v) => !v)} aria-expanded={editing} className="ml-auto inline-flex items-center gap-1 text-muted hover:text-night">
+            <Pencil className="size-3" aria-hidden /> {detail ? tr.edit : tr.add}
+          </button>
+          {links && (
+            <p className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+              {railLinks(destinationById[from]?.cc ?? "", destinationById[to]?.cc ?? "").map((l) => (
+                <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" className="text-night underline decoration-line underline-offset-4 hover:decoration-signal">{l.label} ↗</a>
+              ))}
+              <span className="text-muted">{t.itinerary.railNote}</span>
+            </p>
+          )}
+        </div>
 
         <AnimatePresence initial={false}>
           {editing && (

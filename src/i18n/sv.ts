@@ -207,6 +207,11 @@ export const sv = {
   sample: "Exempel",
   sampleNote: "Exempelresa – datum och rutt är påhittade för att visa hur planeraren fungerar.",
   journey: {
+    saved: "Ändringarna är sparade",
+    datesMoved: (d: number, n: number, booked: number) => `Resan flyttades ${Math.abs(d)} ${Math.abs(d) === 1 ? "dag" : "dagar"} ${d > 0 ? "framåt" : "bakåt"}. Flytta även ${n} egna datum (tåg, boenden, dagsplaner)?${booked ? ` Bokade objekt ändras inte.` : ""}`,
+    moveToo: "Flytta dem",
+    checkBooked: (n: number) => `Datumen är ändrade. Kontrollera ${n} bokade ${n === 1 ? "objekt" : "objekt"} – de ändras inte automatiskt.`,
+    moved: (name: string, pos: number) => `${name} flyttad till plats ${pos}`,
     modeRoute: "Rutten",
     modeDays: "Dag för dag",
     departFrom: (c: string) => `Avresa från ${c}`,
@@ -323,6 +328,8 @@ export const sv = {
     none: "Lägg till platser för att se vilket pass som passar.",
   },
   train: {
+    dateMismatch: (mine: string, plan: string) => `Dina tågdetaljer gäller ${mine}, men resplanen har resdag ${plan}.`,
+    useDate: "Använd resplanens datum",
     add: "Lägg till mina tågdetaljer",
     edit: "Ändra tågdetaljer",
     confirmed: "Bekräftad av dig",
@@ -348,6 +355,11 @@ export const sv = {
     onTrain: (s: string) => `${s} på tåg`,
   },
   budget: {
+    noBudgetInline: "Ingen budget satt ännu. Ange en så ser du direkt hur mycket som finns kvar.",
+    budgetLabel: "Budget för resan",
+    saveBudget: "Spara budget",
+    changeBudget: "Ändra budget",
+    budgetSaved: "Budgeten är sparad",
     tab: "Budget",
     of: (spent: string, total: string) => `${spent} av ${total}`,
     paid: "Betalt",
