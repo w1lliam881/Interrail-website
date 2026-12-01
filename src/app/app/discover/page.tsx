@@ -110,7 +110,7 @@ export default function DiscoverPage() {
       </section>
 
       {/* Section navigation – sticks under the site header */}
-      <nav aria-label={sub.label} className="sticky top-16 z-20 md:top-[100px] border-b border-line bg-deep/90 backdrop-blur">
+      <nav aria-label={sub.label} className="sticky top-16 z-20 overflow-hidden md:top-[100px] border-b border-line bg-deep/90 backdrop-blur">
         <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] sm:px-8">
           {subLinks.map(([id, label], i) => (
             <li key={id} className="shrink-0">
@@ -119,7 +119,7 @@ export default function DiscoverPage() {
               </a>
             </li>
           ))}
-          <li className="ml-auto shrink-0"><span className="block px-3 py-2 text-muted">{sub.count(destinations.length)}</span></li>
+          <li className="ml-auto hidden shrink-0 sm:block"><span className="block px-3 py-2 text-muted">{sub.count(destinations.length)}</span></li>
         </ul>
       </nav>
 
@@ -172,11 +172,11 @@ export default function DiscoverPage() {
         <section id="lander" className="mt-32 scroll-mt-44" aria-labelledby="land-h">
           <h2 id="land-h" className="font-serif text-4xl text-night md:text-5xl">{sub.countriesHeading}</h2>
           <p className="mt-2 text-ink/75">{sub.countriesBody}</p>
-          <ul className="mt-8 grid grid-cols-2 gap-x-8 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {countries.map(([cc, n]) => (
               <li key={cc} className="border-b border-line">
                 <a href="#alla" onClick={() => setCountry(cc)} className="group flex items-baseline justify-between gap-3 py-3">
-                  <span className="font-serif text-xl text-night group-hover:text-signal">{countryNames[cc][locale]}</span>
+                  <span className="min-w-0 truncate font-serif text-xl text-night group-hover:text-signal">{countryNames[cc][locale]}</span>
                   <span className="font-mono text-xs text-muted">{String(n).padStart(2, "0")}</span>
                 </a>
               </li>

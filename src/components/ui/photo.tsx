@@ -41,7 +41,7 @@ export function Photo({
               <path d="M2 6h24M2 14h24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               <path d="M7 3v14M14 3v14M21 3v14" stroke="#C4452D" strokeWidth="2" strokeLinecap="round" />
             </svg>
-            {alt && <span className="font-serif text-[clamp(0.55rem,11cqw,2.25rem)] leading-tight">{alt}</span>}
+            {alt && !priority && <span className="font-serif text-[clamp(0.55rem,11cqw,2.25rem)] leading-tight">{alt}</span>}
           </div>
         )}
       </div>
