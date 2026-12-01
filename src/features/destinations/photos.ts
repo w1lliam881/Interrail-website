@@ -1776,5 +1776,13 @@ export const photos: Record<string, Photo> = {
     "artist": "Turol Jones, un artista de cojones from Villanueva del Cascajal, República Indep",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Zaragoza_-_Bas%C3%ADlica_del_Pilar_y_r%C3%ADo_Ebro.jpg"
+  },
+  "lulea": {
+    "src": "/images/destinations/lulea.jpg",
+    "width": 1600,
+    "height": 1062,
+    "artist": "Andreas Harnemo",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lulea-city-festival-water.jpg"
   }
 };
