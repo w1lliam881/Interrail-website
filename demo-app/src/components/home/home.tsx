@@ -237,7 +237,7 @@ function Dashboard() {
 
       {/* Continue · groups · saved */}
       <section className="border-t border-line bg-paper">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-8 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-20 sm:px-8 lg:grid-cols-12 [&>*]:min-w-0">
           <div className="lg:col-span-7">
             <p className="meta mb-4 text-signal">{c.continue}</p>
             {cont ? <ContinueCard trip={cont} /> : <p className="text-muted">{c.noTrips}</p>}

@@ -83,7 +83,6 @@ export function BookingsView({ trip }: { trip: Trip }) {
           })}
         </ul>
       )}
-      <p className="mt-4 text-xs text-muted">{bk.privacy}</p>
     </section>
   );
 }

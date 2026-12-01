@@ -51,7 +51,7 @@ export function MapTab({ trip, route, selected, onSelect }: WorkspaceCtx) {
         <button
           onClick={() => setFull((v) => !v)}
           aria-pressed={full}
-          className="absolute right-12 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-sm border border-line bg-paper/95 px-2.5 py-1.5 text-xs text-night"
+          className="absolute bottom-12 right-3 z-10 inline-flex items-center gap-1.5 rounded-sm border border-line bg-paper/95 px-2.5 py-1.5 text-xs text-night sm:bottom-auto sm:right-12 sm:top-2.5"
         >
           {full ? <Minimize2 className="size-3.5" aria-hidden /> : <Maximize2 className="size-3.5" aria-hidden />} {full ? c.exitFullscreen : c.fullscreen}
         </button>

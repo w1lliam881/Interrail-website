@@ -87,7 +87,7 @@ export function WorkspaceHeader({ trip, route }: { trip: Trip; route: RoutePoint
                 ≈ {money(est.total)}
                 {trip.budget > 0 && <span className={cn("ml-1.5 text-xs", est.total > trip.budget ? "text-signal" : "text-muted")}>/ {money(trip.budget)}</span>}
               </Fact>
-              <div className="col-span-2 sm:col-span-1 xl:min-w-48">
+              {status !== "completed" && <div className="col-span-2 sm:col-span-1 xl:min-w-48">
                 <dt className="meta text-muted">{c.progress(Math.round(progress.pct * 100))}</dt>
                 <dd className="mt-2 flex gap-1" aria-hidden>
                   {progress.steps.map((s) => (
@@ -96,7 +96,7 @@ export function WorkspaceHeader({ trip, route }: { trip: Trip; route: RoutePoint
                     </span>
                   ))}
                 </dd>
-              </div>
+              </div>}
             </dl>
             <button onClick={() => setEditOpen(true)} className="mt-3 text-sm text-muted underline decoration-line underline-offset-4 hover:text-night sm:hidden">{c.editDetails}</button>
           </div>

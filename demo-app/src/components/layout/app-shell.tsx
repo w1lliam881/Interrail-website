@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/community", label: c.nav.community, icon: UsersRound, active: pathname.startsWith("/community") },
   ];
   // Full-bleed, app-like views hide the footer.
-  const bare = /^\/(explore$|trips\/[^/]+$|plan)/.test(pathname);
+  const bare = /^\/(explore$|trips\/(?!passport$)[^/]+$|plan)/.test(pathname);
 
   return (
     <div className="flex min-h-dvh flex-col">

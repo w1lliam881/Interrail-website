@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
@@ -9,6 +9,9 @@ import { countryNames, destinationById, destinations, type Tag } from "@/feature
 import { suggestRoutes, type Pace, type PlanPrefs, type Priority, type Suggestion } from "@/features/route/candidates";
 import { optimiseOrder } from "@/features/rail/engine";
 import { tripActions, uid } from "@/features/trips/store";
+import { currencyValues, preferenceValues, type Preference } from "@/features/trips/schema";
+import { demo, getDemo, type PlanDraft } from "@/features/demo/store";
+import { defineCopy, useCopy } from "@/i18n/copy";
 import { toast } from "@/features/ui/toast";
 import { DestinationBrowser } from "@/components/trips/destination-picker";
 import { PlacePicker } from "@/components/planner/place-picker";
@@ -39,6 +42,33 @@ const chip = (on: boolean) =>
   cn("rounded-full border px-3.5 py-1.5 text-sm transition-colors", on ? "border-night bg-night text-deep" : "border-line bg-surface text-ink hover:border-night/40");
 const field = "mt-1.5 w-full rounded-md border border-line bg-surface px-3 py-2.5 text-night outline-none focus:border-night";
 
+const planCopy = defineCopy({
+  sv: {
+    prefilled: "Vi har fyllt i dina val",
+    days: (n: number) => `${n} dagar`,
+    travellers: (n: number) => (n === 1 ? "1 resenär" : `${n} resenärer`),
+    budget: "budget",
+    suggestNow: "Visa förslag direkt",
+    clear: "Dölj",
+    scratch: "Börja från början",
+    scratchBody: "Välj platser själv – eller skapa en tom resa och bygg den i arbetsytan.",
+    empty: "Skapa en tom resa",
+    emptyName: "Ny resa",
+  },
+  en: {
+    prefilled: "We've filled in your choices",
+    days: (n: number) => `${n} days`,
+    travellers: (n: number) => (n === 1 ? "1 traveller" : `${n} travellers`),
+    budget: "budget",
+    suggestNow: "Show suggestions now",
+    clear: "Hide",
+    scratch: "Start from scratch",
+    scratchBody: "Pick places yourself – or create an empty trip and build it in the workspace.",
+    empty: "Create an empty trip",
+    emptyName: "New trip",
+  },
+});
+
 const STEPS = ["where", "when", "style", "suggest"] as const;
 type Step = (typeof STEPS)[number] | "manual";
 
@@ -67,6 +97,43 @@ function Planner() {
   const [list, setList] = useState<Suggestion[]>([]);
   const [selected, setSelected] = useState(0);
   const [picked, setPicked] = useState<string[]>(preset && destinationById[preset] ? [preset] : []);
+  const [budget, setBudget] = useState(0);
+  const [currency, setCurrency] = useState<(typeof currencyValues)[number]>(locale === "sv" ? "SEK" : "EUR");
+  const [prefill, setPrefill] = useState<PlanDraft | null>(null);
+  const pc = useCopy(planCopy);
+  const applied = useRef(false);
+  // Preferences from Home (the shared plan draft) and/or URL params (?destination=&days=&budget=&travellers=&interests=&style=).
+  useEffect(() => {
+    if (applied.current) return;
+    applied.current = true;
+    const d: PlanDraft = { ...(getDemo().planDraft ?? {}) };
+    const q = (k: string) => params.get(k);
+    if (q("destination")) d.destinationId = q("destination")!;
+    if (q("days")) d.days = Number(q("days"));
+    if (q("budget")) d.budget = Number(q("budget"));
+    if (q("currency")) d.currency = q("currency")!;
+    if (q("travellers")) d.travellers = Number(q("travellers"));
+    if (q("interests")) d.interests = q("interests")!.split(",").filter((x) => TAGS.includes(x as Tag)) as Tag[];
+    if (q("style") && ["slow", "balanced", "fast"].includes(q("style")!)) d.style = q("style") as PlanDraft["style"];
+    if (q("countries") && !d.countries) d.countries = qCountries;
+    if (!Object.keys(d).length) return;
+    const dest = d.destinationId && destinationById[d.destinationId] ? d.destinationId : null;
+    setPrefs((x) => ({
+      ...x,
+      nights: d.days && d.days >= 2 ? Math.min(30, Math.max(3, Math.round(d.days) - 1)) : x.nights,
+      interests: d.interests?.length ? d.interests.filter((t) => TAGS.includes(t)) : x.interests,
+      pace: d.style ?? x.pace,
+      must: dest && !x.must.includes(dest) ? [...x.must, dest] : x.must,
+    }));
+    if (dest) setPicked((x) => (x.includes(dest) ? x : [...x, dest]));
+    if (d.travellers && d.travellers >= 1) setTravellers(Math.min(20, Math.round(d.travellers)));
+    if (d.budget && d.budget > 0) setBudget(Math.round(d.budget));
+    if (d.currency && (currencyValues as readonly string[]).includes(d.currency)) setCurrency(d.currency as (typeof currencyValues)[number]);
+    if (d.countries?.length) setGeo((g) => ({ ...g, countries: d.countries!.filter((c) => countryNames[c]) }));
+    setPrefill({ ...d, destinationId: dest ?? undefined });
+    if (getDemo().planDraft) demo.setPlanDraft(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const set = <K extends keyof PlanPrefs>(k: K, v: PlanPrefs[K]) => setPrefs((x) => ({ ...x, [k]: v }));
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const origins = useMemo(() => [...destinations].sort((a, b) => a.country[locale].localeCompare(b.country[locale], locale) || a.name[locale].localeCompare(b.name[locale], locale)), [locale]);
@@ -81,10 +148,11 @@ function Planner() {
     const last = destinationById[stops[stops.length - 1]?.destinationId];
     const trip = tripActions.create({
       name: name.trim() || (last ? p.autoName(destinationById[prefs.originId].name[locale], last.name[locale]) : t.app.form.title),
-      startDate, originId: prefs.originId, budget: 0, currency: locale === "sv" ? "SEK" : "EUR",
-      preferences: prefs.interests.filter((x) => ["city", "coast", "mountains", "culture", "food", "nightlife"].includes(x)) as never,
-      travellers,
+      startDate, originId: prefs.originId, budget, currency,
+      preferences: prefs.interests.filter((x) => (preferenceValues as readonly string[]).includes(x)) as Preference[],
+      travellers, style: prefs.pace,
     });
+    if (!stops.length) return router.push(`/trips/${trip.id}?tab=itinerary`);
     tripActions.update(trip.id, {
       stops: stops.map((s) => ({ id: uid(), destinationId: s.destinationId, nights: s.nights, note: "" })),
       savedRoutes: alternatives.map((a) => ({ id: uid(), name: label(a), createdAt: new Date().toISOString(), stops: a.stops })),
@@ -122,6 +190,7 @@ function Planner() {
     <AnimatePresence mode="wait">
       {step === "where" && (
         <motion.div key="where" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -16 }}>
+          {prefill && <PrefillBar />}
           <WhereStep selection={geo} onChange={setGeo} focusCc={focusCc} setFocusCc={setFocusCc} onNext={() => go("when")} onSkip={() => go("manual")} onSuggestNow={suggest} />
         </motion.div>
       )}
@@ -241,8 +310,34 @@ function Planner() {
       {step === "manual" && (
         <motion.div key="manual" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="mx-auto max-w-6xl px-4 py-10 sm:px-8 md:py-14">
           <button onClick={() => go("where")} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-night"><ArrowLeft className="size-4" aria-hidden /> {t.wizard.back}</button>
-          <h1 className="mt-4 font-serif text-5xl text-night">{t.wizard.step2Title}</h1>
+          <p className="mt-6 text-sm text-muted">{pc.scratch}</p>
+          <h1 className="mt-1 font-serif text-5xl text-night">{t.wizard.step2Title}</h1>
           <p className="mt-3 max-w-xl text-ink/75">{t.wizard.step2Body}</p>
+          <div className="mt-8 grid gap-4 border-y border-line py-5 sm:grid-cols-4">
+            <label className="block text-sm text-muted">{p.from}
+              <select className={field} value={prefs.originId} onChange={(e) => set("originId", e.target.value)}>
+                {ccs.map((cc) => (
+                  <optgroup key={cc} label={countryNames[cc][locale]}>
+                    {origins.filter((d) => d.cc === cc).map((d) => <option key={d.id} value={d.id}>{d.name[locale]}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm text-muted">{p.start}
+              <input type="date" className={field} value={startDate} onChange={(e) => setStartDate(e.target.value)} aria-invalid={!validDate} />
+            </label>
+            <div className="text-sm text-muted">{p.travellers}
+              <div className="mt-1.5 flex w-fit items-center rounded-md border border-line bg-surface">
+                <button type="button" onClick={() => setTravellers((n) => Math.max(1, n - 1))} className="grid size-10 place-items-center text-ink" aria-label="−"><Minus className="size-4" aria-hidden /></button>
+                <span className="w-10 text-center text-night" aria-live="polite">{travellers}</span>
+                <button type="button" onClick={() => setTravellers((n) => Math.min(20, n + 1))} className="grid size-10 place-items-center text-ink" aria-label="+"><Plus className="size-4" aria-hidden /></button>
+              </div>
+            </div>
+            <label className="block text-sm text-muted">{p.name}
+              <input className={field} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+            </label>
+          </div>
+          <p className="mt-4 text-sm text-muted">{pc.scratchBody} <button type="button" disabled={!validDate} onClick={() => { if (!name.trim()) setName(pc.emptyName); create([]); }} className="text-night underline decoration-line underline-offset-4 hover:decoration-signal">{pc.empty}</button></p>
           <div className="mt-8">
             <DestinationBrowser inRoute={new Set(picked)} onAdd={(id) => setPicked((x) => [...x, id])} onRemove={(id) => setPicked((x) => x.filter((y) => y !== id))} addedLabel={t.wizard.chosen} />
           </div>
@@ -265,6 +360,30 @@ function Planner() {
     </AnimatePresence>
     </>
   );
+
+  function PrefillBar() {
+    const dest = prefill?.destinationId ? destinationById[prefill.destinationId] : null;
+    const bits = [
+      dest?.name[locale],
+      prefill?.days ? pc.days(prefill.days) : null,
+      prefill?.travellers ? pc.travellers(prefill.travellers) : null,
+      budget ? `${pc.budget} ${budget.toLocaleString(locale === "sv" ? "sv-SE" : "en-GB")} ${currency}` : null,
+      prefill?.style ? p.paces[prefill.style] : null,
+      ...(prefill?.interests ?? []).map((x) => t.tags[x]),
+    ].filter(Boolean);
+    return (
+      <div className="border-b border-line bg-paper" data-testid="prefill">
+        <div className="mx-auto flex max-w-[96rem] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm sm:px-8">
+          <span className="text-signal">{pc.prefilled}</span>
+          <span className="text-ink">{bits.join(" · ")}</span>
+          <span className="ml-auto flex items-center gap-4">
+            <button type="button" onClick={suggest} className="rounded-sm bg-rail px-3 py-1.5 font-medium text-white hover:bg-rail-dark">{pc.suggestNow}</button>
+            <button type="button" onClick={() => setPrefill(null)} className="text-muted hover:text-night">{pc.clear}</button>
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   function GeoSummary() {
     const eff = effectiveCountries(geo);

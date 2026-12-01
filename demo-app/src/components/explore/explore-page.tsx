@@ -251,7 +251,7 @@ export function ExplorePage() {
                     <GridView items={shown} />
                   </div>
                 ) : (
-                  <div className="grid gap-10 lg:grid-cols-[minmax(0,620px)_1fr] lg:justify-center xl:grid-cols-[minmax(0,620px)_340px]">
+                  <div className="grid grid-cols-1 gap-10 [&>*]:min-w-0 lg:grid-cols-[minmax(0,620px)_1fr] lg:justify-center xl:grid-cols-[minmax(0,620px)_340px]">
                     <ol className="space-y-6 sm:space-y-10">
                       {shown.map((r, i) => (
                         <li key={r.entry.key}>
