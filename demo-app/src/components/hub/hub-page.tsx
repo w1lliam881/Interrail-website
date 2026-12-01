@@ -38,8 +38,7 @@ export function HubPage() {
       <header className="relative overflow-hidden bg-pine text-night">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 pb-8 pt-10 sm:px-8 md:grid-cols-[1fr_auto] md:items-end md:pb-10 md:pt-14">
           <div>
-            <p className="meta text-sand">{c.eyebrow}</p>
-            <h1 className="mt-3 max-w-3xl font-serif text-[clamp(2rem,5vw,3.6rem)] leading-[1.02]">{c.title}</h1>
+            <h1 className=" max-w-3xl font-serif text-[clamp(2rem,5vw,3.6rem)] leading-[1.02]">{c.title}</h1>
             <p className="mt-4 max-w-2xl text-ink">{c.lead}</p>
           </div>
           {trips && bookable.length > 0 && (

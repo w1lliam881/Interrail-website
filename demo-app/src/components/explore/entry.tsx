@@ -112,7 +112,7 @@ export function ClipMedia({ photos, alt, className, sizes }: { photos: string[];
         ))}
       </div>
       <span className="meta pointer-events-none absolute left-3 top-6 inline-flex items-center gap-1.5 rounded-full bg-shade/55 px-2.5 py-1 text-white backdrop-blur" title={c.clipNote}>
-        <span className="size-1.5 rounded-full bg-rail" aria-hidden /> {c.clipLabel}
+        <span className="size-1.5 rounded-md bg-rail" aria-hidden /> {c.clipLabel}
       </span>
     </div>
   );

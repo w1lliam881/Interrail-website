@@ -51,7 +51,7 @@ export function GemPage({ id }: { id: string }) {
           <Photo id={g.photo} alt={g.photoShows ? g.photoShows[locale] : name} priority credit="below" creditLabel={t.photo.by} caption={g.photoShows?.[locale]} className="[&>div]:aspect-[4/3] [&>div]:rounded-sm" sizes="(max-width: 1024px) 100vw, 58vw" />
         </div>
         <div className="flex flex-col lg:col-span-5 lg:pt-6">
-          <p className="meta text-signal">{c.gem} · {d ? `${d.name[locale]}, ${d.country[locale]}` : g.cc}</p>
+          <p className="text-sm text-signal">{c.gem} · {d ? `${d.name[locale]}, ${d.country[locale]}` : g.cc}</p>
           <h1 className="mt-3 font-serif text-5xl leading-[0.95] text-night md:text-6xl">{name}</h1>
           <p className="mt-6 text-lg leading-relaxed text-ink">{g.description[locale]}</p>
           <div className="mt-8 flex flex-wrap items-center gap-2">

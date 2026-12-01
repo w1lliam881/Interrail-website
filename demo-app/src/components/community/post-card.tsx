@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Gem as GemIcon, MapPin, MessageCircle, Play, Trash2 } from "lucide-react";
+import { Gem as GemIcon, MapPin, MessageCircle, Play, Trash2 } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { useCopy } from "@/i18n/copy";
 import { demo, useDemo } from "@/features/demo/store";
@@ -62,7 +62,6 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
           <Clip post={post} />
         ) : post.kind === "route" && post.route ? (
           <div className="rounded-md border border-line bg-paper p-4 sm:p-5">
-            <p className="meta text-sand">{c.kinds.route}</p>
             <h3 className="mt-1 font-serif text-2xl text-night">{post.route.name[locale]}</h3>
             <RouteLine route={post.route} className="mt-4" />
             {post.photos.length > 0 && (
@@ -107,7 +106,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
         {tripItem && <AddToTripButton item={tripItem} label={false} />}
         {!detail && (
           <Link href={`/community/p/${post.id}`} className="ml-auto inline-flex h-10 items-center gap-1 px-2 text-sm text-muted hover:text-night">
-            {c.openPost} <ArrowUpRight className="size-4" aria-hidden />
+            {c.openPost}
           </Link>
         )}
       </footer>
@@ -206,7 +205,7 @@ export function StoryCard({ story }: { story: Story }) {
         <div className="flex items-center">
           <LikeButton itemKey={`story:${story.id}`} base={Math.round(story.minutes * 97)} />
           <SaveButton item={{ kind: "story", id: story.id }} />
-          <Link href={`/stories/${story.id}`} className="ml-2 inline-flex items-center gap-1 text-signal hover:underline">{c.readStory} <ArrowUpRight className="size-4" aria-hidden /></Link>
+          <Link href={`/stories/${story.id}`} className="ml-2 text-signal underline-offset-2 hover:underline">{c.readStory}</Link>
         </div>
       </div>
     </article>

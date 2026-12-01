@@ -73,8 +73,8 @@ export function CommentsSheet({ itemKey, seed, open, onClose, title }: { itemKey
         }}
       >
         <Avatar userId={ME} size={36} name={myName} />
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={c.commentPh} aria-label={c.commentPh} maxLength={600} className="min-w-0 flex-1 rounded-full border border-line bg-surface px-4 py-2 text-sm text-night outline-none focus:border-night" />
-        <button disabled={!text.trim()} className="rounded-full bg-night px-4 py-2 text-sm font-medium text-paper disabled:opacity-40">{c.post}</button>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={c.commentPh} aria-label={c.commentPh} maxLength={600} className="min-w-0 flex-1 rounded-md border border-line bg-surface px-4 py-2 text-sm text-night outline-none focus:border-night" />
+        <button disabled={!text.trim()} className="rounded-md bg-night px-4 py-2 text-sm font-medium text-paper disabled:opacity-40">{c.post}</button>
       </form>
     </Dialog>
   );

@@ -31,11 +31,12 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    ".next-explore/types/**/*.ts",
     ".next-group/types/**/*.ts",
     ".next-trips/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-explore/types/**/*.ts"
+    ".next-social/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

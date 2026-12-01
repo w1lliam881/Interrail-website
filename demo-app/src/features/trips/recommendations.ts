@@ -42,8 +42,8 @@ export type Recommendation = {
   action: RecAction;
 };
 
-const n = (x: number, locale: Locale) => Math.round(x).toLocaleString(locale === "sv" ? "sv-SE" : "en-GB");
-const money = (x: number, cur: string) => `${Math.round(x).toLocaleString("sv-SE")} ${cur}`;
+const fmt = (x: number, cur: string, loc: string) => new Intl.NumberFormat(loc, { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(Math.round(x));
+const money = (x: number, cur: string) => ({ sv: fmt(x, cur, "sv-SE"), en: fmt(x, cur, "en-GB") });
 const tagName: Record<Tag, L10n> = {
   city: { sv: "stadsliv", en: "city life" }, coast: { sv: "kust", en: "coast" }, mountains: { sv: "berg", en: "mountains" },
   culture: { sv: "kultur", en: "culture" }, food: { sv: "mat", en: "food" }, nightlife: { sv: "nattliv", en: "nightlife" },
@@ -76,7 +76,8 @@ export function recommendationsFor(trip: Trip, interests: Tag[], locale: Locale)
   const inTrip = new Set(ids);
 
   // 1 · A Hidden Gem close to the route
-  const gem = gemsAlongTrip(trip, 45).find((g) => !g.inTrip && !trip.dismissed.includes(`gem:${g.gem.id}`));
+  // Gems at the departure city aren't "on the way" – skip those.
+  const gem = gemsAlongTrip(trip, 45).find((g) => !g.inTrip && !(g.where === "stop" && g.nearDestinationId === trip.originId) && !trip.dismissed.includes(`gem:${g.gem.id}`));
   if (gem) {
     const near = name(gem.nearDestinationId);
     out.push({
@@ -168,8 +169,8 @@ export function recommendationsFor(trip: Trip, interests: Tag[], locale: Locale)
               id, kind: "budget",
               title: { sv: "Din uppskattade budget är över målet", en: "Your estimated budget is over target" },
               body: {
-                sv: `Uppskattningen ligger ≈ ${over} över din budget. En natt mindre i ${name(pricey.destinationId).sv} sparar ≈ ${money(pricey.total / pricey.nights, trip.currency)}.`,
-                en: `The estimate is ≈ ${over} above your budget. One night less in ${name(pricey.destinationId).en} saves ≈ ${money(pricey.total / pricey.nights, trip.currency)}.`,
+                sv: `Uppskattningen ligger ≈ ${over.sv} över din budget. En natt mindre i ${name(pricey.destinationId).sv} sparar ≈ ${money(pricey.total / pricey.nights, trip.currency).sv}.`,
+                en: `The estimate is ≈ ${over.en} above your budget. One night less in ${name(pricey.destinationId).en} saves ≈ ${money(pricey.total / pricey.nights, trip.currency).en}.`,
               },
               accept: { sv: `En natt mindre i ${name(pricey.destinationId).sv}`, en: `One night less in ${name(pricey.destinationId).en}` },
               action: { type: "shorten", stopId: pricey.stopId },
@@ -177,7 +178,7 @@ export function recommendationsFor(trip: Trip, interests: Tag[], locale: Locale)
           : {
               id, kind: "budget",
               title: { sv: "Din uppskattade budget är över målet", en: "Your estimated budget is over target" },
-              body: { sv: `Uppskattningen ligger ≈ ${over} över din budget.`, en: `The estimate is ≈ ${over} above your budget.` },
+              body: { sv: `Uppskattningen ligger ≈ ${over.sv} över din budget.`, en: `The estimate is ≈ ${over.en} above your budget.` },
               accept: { sv: "Justera målet", en: "Adjust the target" },
               action: { type: "setBudget", amount: est.total },
             },
@@ -188,8 +189,8 @@ export function recommendationsFor(trip: Trip, interests: Tag[], locale: Locale)
       id: "budget:set", kind: "budget",
       title: { sv: "Sätt ett budgetmål", en: "Set a budget target" },
       body: {
-        sv: `Resan uppskattas till ≈ ${money(est.total, trip.currency)} (${n(est.perDay, "sv")} ${trip.currency}/dag). Ett mål gör det lättare att se när kostnaden växer.`,
-        en: `The trip is estimated at ≈ ${money(est.total, trip.currency)} (${n(est.perDay, "en")} ${trip.currency}/day). A target makes it easier to see when costs grow.`,
+        sv: `Resan uppskattas till ≈ ${money(est.total, trip.currency).sv} (${money(est.perDay, trip.currency).sv}/dag). Ett mål gör det lättare att se när kostnaden växer.`,
+        en: `The trip is estimated at ≈ ${money(est.total, trip.currency).en} (${money(est.perDay, trip.currency).en}/day). A target makes it easier to see when costs grow.`,
       },
       accept: { sv: "Använd uppskattningen som mål", en: "Use the estimate as target" },
       action: { type: "setBudget", amount: est.total },
@@ -216,8 +217,8 @@ export function recommendationsFor(trip: Trip, interests: Tag[], locale: Locale)
       id, kind: "freeDay", photo: g?.photo ?? p.destination.id,
       title: { sv: `Du har en oplanerad dag i ${city.sv}`, en: `You have an unplanned day in ${city.en}` },
       body: g
-        ? { sv: `${day.sv}. Förslag: ${g.name.sv} – ${g.bestTime.sv.toLowerCase()}`, en: `${day.en}. Idea: ${g.name.en} – ${g.bestTime.en.toLowerCase()}` }
-        : { sv: `${day.sv}. Lägg in en lugn dag att upptäcka staden till fots – eller planera något eget.`, en: `${day.en}. Add a slow day to explore the city on foot – or plan something of your own.` },
+        ? { sv: `${day.sv} – förslag: ${g.name.sv} – ${g.bestTime.sv.toLowerCase()}`, en: `${day.en} – idea: ${g.name.en} – ${g.bestTime.en.toLowerCase()}` }
+        : { sv: `${day.sv}: lägg in en lugn dag att upptäcka staden till fots – eller planera något eget.`, en: `${day.en}: add a slow day to explore the city on foot – or plan something of your own.` },
       accept: g ? { sv: `Planera ${g.name.sv}`, en: `Plan ${g.name.en}` } : { sv: "Lägg in en stadspromenad", en: "Add a city walk" },
       action: {
         type: "planDay", destinationId: p.destination.id, date: free, gemId: g?.id,

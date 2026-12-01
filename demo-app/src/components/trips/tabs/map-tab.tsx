@@ -12,7 +12,6 @@ import { addItemToTrip } from "@/features/demo/add-to-trip";
 import { tripActions } from "@/features/trips/store";
 import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
-import { StatusTag } from "@/components/ui/status-tag";
 import { cn } from "@/lib/utils";
 import { wsCopy } from "../workspace-copy";
 import { WorkspaceMap } from "../workspace-map";
@@ -76,8 +75,7 @@ export function MapTab({ trip, route, selected, onSelect }: WorkspaceCtx) {
                     <p className="text-xs text-muted">
                       {near ? c.near(g.km, dName(near, locale)) : ""}{g.where === "line" && ` · ${c.detour}`}
                     </p>
-                    <div className="mt-1.5 flex items-center justify-between gap-2">
-                      <StatusTag status="estimated" />
+                    <div className="mt-1.5 flex items-center justify-end gap-2">
                       {g.inTrip ? (
                         <span className="meta text-forest-light">✓ {c.added}</span>
                       ) : (

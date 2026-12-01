@@ -92,7 +92,7 @@ export function StoryPage({ id }: { id: string }) {
                 <section key={i} className={cn("grid items-start gap-8 md:grid-cols-2 md:gap-10", i % 2 === 1 && "md:[&>*:first-child]:order-2")} aria-labelledby={`ch-${i}`}>
                   <Photo id={ch.photo} alt={ch.heading[locale]} credit="below" creditLabel={t.photo.by} className={cn("[&>div]:rounded-sm", i % 3 === 0 ? "[&>div]:aspect-[3/4]" : "[&>div]:aspect-[4/5]")} sizes="(max-width: 768px) 100vw, 33vw" />
                   <div className="md:pt-10">
-                    <p className="meta text-signal">{c.chapter(i + 1)}</p>
+                    <p className="font-mono text-xs text-signal">{String(i + 1).padStart(2, "0")}</p>
                     <h2 id={`ch-${i}`} className="mt-2 font-serif text-3xl leading-tight text-night md:text-4xl">{ch.heading[locale]}</h2>
                     <p className="mt-5 text-lg leading-relaxed text-ink first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-6xl first-letter:leading-[0.85] first-letter:text-night">{ch.body[locale]}</p>
                     {d && (
@@ -126,7 +126,7 @@ export function StoryPage({ id }: { id: string }) {
                         </div>
                       )}
                       <div className="flex items-center gap-4">
-                        <span className={cn("size-4 shrink-0 rounded-full border-[3px] border-night", i === 0 ? "bg-deep" : i === ids.length - 1 ? "border-rail bg-rail" : "bg-night")} aria-hidden />
+                        <span className={cn("size-4 shrink-0 rounded-md border-[3px] border-night", i === 0 ? "bg-deep" : i === ids.length - 1 ? "border-rail bg-rail" : "bg-night")} aria-hidden />
                         <Link href={`/destinations/${x}`} className="min-w-0 flex-1 font-serif text-xl text-night hover:text-signal">{d.name[locale]}</Link>
                         <span className="meta shrink-0 text-muted">{i === 0 ? c.from : c.nightsN(nights.get(x) ?? 0)}</span>
                       </div>

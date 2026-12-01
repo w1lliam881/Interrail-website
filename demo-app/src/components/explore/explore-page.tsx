@@ -145,8 +145,7 @@ export function ExplorePage() {
       <div className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6 md:pt-10 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line pb-5">
           <div>
-            <p className="meta text-signal">{c.kicker}</p>
-            <h1 className="mt-1.5 font-serif text-3xl leading-tight text-night sm:text-5xl">{c.title}</h1>
+            <h1 className="font-serif text-3xl leading-tight text-night sm:text-5xl">{c.title}</h1>
           </div>
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <label className="relative min-w-0 flex-1 sm:w-80 sm:flex-none">
@@ -225,7 +224,7 @@ export function ExplorePage() {
             {(topic === "rail" || topic === "stories") && view !== "map" && (
               <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 px-4 sm:px-0">
                 <p className="max-w-2xl font-serif text-xl italic text-ink">{topic === "rail" ? c.railIntro : c.storiesIntro}</p>
-                {topic === "rail" && <Link href="/journeys" className="inline-flex items-center gap-1.5 text-sm text-signal hover:text-night">{c.allJourneys} <ArrowRight className="size-3.5" aria-hidden /></Link>}
+                {topic === "rail" && <Link href="/journeys" className="inline-flex items-center gap-1.5 text-sm text-signal hover:text-night">{c.allJourneys}</Link>}
               </div>
             )}
 
@@ -258,15 +257,14 @@ export function ExplorePage() {
                       <div className="sticky top-36 space-y-6">
                         <FriendsRail variant="list" />
                         <div className="border-t border-line pt-5">
-                          <p className="meta text-signal">{c.surprise}</p>
-                          <p className="mt-2 text-sm text-ink/85">{c.surpriseBody}</p>
+                          <p className="font-serif text-xl text-night">{c.surprise}</p>
+                          <p className="mt-1 text-sm text-ink/85">{c.surpriseBody}</p>
                           <button onClick={() => setSurprise(true)} className="mt-3 inline-flex h-10 items-center gap-2 rounded-md bg-rail px-4 text-sm font-medium text-white hover:bg-rail-dark"><Dices className="size-4" aria-hidden /> {c.surpriseGo}</button>
                         </div>
                         {topic !== "gems" && (
                           <div className="border-t border-line pt-5">
-                            <p className="meta text-signal">{c.topics.gems}</p>
-                            <p className="mt-2 font-serif text-xl text-night">{c.alongTitle}</p>
-                            <button onClick={() => setTopic("gems")} className="mt-2 inline-flex items-center gap-1.5 text-sm text-night underline decoration-line underline-offset-4 hover:decoration-signal">{c.alongCta} <ArrowRight className="size-3.5" aria-hidden /></button>
+                            <p className="font-serif text-xl text-night">{c.alongTitle}</p>
+                            <button onClick={() => setTopic("gems")} className="mt-2 inline-flex items-center gap-1.5 text-sm text-night underline decoration-line underline-offset-4 hover:decoration-signal">{c.alongCta}</button>
                           </div>
                         )}
                       </div>

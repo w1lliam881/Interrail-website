@@ -125,7 +125,7 @@ export function OverviewTab({ trip, route, go, onSelect }: WorkspaceCtx) {
                 <li key={it.kind}>
                   <button onClick={() => go(healthTab[it.kind])} className="group flex w-full items-baseline justify-between gap-3 text-left text-sm">
                     <span className={cn("text-ink", (it.kind === "orphanPlans" || it.kind === "orphanStays") && "text-signal")}>{t.checklist.items[it.kind](it.count)}</span>
-                    <span className="shrink-0 text-xs text-muted group-hover:text-night">{c.tabs[healthTab[it.kind]]} →</span>
+                    <span className="shrink-0 text-xs text-muted group-hover:text-night">{c.tabs[healthTab[it.kind]]}</span>
                   </button>
                 </li>
               ))}

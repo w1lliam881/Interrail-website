@@ -23,7 +23,7 @@ export function FriendsRail({ variant = "rail" }: { variant?: "rail" | "list" })
 
   if (variant === "list") {
     return (
-      <section aria-labelledby="friends-l" className="rounded-md border border-line bg-paper p-4">
+      <section aria-labelledby="friends-l" className="border-t border-line pt-5">
         <h2 id="friends-l" className="font-serif text-xl text-night">{c.friendsTitle}</h2>
         <p className="text-xs text-muted">{c.friendsBody}</p>
         <ul className="mt-3 divide-y divide-line">

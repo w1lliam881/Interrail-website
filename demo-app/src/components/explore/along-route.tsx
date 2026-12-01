@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Plus, Route } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { useCopy } from "@/i18n/copy";
 import { destinationById } from "@/features/destinations/data";
@@ -34,13 +34,12 @@ export function AlongRoute({ tripId, onTripChange }: { tripId: string | null; on
     <section id="along" aria-labelledby="along-h" className="scroll-mt-40 overflow-hidden rounded-md border border-line bg-pine text-ink">
       <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[18rem_1fr]">
         <div>
-          <p className="meta flex items-center gap-2 text-sand"><Route className="size-3.5" aria-hidden /> {c.topics.gems}</p>
-          <h2 id="along-h" className="mt-2 font-serif text-3xl leading-tight text-night">{c.alongTitle}</h2>
+          <h2 id="along-h" className="font-serif text-3xl leading-tight text-night">{c.alongTitle}</h2>
           <p className="mt-2 text-sm text-ink/80">{c.alongBody}</p>
           {trips !== null && candidates.length === 0 ? (
             <div className="mt-5">
               <p className="text-sm text-ink/85">{c.alongNoTrips}</p>
-              <Link href="/plan" className="mt-3 inline-flex h-10 items-center rounded-full bg-rail px-4 text-sm font-medium text-white hover:bg-rail-dark">{c.newTrip}</Link>
+              <Link href="/plan" className="mt-3 inline-flex h-10 items-center rounded-md bg-rail px-4 text-sm font-medium text-white hover:bg-rail-dark">{c.newTrip}</Link>
             </div>
           ) : (
             <label className="mt-5 block text-sm">
@@ -67,13 +66,13 @@ export function AlongRoute({ tripId, onTripChange }: { tripId: string | null; on
               const ref = { kind: "gem" as const, id: g.id };
               return (
                 <li key={g.id} className="w-64 shrink-0 snap-start lg:w-auto">
-                  <div className="h-full overflow-hidden rounded-sm bg-paper text-night">
+                  <div className="h-full text-night">
                     <Link href={`/gems/${g.id}`} className="group block">
                       <div className="relative">
-                        <Photo id={g.photo} alt={g.name[locale]} className="aspect-[16/10]" imgClassName="transition-transform duration-700 group-hover:scale-[1.04]" sizes="260px" />
+                        <Photo id={g.photo} alt={g.name[locale]} className="aspect-[16/10] overflow-hidden rounded-sm" imgClassName="transition-transform duration-700 group-hover:scale-[1.04]" sizes="260px" />
                         <span className="meta absolute left-2 top-2 rounded-full bg-paper/90 px-2 py-1 text-night">{x.where === "line" ? "↝" : "●"} {c.alongKm(x.km)}</span>
                       </div>
-                      <div className="px-3 pt-3">
+                      <div className="pt-3">
                         <p className="font-serif text-xl leading-tight group-hover:text-signal">{g.name[locale]}</p>
                         <p className="mt-0.5 text-xs text-muted">
                           {x.where === "line" && x.between ? c.alongBetween(name(x.between[0]), name(x.between[1])) : c.alongNear(name(x.nearDestinationId))}
@@ -81,16 +80,16 @@ export function AlongRoute({ tripId, onTripChange }: { tripId: string | null; on
                         </p>
                       </div>
                     </Link>
-                    <div className="flex items-center justify-between gap-2 p-3">
+                    <div className="flex items-center justify-between gap-2 pt-3">
                       {x.inTrip ? (
-                        <Link href={`/trips/${trip!.id}?tab=activities`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-mint px-3.5 text-sm text-forest"><Check className="size-4" aria-hidden /> {c.alongInTrip}</Link>
+                        <Link href={`/trips/${trip!.id}?tab=activities`} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-mint px-3.5 text-sm text-forest"><Check className="size-4" aria-hidden /> {c.alongInTrip}</Link>
                       ) : (
                         <button
                           onClick={() => {
                             const r = addItemToTrip(trip!.id, ref, locale);
                             if (r.ok) toast(c.alongAdded(trip!.name), { actionLabel: c.alongOpenTrip, action: () => router.push(`/trips/${trip!.id}?tab=activities`) });
                           }}
-                          className={cn("inline-flex h-9 items-center gap-1.5 rounded-full bg-rail px-3.5 text-sm font-medium text-white hover:bg-rail-dark")}
+                          className={cn("inline-flex h-9 items-center gap-1.5 rounded-md bg-rail px-3.5 text-sm font-medium text-white hover:bg-rail-dark")}
                         >
                           <Plus className="size-4" aria-hidden /> {c.alongAdd}
                         </button>

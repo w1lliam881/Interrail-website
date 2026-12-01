@@ -97,11 +97,6 @@ export function ExploreMap({ entries, focusKey, onFocus }: { entries: FeedEntry[
             "circle-stroke-color": "#0b1f2d", "circle-stroke-width": 1.6,
           },
         });
-        map.addLayer({
-          id: "dest-labels", type: "symbol", source: "dest", minzoom: 5,
-          layout: { "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-font": ["Noto Sans Regular"] },
-          paint: { "text-color": "#f1e8da", "text-halo-color": "#0b1f2d", "text-halo-width": 1.5 },
-        });
         map.on("click", "dest", (ev) => {
           const key = ev.features?.[0]?.properties?.key as string | undefined;
           if (key) onFocusRef.current(key);
@@ -210,8 +205,8 @@ export function ExploreMap({ entries, focusKey, onFocus }: { entries: FeedEntry[
       <div className="absolute left-3 right-14 top-3 flex flex-col items-start gap-2">
         <div className="no-scrollbar flex max-w-full gap-1.5 overflow-x-auto rounded-md border border-line bg-paper/95 p-1 shadow-soft backdrop-blur" role="group" aria-label={c.mapLayers}>
           {LAYERS.map((l) => (
-            <button key={l} onClick={() => toggle(l)} aria-pressed={layers.has(l)} className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition-colors", layers.has(l) ? "bg-night text-paper" : "text-ink hover:bg-surface")}>
-              <span className="size-2.5 rounded-full border border-night/50" style={{ background: SWATCH[l] }} aria-hidden />
+            <button key={l} onClick={() => toggle(l)} aria-pressed={layers.has(l)} className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs transition-colors", layers.has(l) ? "bg-night text-paper" : "text-ink hover:bg-surface")}>
+              <span className="size-2.5 rounded-md border border-night/50" style={{ background: SWATCH[l] }} aria-hidden />
               {c.layers[l]}
             </button>
           ))}
@@ -241,7 +236,7 @@ function InfoPanel({ entry, onClose }: { entry: FeedEntry; onClose: () => void }
         <button onClick={onClose} className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-shade/55 text-white backdrop-blur hover:bg-shade/75" aria-label={c.close}><X className="size-4" aria-hidden /></button>
       </div>
       <div className="p-4">
-        <p className="meta text-signal">{v.kindLabel}</p>
+        <p className="text-xs text-signal">{v.kindLabel}</p>
         <h3 className="mt-1 font-serif text-2xl leading-tight text-night">{v.title}</h3>
         <p className="text-xs text-muted">{v.sub}</p>
         {v.caption && <p className="mt-2 line-clamp-3 text-sm text-ink/85">{v.caption}</p>}
@@ -268,7 +263,7 @@ function InfoPanel({ entry, onClose }: { entry: FeedEntry; onClose: () => void }
           )}
         </dl>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Link href={v.href} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-night px-4 text-sm font-medium text-paper hover:bg-pine">{c.open} <ArrowRight className="size-3.5" aria-hidden /></Link>
+          <Link href={v.href} className="inline-flex h-10 items-center gap-1.5 rounded-md bg-night px-4 text-sm font-medium text-paper hover:bg-pine">{c.open} <ArrowRight className="size-3.5" aria-hidden /></Link>
           {entry.ref && <AddToTripButton item={entry.ref} variant="solid" />}
           {entry.ref && <SaveButton item={entry.ref} />}
         </div>

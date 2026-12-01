@@ -40,6 +40,7 @@ export function ChatPanel({ trip }: { trip: Trip }) {
   const g = trip.group!;
   const typingId = useTyping(trip.id);
   const scroller = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const [text, setText] = useState("");
   const [att, setAtt] = useState<Attachment | null>(null);
   const [picker, setPicker] = useState(false);
@@ -48,6 +49,11 @@ export function ChatPanel({ trip }: { trip: Trip }) {
   const count = g.messages.length;
 
   // Mark read on open and whenever new messages arrive while the chat is on screen.
+  // Bring the whole chat (with its composer) into view when it opens below the fold – above the mobile bottom nav.
+  useEffect(() => {
+    const el = panel.current;
+    if (el && el.getBoundingClientRect().bottom > window.innerHeight) requestAnimationFrame(() => el.scrollIntoView({ block: "end" }));
+  }, []);
   useEffect(() => {
     setActiveChat(trip.id, true);
     return () => setActiveChat(trip.id, false);
@@ -77,7 +83,8 @@ export function ChatPanel({ trip }: { trip: Trip }) {
 
   return (
     <section
-      className="flex min-h-[26rem] flex-col overflow-hidden border-y border-line bg-deep md:rounded-md md:border"
+      ref={panel}
+      className="flex min-h-[26rem] scroll-mb-20 flex-col overflow-hidden border-y border-line bg-deep md:scroll-mb-4 md:rounded-md md:border"
       style={{ height: "calc(100dvh - var(--group-chat-offset, 15rem))" }}
       aria-label={c.chatTitle}
     >

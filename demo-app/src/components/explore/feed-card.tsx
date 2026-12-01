@@ -46,11 +46,11 @@ export function FeedCard({ entry, reason, onViewMap, priority }: { entry: FeedEn
           <AuthorRow userId={v.authorId} sub={[v.title, relTime(entry.createdAt ?? new Date().toISOString(), locale)].filter(Boolean).join(" · ")} href={entry.destinationId ? `/destinations/${entry.destinationId}` : undefined} />
         ) : (
           <div className="min-w-0">
-            <p className="meta text-signal">{v.kindLabel}</p>
+            <p className="text-xs text-signal">{v.kindLabel}</p>
             <p className="truncate text-xs text-muted">{v.sub}</p>
           </div>
         )}
-        {why && <span className="meta hidden shrink-0 text-sand sm:inline">{why}</span>}
+        {why && <span className="hidden shrink-0 text-xs italic text-sand sm:inline">{why}</span>}
       </header>
 
       {/* Media */}
@@ -116,13 +116,13 @@ export function FeedCard({ entry, reason, onViewMap, priority }: { entry: FeedEn
             {comments.length > 1 ? c.viewAllComments(comments.length) : <><span className="font-medium text-ink">{comments[0].authorId === "me" ? c.you : userById[comments[0].authorId]?.name.split(" ")[0]}</span> {comments[0].text.slice(0, 90)}</>}
           </button>
         )}
-        {why && <p className="meta mt-2 text-sand sm:hidden">{why}</p>}
+        {why && <p className="mt-2 text-xs italic text-sand sm:hidden">{why}</p>}
 
         {/* Secondary actions */}
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
           {ref && <AddToTripButton item={ref} variant="solid" className="h-9 px-3.5" />}
           {hasMap && (
-            <button onClick={() => onViewMap(key)} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-sm text-night hover:border-night">
+            <button onClick={() => onViewMap(key)} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line px-3.5 text-sm text-night hover:border-night">
               <MapPin className="size-4" aria-hidden /> {c.viewLocation}
             </button>
           )}
@@ -149,8 +149,8 @@ function StoryCard({ entry, why }: { entry: Extract<FeedEntry, { type: "story" }
           <Photo id={s.cover} alt={s.title[locale]} className="absolute inset-0" imgClassName="transition-transform duration-[1.2s] group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 600px" credit="overlay" creditLabel={t.photo.by} />
           <div className="absolute inset-0 bg-gradient-to-t from-shade via-shade/40 to-shade/5" aria-hidden />
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-            <span className="meta rounded-full bg-paper/90 px-2.5 py-1 text-night">{c.kinds.story}</span>
-            {why && <span className="meta text-white/80">{why}</span>}
+            <span className="text-xs text-white/85">{c.kinds.story}</span>
+            {why && <span className="text-xs italic text-white/80">{why}</span>}
           </div>
           <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
             <p className="meta text-sand">{c.minRead(s.minutes)}</p>
@@ -183,7 +183,7 @@ function JourneyCard({ entry, why, onViewMap }: { entry: Extract<FeedEntry, { ty
           <Photo id={j.cover} alt={j.title[locale]} className="absolute inset-0" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 320px" credit="overlay" creditLabel={t.photo.by} />
         </div>
         <div className="flex flex-col p-5">
-          <p className="meta text-signal">{c.kinds.journey}{why ? ` · ${why}` : ""}</p>
+          <p className="text-xs text-signal">{c.kinds.journey}{why ? ` · ${why}` : ""}</p>
           <h2 className="mt-2 font-serif text-3xl leading-tight text-night group-hover:text-signal">{j.title[locale]}</h2>
           <p className="mt-2 line-clamp-3 text-sm text-ink/80">{j.intro[locale]}</p>
           <ol className="mt-4 space-y-0">
@@ -192,14 +192,14 @@ function JourneyCard({ entry, why, onViewMap }: { entry: Extract<FeedEntry, { ty
                 <span className="relative flex w-3 justify-center self-stretch" aria-hidden>
                   {i > 0 && <span className="absolute top-0 h-1/2 w-0.5 bg-night/70" />}
                   {i < j.stops.length - 1 && <span className="absolute bottom-0 h-1/2 w-0.5 bg-night/70" />}
-                  <span className={cn("relative mt-[7px] size-2.5 rounded-full border-2 border-night", i === j.stops.length - 1 ? "bg-rail" : "bg-paper")} />
+                  <span className={cn("relative mt-[7px] size-2.5 rounded-md border-2 border-night", i === j.stops.length - 1 ? "bg-rail" : "bg-paper")} />
                 </span>
                 <span className="py-0.5">{destinationById[s.id]?.name[locale]}</span>
               </li>
             ))}
           </ol>
           <p className="meta mt-4 text-muted">{c.nightsTotal(nights)} · {c.stopsCount(j.stops.length)}</p>
-          <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-night">{c.openJourney} <ArrowRight className="size-3.5" aria-hidden /></span>
+          <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-night">{c.openJourney}</span>
         </div>
       </Link>
       <div className="border-t border-line px-4 py-2">

@@ -44,7 +44,7 @@ function GridTile({ r, i }: { r: Ranked; i: number }) {
           )}
           {(e.type === "story" || e.type === "journey") && (
             <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-shade/90 via-shade/30 to-transparent p-3 text-white sm:p-4">
-              <p className="meta text-sand">{v.kindLabel}</p>
+              <p className="text-xs text-sand">{v.kindLabel}</p>
               <p className="mt-1 font-serif text-xl leading-tight sm:text-2xl">{v.title}</p>
             </div>
           )}
@@ -58,7 +58,7 @@ function GridTile({ r, i }: { r: Ranked; i: number }) {
         )}
         {e.type !== "story" && e.type !== "journey" && (
           <div className="px-3 pb-3 pt-2.5">
-            <p className="meta truncate text-signal">{v.kindLabel}</p>
+            <p className="truncate text-xs text-signal">{v.kindLabel}</p>
             {v.title ? <p className="mt-0.5 font-serif text-lg leading-snug text-night">{v.title}</p> : null}
             {e.type === "post" ? (
               <div className="mt-1.5 flex items-center gap-2">

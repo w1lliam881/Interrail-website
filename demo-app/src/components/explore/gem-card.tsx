@@ -20,7 +20,7 @@ export function GemCard({ gem, km, className, tall }: { gem: Gem; km?: number; c
     <div className={cn("group relative", className)}>
       <Link href={`/gems/${gem.id}`} className="block">
         <Photo id={gem.photo} alt={gem.name[locale]} className={cn("overflow-hidden rounded-sm", tall ? "aspect-[3/4]" : "aspect-[4/3]")} imgClassName="transition-transform duration-700 group-hover:scale-[1.04]" sizes="(max-width: 640px) 50vw, 25vw" />
-        <p className="meta mt-3 text-signal">{c.gemCategory[gem.category]}{km !== undefined ? ` · ${km < 1 ? c.alongKm(0) : `≈ ${km} km`}` : ""}</p>
+        <p className="mt-3 text-xs text-signal">{c.gemCategory[gem.category]}{km !== undefined ? ` · ${km < 1 ? c.alongKm(0) : `≈ ${km} km`}` : ""}</p>
         <p className="mt-1 font-serif text-xl leading-tight text-night group-hover:text-signal">{gem.name[locale]}</p>
         <p className="truncate text-xs text-muted">{d ? d.name[locale] : gem.cc} · {priceSymbol(gem.budget)}</p>
       </Link>

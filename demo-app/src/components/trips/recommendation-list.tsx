@@ -36,13 +36,12 @@ export function RecommendationList({ trip, limit = 4 }: { trip: Trip; limit?: nu
             {r.photo ? (
               <Photo id={r.photo} alt="" className="aspect-square [&>div]:rounded-sm" sizes="72px" />
             ) : (
-              <span className="grid aspect-square place-items-center rounded-sm border border-line font-serif text-2xl text-signal" aria-hidden>
+              <span className="grid aspect-square place-items-center rounded-sm border border-line font-serif text-2xl text-signal" aria-label={kindLabel[r.kind][locale]}>
                 {r.kind === "order" ? "⇅" : "€"}
               </span>
             )}
             <div className="min-w-0">
-              <p className="meta text-muted">{kindLabel[r.kind][locale]}</p>
-              <p className="mt-0.5 font-serif text-lg leading-snug text-night">
+              <p className="font-serif text-lg leading-snug text-night">
                 {r.href ? <Link href={r.href} className="hover:text-signal">{r.title[locale]}</Link> : r.title[locale]}
               </p>
               <p className="mt-1 text-sm text-ink/80">{r.body[locale]}</p>

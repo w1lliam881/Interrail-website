@@ -194,14 +194,14 @@ export function BookingFlow({ kind, id }: { kind: HubKind; id: string }) {
             <Photo id={photo} alt="" className="absolute inset-0" sizes="(max-width: 768px) 100vw, 672px" />
             <div className="absolute inset-0 bg-gradient-to-t from-shade via-shade/40 to-transparent" aria-hidden />
             <div className="absolute bottom-4 left-5 right-5">
-              <p className="meta flex items-center gap-1.5 text-sand"><CircleCheck className="size-4" aria-hidden /> {f.doneTitle}</p>
+              <p className="flex items-center gap-1.5 text-sm text-sand"><CircleCheck className="size-4" aria-hidden /> {f.doneTitle}</p>
               <h1 className="mt-1 font-serif text-3xl leading-tight text-white">{done.booking.title}</h1>
             </div>
           </div>
-          <div className="border-b border-dashed border-line p-5 sm:p-6">
-            <p className="meta text-muted">{f.code}</p>
-            <p className="mt-1 font-mono text-3xl tracking-[0.12em] text-night" data-testid="confirmation-code">{done.booking.reference}</p>
-            <p className="mt-3 text-sm text-ink">{f.doneBody(done.trip.name)}</p>
+          <div className="m-4 rounded-sm bg-ivory p-5 text-deep sm:m-6">
+            <p className="meta text-deep/60">{f.code}</p>
+            <p className="mt-1 font-mono text-3xl tracking-[0.12em]" data-testid="confirmation-code">{done.booking.reference}</p>
+            <p className="mt-3 border-t-2 border-dashed border-deep/20 pt-3 text-sm text-deep/80">{f.doneBody(done.trip.name)}</p>
           </div>
           <dl className="grid grid-cols-2 gap-4 p-5 text-sm sm:grid-cols-3 sm:p-6">
             <div><dt className="meta text-muted">{c.date}</dt><dd className="mt-1 text-night">{done.booking.date && formatDate(done.booking.date, locale, { day: "numeric", month: "short", year: "numeric" })}{done.booking.endDate && ` – ${formatDate(done.booking.endDate, locale, { day: "numeric", month: "short" })}`}{done.booking.time && ` · ${done.booking.time}`}</dd></div>

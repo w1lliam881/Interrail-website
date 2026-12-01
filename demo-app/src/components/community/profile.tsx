@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Award, BookOpen, Heart, MapPin, Pencil, Stamp } from "lucide-react";
+import { Award, BookOpen, Heart, MapPin, Pencil, Stamp } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { useCopy } from "@/i18n/copy";
 import { demo, useDemo } from "@/features/demo/store";
@@ -297,7 +297,7 @@ function ProfileView({ m, me = false, actions, editor }: { m: Model; me?: boolea
               </ul>
             </section>
             {me && (
-              <Link href="/trips/passport" className="inline-flex items-center gap-1 text-sm text-signal hover:underline">{c.passport} <ArrowUpRight className="size-4" aria-hidden /></Link>
+              <Link href="/trips/passport" className="inline-flex items-center gap-1 text-sm text-signal hover:underline">{c.passport}</Link>
             )}
           </aside>
         </div>

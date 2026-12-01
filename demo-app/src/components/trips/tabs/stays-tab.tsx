@@ -58,7 +58,7 @@ export function StaysTab({ trip, route, selected, onSelect, rowRef }: WorkspaceC
               {demo.length > 0 && <div className="mt-3 space-y-2">{demo.map((b) => <TicketCard key={b.id} booking={b} compact />)}</div>}
               {missing && (
                 <Link href={`/hub?trip=${trip.id}&tab=stays&destination=${p.destination.id}`} className="mt-3 inline-block text-sm text-night underline decoration-line underline-offset-4 hover:decoration-signal">
-                  {c.book}: {dName(p.destination, locale)} →
+                  {c.book}: {dName(p.destination, locale)}
                 </Link>
               )}
             </li>

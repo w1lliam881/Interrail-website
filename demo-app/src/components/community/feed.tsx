@@ -49,10 +49,9 @@ export function CommunityFeed() {
         <Photo id="hero-landwasser" alt="" className="absolute inset-0" sizes="100vw" priority />
         <div className="absolute inset-0 bg-gradient-to-t from-shade via-shade/70 to-shade/30" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-16 sm:px-8 md:pb-12 md:pt-24">
-          <p className="meta text-sand">{c.eyebrow}</p>
-          <h1 className="mt-3 max-w-3xl font-serif text-[clamp(2.2rem,6vw,4.5rem)] leading-[1] text-white">{c.title}</h1>
+          <h1 className=" max-w-3xl font-serif text-[clamp(2.2rem,6vw,4.5rem)] leading-[1] text-white">{c.title}</h1>
           <p className="mt-4 max-w-xl text-white/80">{c.lead}</p>
-          <p className="meta mt-5 text-white/60">{c.fictional}</p>
+          <p className="mt-5 text-sm text-white/60">{c.fictional}</p>
         </div>
       </header>
 
@@ -157,7 +156,6 @@ export function SideRails({ className, compact }: { className?: string; compact?
                     <span className="block truncate text-sm text-night group-hover:text-signal">{r.title}</span>
                     <span className="block text-xs text-muted">{userById[r.by]?.name} · {r.n} {locale === "sv" ? "stopp" : "stops"}</span>
                   </span>
-                  <span className="text-signal" aria-hidden>→</span>
                 </Link>
               </li>
             ))}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, BedDouble, CalendarDays, Ticket, TrainFront, FileText } from "lucide-react";
+import { BedDouble, CalendarDays, Ticket, TrainFront, FileText } from "lucide-react";
 import { formatCurrency, formatDate, useI18n } from "@/i18n/provider";
 import { useCopy } from "@/i18n/copy";
 import { tripActions } from "@/features/trips/store";
@@ -67,7 +67,7 @@ function TripBookings({ trip, list }: { trip: Trip; list: Booking[] }) {
         <h3 id={`bk-${trip.id}`} className="font-serif text-2xl text-night">{trip.name}</h3>
         <p className="flex items-center gap-4 text-sm text-muted">
           <span>{c.total}: <span className="font-mono text-night">{formatCurrency(total, trip.currency, locale)}</span></span>
-          <Link href={`/trips/${trip.id}?tab=documents`} className="inline-flex items-center gap-1 text-signal hover:underline">{c.documents} <ArrowRight className="size-3.5" aria-hidden /></Link>
+          <Link href={`/trips/${trip.id}?tab=documents`} className="text-signal underline-offset-2 hover:underline">{c.documents}</Link>
         </p>
       </header>
       <ul className="mt-4 grid gap-3 lg:grid-cols-2">
@@ -89,35 +89,35 @@ function Voucher({ trip, b }: { trip: Trip; b: Booking }) {
     toast(c.cancelled, { actionLabel: c.undo, action: () => tripActions.update(trip.id, snap) });
   };
   return (
-    <li className={cn("relative grid grid-cols-[84px_1fr] overflow-hidden rounded-md border border-line bg-paper", cancelled && "opacity-60")}>
-      {/* Ticket stub */}
-      <div className="flex flex-col items-center justify-center gap-1 border-r border-dashed border-line bg-surface px-2 py-4 text-center">
-        <Icon className="size-5 text-signal" aria-hidden />
-        <span className="meta text-muted">{c.kinds[b.kind]}</span>
-        {b.date && <span className="font-mono text-sm text-night">{formatDate(b.date, locale, { day: "numeric", month: "short" })}</span>}
-        {b.time && <span className="font-mono text-xs text-muted">{b.time}</span>}
+    <li className={cn("relative grid grid-cols-[88px_1fr] overflow-hidden rounded-sm bg-ivory text-deep", cancelled && "opacity-55")}>
+      {/* Printed-ticket stub */}
+      <div className="flex flex-col items-center justify-center gap-1 border-r-2 border-dashed border-deep/20 px-2 py-4 text-center">
+        <Icon className="size-5 text-rail" aria-hidden />
+        <span className="meta text-deep/60">{c.kinds[b.kind]}</span>
+        {b.date && <span className="font-mono text-sm">{formatDate(b.date, locale, { day: "numeric", month: "short" })}</span>}
+        {b.time && <span className="font-mono text-xs text-deep/60">{b.time}</span>}
       </div>
       <div className="min-w-0 p-4">
         <div className="flex items-start justify-between gap-3">
-          <p className={cn("font-serif text-lg leading-snug text-night", cancelled && "line-through")}>{b.title}</p>
-          <span className={cn("meta shrink-0", cancelled ? "text-muted" : b.status === "pending" ? "text-sand" : "text-forest-light")}>{c.status[b.status]}</span>
+          <p className={cn("font-serif text-lg leading-snug", cancelled && "line-through")}>{b.title}</p>
+          <span className={cn("meta shrink-0", cancelled ? "text-deep/50" : b.status === "pending" ? "text-rail-dark" : "text-deep/70")}>{c.status[b.status]}</span>
         </div>
-        <p className="mt-1 text-xs text-muted">
+        <p className="mt-1 text-xs text-deep/65">
           {[b.provider || (b.demo ? "" : c.userBooking), place, b.endDate && b.date ? `${formatDate(b.date, locale)} – ${formatDate(b.endDate, locale)}` : "", b.guests ? c.guests(b.guests) : ""].filter(Boolean).join(" · ")}
         </p>
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-deep/10 pt-3">
           <div>
             {b.reference && (
-              <p className="text-xs text-muted">{c.reference} <span className="ml-1 font-mono text-sm tracking-wider text-night">{b.reference}</span></p>
+              <p className="text-xs text-deep/65">{c.reference} <span className="ml-1 font-mono text-sm tracking-wider text-deep">{b.reference}</span></p>
             )}
             {b.price > 0 && (
-              <p className="mt-0.5 font-mono text-sm text-night">
-                {formatCurrency(b.price, b.currency, locale)} {b.demo && <span className="meta ml-1 text-sand">{c.demoPrice}</span>}
+              <p className="mt-0.5 font-mono text-sm">
+                {formatCurrency(b.price, b.currency, locale)} {b.demo && <span className="meta ml-1 text-rail-dark">{c.demoPrice}</span>}
               </p>
             )}
           </div>
           {b.demo && !cancelled && (
-            <button onClick={cancel} className="text-sm text-muted underline-offset-2 hover:text-signal hover:underline">{c.cancel}</button>
+            <button onClick={cancel} className="text-sm text-deep/70 underline underline-offset-2 hover:text-rail-dark">{c.cancel}</button>
           )}
         </div>
       </div>

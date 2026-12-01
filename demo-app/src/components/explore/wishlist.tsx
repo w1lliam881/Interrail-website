@@ -32,8 +32,7 @@ export function Wishlist() {
   return (
     <div className="mx-auto max-w-[1400px] px-4 pb-20 pt-8 sm:px-6 md:pt-12 lg:px-8">
       <header className="border-b border-line pb-6">
-        <p className="meta text-signal">{c.kicker}</p>
-        <h1 className="mt-2 font-serif text-4xl leading-tight text-night md:text-6xl">{c.title}</h1>
+        <h1 className="font-serif text-4xl leading-tight text-night md:text-6xl">{c.title}</h1>
         <p className="mt-3 max-w-xl text-ink/85">{c.lead}</p>
         <nav className="-mb-6 mt-6 flex gap-6" aria-label={c.kicker}>
           {(["all", "collections"] as const).map((x) => (

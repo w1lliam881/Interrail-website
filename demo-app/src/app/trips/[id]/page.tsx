@@ -1,6 +1,6 @@
-import { TripBuilder } from "@/components/trips/trip-builder";
+import { TripWorkspace } from "@/components/trips/trip-workspace";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <TripBuilder id={id} />;
+  return <TripWorkspace id={id} />;
 }

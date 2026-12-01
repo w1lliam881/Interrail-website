@@ -41,7 +41,7 @@ export function SurpriseMe({ open, onClose }: { open: boolean; onClose: () => vo
   };
   const view = pick ? resolveItem(pick.ref, locale) : null;
   const toggleTag = (tg: Tag) => setInput((s) => ({ ...s, interests: s.interests.includes(tg) ? s.interests.filter((x) => x !== tg) : [...s.interests, tg] }));
-  const chip = (on: boolean) => cn("rounded-full border px-3 py-1.5 text-sm transition-colors", on ? "border-night bg-night text-paper" : "border-line text-ink hover:border-night");
+  const chip = (on: boolean) => cn("rounded-md border px-3 py-1.5 text-sm transition-colors", on ? "border-night bg-night text-paper" : "border-line text-ink hover:border-night");
   const month = c.months[input.month - 1];
 
   return (
@@ -76,7 +76,7 @@ export function SurpriseMe({ open, onClose }: { open: boolean; onClose: () => vo
               </div>
             </fieldset>
             {none && <p className="mt-5 rounded-sm bg-surface p-3 text-sm text-ink" role="status">{c.surpriseNone}</p>}
-            <button onClick={draw} className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-rail text-sm font-medium text-white hover:bg-rail-dark">
+            <button onClick={draw} className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-rail text-sm font-medium text-white hover:bg-rail-dark">
               <Dices className="size-4" aria-hidden /> {c.surpriseGo}
             </button>
             <p className="mt-2 text-center text-xs text-muted">{c.budgetNote}</p>
@@ -89,7 +89,7 @@ export function SurpriseMe({ open, onClose }: { open: boolean; onClose: () => vo
                   <Photo id={view.photo} alt={view.title} className="aspect-[4/5]" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 360px" />
                 </Link>
                 <div className="flex flex-col">
-                  <p className="meta text-signal">{pick.ref.kind === "gem" ? c.kinds.gem : c.kinds.destination}</p>
+                  <p className="text-sm text-signal">{pick.ref.kind === "gem" ? c.kinds.gem : c.kinds.destination}</p>
                   <h3 className="mt-1 font-serif text-4xl leading-tight text-night">{view.title}</h3>
                   <p className="text-sm text-muted">{view.subtitle}</p>
                   <p className="meta mt-5 text-muted">{c.surpriseWhy}</p>
@@ -108,8 +108,8 @@ export function SurpriseMe({ open, onClose }: { open: boolean; onClose: () => vo
               </div>
             )}
             <div className="mt-6 grid grid-cols-2 gap-2 border-t border-line pt-4">
-              <button onClick={() => setPick(null)} className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line text-sm text-night hover:border-night"><RotateCcw className="size-4" aria-hidden /> {c.surpriseBack}</button>
-              <button onClick={draw} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-night text-sm font-medium text-paper hover:bg-pine"><Dices className="size-4" aria-hidden /> {c.surpriseAgain}</button>
+              <button onClick={() => setPick(null)} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line text-sm text-night hover:border-night"><RotateCcw className="size-4" aria-hidden /> {c.surpriseBack}</button>
+              <button onClick={draw} className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-night text-sm font-medium text-paper hover:bg-pine"><Dices className="size-4" aria-hidden /> {c.surpriseAgain}</button>
             </div>
           </motion.div>
         )}
