@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Playfair_Display } from "next/font/google";
 import { I18nProvider } from "@/i18n/provider";
 import { AuthProvider } from "@/features/auth/provider";
 import { Pwa } from "@/components/layout/pwa";
 import "./globals.css";
 
-const serif = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
-const sans = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", weight: ["400", "500"] });
+// Playfair Display (headlines), IBM Plex Sans (interface), IBM Plex Mono (times, distances, route data) – all SIL OFL.
+const serif = Playfair_Display({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-playfair", display: "swap" });
+const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-plex", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plexmono", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "On The Rail – planera din Interrail-resa", template: "%s · On The Rail" },
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "On The Rail", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#14201A" };
+export const viewport: Viewport = { themeColor: "#0B1F2D", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

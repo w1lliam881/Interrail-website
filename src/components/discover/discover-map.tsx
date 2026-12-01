@@ -15,11 +15,12 @@ import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/utils";
 
-const STYLE = "https://tiles.openfreemap.org/styles/positron";
+import { applyMapTheme, MAP_STYLE as STYLE } from "@/components/map/theme";
+import { evaluate } from "@/features/rail/engine";
 const TAGS: Tag[] = ["mountains", "coast", "nature", "scenic", "city", "culture", "food", "nightlife"];
 
 /** Explore every destination on a calm map. Saved places and places in your trip are highlighted. */
-export function DiscoverMap() {
+export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean; showTrip?: boolean } = {}) {
   const { t, locale } = useI18n();
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
@@ -57,28 +58,24 @@ export function DiscoverMap() {
       mapRef.current = map;
       map.on("load", () => {
         el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-        for (const layer of map.getStyle().layers ?? []) {
-          try {
-            if (layer.type === "background") map.setPaintProperty(layer.id, "background-color", "#EFEBE1");
-            else if (layer.type === "fill" && /water/.test(layer.id)) map.setPaintProperty(layer.id, "fill-color", "#C9D6D0");
-            else if (layer.type === "symbol" && /poi|housenumber|transportation_name|state/.test(layer.id)) map.setLayoutProperty(layer.id, "visibility", "none");
-            else if (layer.type === "symbol" && map.getLayoutProperty(layer.id, "text-field"))
-              map.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", `name:${locale}`], ["get", "name:latin"], ["get", "name"]]);
-          } catch {}
-        }
+        applyMapTheme(map, locale, { corridors: true });
+        map.addSource("trip", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        map.addLayer({ id: "trip-glow", type: "line", source: "trip", paint: { "line-color": "#e2714a", "line-width": 9, "line-opacity": 0.25, "line-blur": 3 } });
+        map.addLayer({ id: "trip-line", type: "line", source: "trip", filter: ["!=", ["get", "kind"], "estimated"], paint: { "line-color": "#f1e8da", "line-width": 2.4 }, layout: { "line-cap": "round", "line-join": "round" } });
+        map.addLayer({ id: "trip-est", type: "line", source: "trip", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": "#e2714a", "line-width": 2, "line-dasharray": [1.5, 1.5] } });
         map.addSource("places", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({
           id: "places", type: "circle", source: "places",
           paint: {
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 4.5, 7, 8],
-            "circle-color": ["match", ["get", "state"], "trip", "#B34A25", "saved", "#D9B98C", "#243D32"],
-            "circle-stroke-color": "#fff", "circle-stroke-width": 1.5,
+            "circle-color": ["match", ["get", "state"], "trip", "#c4452d", "saved", "#d8c6aa", "#f1e8da"],
+            "circle-stroke-color": "#0b1f2d", "circle-stroke-width": 1.5,
           },
         });
         map.addLayer({
           id: "labels", type: "symbol", source: "places", minzoom: 4.6,
           layout: { "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-font": ["Noto Sans Regular"] },
-          paint: { "text-color": "#14201A", "text-halo-color": "#FAF8F3", "text-halo-width": 1.5 },
+          paint: { "text-color": "#f1e8da", "text-halo-color": "#0b1f2d", "text-halo-width": 1.5 },
         });
         map.on("click", "places", (e) => {
           const id = e.features?.[0]?.properties?.id as string | undefined;
@@ -101,22 +98,31 @@ export function DiscoverMap() {
     if (ready) (mapRef.current?.getSource("places") as GeoJSONSource | undefined)?.setData(data);
   }, [ready, data]);
 
+  const tripLegs = useMemo(() => {
+    if (!showTrip || !trip || !trip.stops.length) return [];
+    return evaluate([trip.originId, ...trip.stops.map((x) => x.destinationId)]).legs;
+  }, [showTrip, trip]);
+  useEffect(() => {
+    if (!ready) return;
+    (mapRef.current?.getSource("trip") as GeoJSONSource | undefined)?.setData({
+      type: "FeatureCollection",
+      features: tripLegs.map((l) => ({ type: "Feature" as const, properties: { kind: l.status }, geometry: { type: "LineString" as const, coordinates: l.geometry } })),
+    });
+  }, [ready, tripLegs]);
+
   const d = sel ? destinationById[sel] : null;
   return (
     <div className="relative">
       <div className="flex flex-wrap gap-1.5">
         {[null, ...TAGS].map((tg) => (
-          <button key={tg ?? "all"} onClick={() => setTag(tg)} aria-pressed={tag === tg} className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", tag === tg ? "bg-night text-white" : "text-ink hover:bg-night/5")}>
+          <button key={tg ?? "all"} onClick={() => setTag(tg)} aria-pressed={tag === tg} className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", tag === tg ? "bg-night text-deep" : "text-ink hover:bg-deep/5")}>
             {tg ? t.tags[tg] : t.app.picker.all}
           </button>
         ))}
       </div>
-      <div className="relative mt-4 h-[70svh] min-h-[420px] overflow-hidden rounded-sm border border-line bg-[#EFEBE1]">
+      <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[#0E2433]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
         <div ref={el} className="h-full w-full" role="region" aria-label={t.discover.mapTitle} />
-        <p className="pointer-events-none absolute left-3 top-3 flex items-center gap-3 rounded-full bg-paper/95 px-3 py-1.5 text-xs text-ink shadow-soft">
-          <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-signal" /> {t.discover.legendTrip}</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-sand" /> {t.discover.legendSaved}</span>
-        </p>
+        <MapLegend showTrip={showTrip} />
         <AnimatePresence>
           {d && (
             <motion.aside
@@ -128,7 +134,7 @@ export function DiscoverMap() {
             >
               <div className="relative">
                 <Photo id={d.id} alt={d.name[locale]} className="[&>div]:aspect-[16/9]" sizes="352px" />
-                <button onClick={() => setSel(null)} className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-night/50 text-white" aria-label={t.a11y.close}><X className="size-4" aria-hidden /></button>
+                <button onClick={() => setSel(null)} className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-deep/50 text-white" aria-label={t.a11y.close}><X className="size-4" aria-hidden /></button>
               </div>
               <div className="p-4">
                 <p className="text-xs text-muted">{d.country[locale]}</p>
@@ -136,7 +142,7 @@ export function DiscoverMap() {
                 {d.line && <p className="mt-1 text-sm text-ink/80">{d.line[locale]}</p>}
                 <p className="mt-2 flex flex-wrap gap-1.5">{d.tags.map((x) => <span key={x} className="text-xs text-muted">#{t.tags[x]}</span>)}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <Link href={`/app/discover/${d.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-night px-4 py-2 text-sm font-medium text-white hover:bg-forest">{t.discover.read} <ArrowRight className="size-3.5" aria-hidden /></Link>
+                  <Link href={`/app/discover/${d.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-night px-4 py-2 text-sm font-medium text-deep hover:bg-sand">{t.discover.read} <ArrowRight className="size-3.5" aria-hidden /></Link>
                   <button onClick={() => toggleSaved(d.id)} aria-pressed={saved.includes(d.id)} className="inline-flex items-center gap-1.5 rounded-full border border-night/20 px-3.5 py-2 text-sm text-night hover:border-night">
                     {saved.includes(d.id) ? <BookmarkCheck className="size-4 text-signal" aria-hidden /> : <Bookmark className="size-4" aria-hidden />} {saved.includes(d.id) ? t.guide.saved : t.guide.save}
                   </button>
@@ -151,6 +157,28 @@ export function DiscoverMap() {
           )}
         </AnimatePresence>
       </div>
+    </div>
+  );
+}
+
+/** Legend shared by the Discover and Map views – explains exactly what each line means. */
+export function MapLegend({ showTrip }: { showTrip?: boolean }) {
+  const { t } = useI18n();
+  const l = t.legend;
+  return (
+    <div className="pointer-events-none absolute left-3 top-3 w-56 rounded-md border border-line bg-deep/90 p-3 text-xs text-ink shadow-soft backdrop-blur">
+      <p className="meta mb-2 text-muted">{l.title}</p>
+      <ul className="space-y-1.5">
+        <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-signal shadow-[0_0_6px_#e2714a]" aria-hidden /> {l.corridors}</li>
+        <li className="flex items-center gap-2"><span className="h-px w-6 bg-[#4f6b80]" aria-hidden /> {l.network}</li>
+        <li className="flex items-center gap-2"><span className="h-px w-6 bg-rail" aria-hidden /> {l.rail}</li>
+        {showTrip && <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-night" aria-hidden /> {l.route}</li>}
+        {showTrip && <li className="flex items-center gap-2"><span className="w-6 border-t-2 border-dashed border-signal" aria-hidden /> {l.estimated}</li>}
+        <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-night" aria-hidden /> {l.place}</li>
+        <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-rail" aria-hidden /> {t.discover.legendTrip}</li>
+        <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-sand" aria-hidden /> {t.discover.legendSaved}</li>
+      </ul>
+      <p className="mt-2 text-[10px] leading-snug text-muted">{l.note}</p>
     </div>
   );
 }

@@ -17,6 +17,7 @@ type TripRow = {
   bookings: { id: string; kind: string; title: string; reference: string | null; notes: string; file_path: string | null; starts_on: string | null }[];
   travellers?: number;
   saved_routes?: unknown;
+  custom_places?: unknown;
   stays?: {
     id: string; destination_id: string | null; name: string; kind: string; url: string | null; check_in: string | null; check_out: string | null;
     booking_status: string; notes: string;
@@ -30,16 +31,25 @@ const V2_SELECT =
   BASE_SELECT +
   ",travellers,saved_routes,stays(id,destination_id,name,kind,url,check_in,check_out,booking_status,notes),itinerary_items(id,destination_id,day,title,starts_at,details,url,source,ref_id)";
 
-/** Whether the 2.0 columns exist (migration 20261202000001). Detected on first load. */
+const V3_SELECT = V2_SELECT + ",custom_places";
+
+/** Schema level detected on first load: 3 = custom places (20261203…), 2 = journey v2 (20261202…), 1 = original. */
+let level = 3;
 let v2 = true;
 
 const hhmm = (v: string | null) => (v ? v.slice(0, 5) : "");
 
 export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
   const load = (sel: string) => sb.from("trips").select(sel).order("updated_at", { ascending: false }) as unknown as Promise<{ data: unknown; error: { code?: string; message: string } | null }>;
-  let res = await load(v2 ? V2_SELECT : BASE_SELECT);
-  if (res.error && v2 && (res.error.code === "42703" || res.error.code === "PGRST200" || /column|relationship/i.test(res.error.message))) {
-    v2 = false; // migration not applied yet – keep working with the original schema
+  const missing = (e: { code?: string; message: string } | null) => !!e && (e.code === "42703" || e.code === "PGRST200" || /column|relationship/i.test(e.message));
+  let res = await load(level >= 3 ? V3_SELECT : level === 2 ? V2_SELECT : BASE_SELECT);
+  if (missing(res.error) && level >= 3) {
+    level = 2; // custom-places migration not applied yet
+    res = await load(V2_SELECT);
+  }
+  if (missing(res.error) && level >= 2) {
+    level = 1; // journey v2 migration not applied yet – keep working with the original schema
+    v2 = false;
     res = await load(BASE_SELECT);
   }
   const { data, error } = res;
@@ -71,6 +81,7 @@ export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
         filePath: b.file_path ?? "", fileName: b.file_path ? b.file_path.split("/").pop()!.replace(/^[0-9a-f-]{36}-/, "") : "",
       })),
       travellers: r.travellers ?? 1,
+      customPlaces: Array.isArray(r.custom_places) ? r.custom_places : [],
       savedRoutes: Array.isArray(r.saved_routes) ? r.saved_routes : [],
       stays: (r.stays ?? []).filter((x) => x.destination_id).map((x) => ({
         id: x.id, destinationId: x.destination_id!, name: x.name, kind: x.kind, url: x.url ?? "", checkIn: x.check_in ?? "", checkOut: x.check_out ?? "",
@@ -88,6 +99,7 @@ export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
 
 const tripFields = (t: Trip) => ({
   ...(v2 ? { travellers: t.travellers, saved_routes: t.savedRoutes } : {}),
+  ...(level >= 3 ? { custom_places: t.customPlaces } : {}),
   name: t.name,
   start_date: t.startDate,
   origin_id: t.originId,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Luggage, Route } from "lucide-react";
+import { Compass, Luggage, Map as MapIcon, PenLine } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { useTrips } from "@/features/trips/store";
 import { latestTrip } from "@/features/trips/select";
@@ -16,14 +16,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const trips = useTrips();
   const mine = trips?.length ? latestTrip(trips) : null;
   const items = [
-    { href: "/app/discover", label: t.nav.discover, icon: Compass, active: pathname.startsWith("/app/discover") },
-    { href: "/app/trips", label: t.nav.trips, icon: Luggage, active: pathname === "/app/trips" || pathname === "/app/trips/new" },
-    {
-      href: mine ? `/app/trips/${mine.id}` : "/app/trips/new",
-      label: t.nav.myTrip,
-      icon: Route,
-      active: !!mine && pathname === `/app/trips/${mine.id}`,
-    },
+    { href: "/app/discover", label: t.nav.discover, icon: Compass, active: pathname.startsWith("/app/discover") || pathname.startsWith("/app/place") },
+    { href: "/app/trips/new", label: t.nav.plan, icon: PenLine, active: pathname === "/app/trips/new" },
+    { href: mine ? `/app/trips/${mine.id}` : "/app/trips", label: t.nav.trips, icon: Luggage, active: pathname.startsWith("/app/trips") && pathname !== "/app/trips/new" },
+    { href: "/app/map", label: t.nav.map, icon: MapIcon, active: pathname.startsWith("/app/map") },
   ];
 
   return (
@@ -31,7 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SiteHeader />
       <main id="main" className="pb-24 md:pb-16">{children}</main>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-line bg-paper/95 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-deep/95 backdrop-blur-md md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label={t.a11y.appNav}
       >

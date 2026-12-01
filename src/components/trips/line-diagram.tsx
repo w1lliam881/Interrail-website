@@ -21,7 +21,7 @@ export function LineDiagram({ points, className, compact = false }: { points: Ro
               <span
                 className={cn(
                   "relative z-10 mt-1.5 size-4 shrink-0 rounded-full border-[3px] border-night",
-                  i === 0 ? "bg-paper" : i === points.length - 1 ? "bg-signal border-signal" : "bg-night",
+                  i === 0 ? "bg-paper" : i === points.length - 1 ? "bg-rail border-signal" : "bg-night",
                 )}
                 aria-hidden
               />

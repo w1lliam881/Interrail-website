@@ -5,7 +5,6 @@ const nextConfig: NextConfig = {
     // Home and Map now live inside "My trips" / the trip view.
     return [
       { source: "/app", destination: "/app/trips", permanent: false },
-      { source: "/app/map", destination: "/app/trips", permanent: false },
     ];
   },
 };

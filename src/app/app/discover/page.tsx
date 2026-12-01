@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
@@ -15,13 +15,13 @@ import { createTripFrom } from "@/features/trips/compose";
 import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
 import { DestinationBrowser } from "@/components/trips/destination-picker";
-import { destinations, type Destination } from "@/features/destinations/data";
+import { countryNames, destinations, type Destination } from "@/features/destinations/data";
 import { useSaved } from "@/features/saved/store";
 import dynamicImport from "next/dynamic";
 
 const DiscoverMap = dynamicImport(() => import("@/components/discover/discover-map").then((m) => m.DiscoverMap), {
   ssr: false,
-  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[#EFEBE1]" aria-busy="true" />,
+  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[#0E2433]" aria-busy="true" />,
 });
 
 /** A horizontal band of photos with varied heights – an editorial collection, not a grid of identical cards. */
@@ -76,6 +76,15 @@ export default function DiscoverPage() {
     [c.food, pick((d) => d.tags.includes("food"))],
   ];
 
+  const [country, setCountry] = useState<string | undefined>(undefined);
+  const countries = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const d of destinations) n.set(d.cc, (n.get(d.cc) ?? 0) + 1);
+    return [...n].sort((a, b) => countryNames[a[0]][locale].localeCompare(countryNames[b[0]][locale], locale));
+  }, [locale]);
+  const sub = dc.subnav;
+  const subLinks: [string, string][] = [["karta", sub.map], ["samlingar", sub.collections], ["teman", sub.themes], ["lander", sub.countries], ["alla", sub.all]];
+
   const makeTrip = (themeId: string) => {
     const th = themes.find((x) => x.id === themeId)!;
     const id = createTripFrom({ name: th.title[locale], originId: trip?.originId ?? "stockholm", ids: th.destinations, locale });
@@ -88,34 +97,50 @@ export default function DiscoverPage() {
       {/* Lead theme as a cover */}
       <section className="relative h-[78svh] min-h-[520px] overflow-hidden text-white">
         <Photo id={lead.cover} alt={lead.title[locale]} priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} />
-        <div className="absolute inset-0 bg-gradient-to-t from-night via-night/40 to-night/10" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/40 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-14 sm:px-8 md:pb-20">
           <p className="text-sand">{dc.title}</p>
           <h1 className="mt-2 max-w-4xl font-serif text-[clamp(2.75rem,7vw,5.75rem)] leading-[0.95]">{lead.title[locale]}</h1>
           <p className="mt-5 max-w-xl text-lg text-white/80">{lead.intro[locale]}</p>
           <p className="mt-4 text-white/60">{lead.destinations.map((id) => dName(destinationById[id], locale)).join(" · ")}</p>
-          <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-signal px-6 py-3.5 font-medium hover:bg-[#9c3f1e]">
+          <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-rail px-6 py-3.5 font-medium hover:bg-[#a93a25]">
             {dc.makeTrip} <ArrowRight className="size-4" aria-hidden />
           </button>
         </div>
       </section>
 
+      {/* Section navigation – sticks under the site header */}
+      <nav aria-label={sub.label} className="sticky top-16 z-20 overflow-hidden md:top-[100px] border-b border-line bg-deep/90 backdrop-blur">
+        <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] sm:px-8">
+          {subLinks.map(([id, label], i) => (
+            <li key={id} className="shrink-0">
+              <a href={`#${id}`} className="flex items-center gap-2 rounded-full px-3 py-2 text-ink/80 hover:bg-paper hover:text-night">
+                <span className="text-signal">{String(i + 1).padStart(2, "0")}</span>{label}
+              </a>
+            </li>
+          ))}
+          <li className="ml-auto hidden shrink-0 sm:block"><span className="block px-3 py-2 text-muted">{sub.count(destinations.length)}</span></li>
+        </ul>
+      </nav>
+
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <p className="mx-auto max-w-2xl py-20 text-center font-serif text-3xl italic leading-snug text-night md:py-28 md:text-4xl">{dc.intro}</p>
 
-        <section aria-labelledby="map-h">
+        <section id="karta" aria-labelledby="map-h" className="scroll-mt-44">
           <h2 id="map-h" className="font-serif text-4xl text-night md:text-5xl">{dc.mapHeading}</h2>
           <p className="mt-2 max-w-xl text-ink/75">{dc.mapBody}</p>
           <div className="mt-6"><DiscoverMap /></div>
         </section>
 
-        {savedPlaces.length > 0 && <Collection title={dc.savedHeading} items={savedPlaces} />}
-        {collections.map(([title, items]) => <Collection key={title} title={title} items={items} />)}
+        <div id="samlingar" className="scroll-mt-44">
+          {savedPlaces.length > 0 && <Collection title={dc.savedHeading} items={savedPlaces} />}
+          {collections.map(([title, items]) => <Collection key={title} title={title} items={items} />)}
+        </div>
 
         <div className="h-24 md:h-32" aria-hidden />
         {/* Themes: alternating editorial spreads */}
-        <h2 className="sr-only">{dc.themes}</h2>
-        <div className="space-y-24 md:space-y-32">
+        <h2 id="teman" className="scroll-mt-44 font-mono text-xs uppercase tracking-[0.2em] text-sand">{dc.themes}</h2>
+        <div className="mt-10 space-y-24 md:space-y-32">
           {rest.map((th, i) => (
             <Reveal key={th.id} className="grid items-center gap-8 md:grid-cols-12 md:gap-12">
               <div className={cn("md:col-span-7", i % 2 && "md:order-2 md:col-start-6")}>
@@ -143,14 +168,31 @@ export default function DiscoverPage() {
           ))}
         </div>
 
+        {/* Country index */}
+        <section id="lander" className="mt-32 scroll-mt-44" aria-labelledby="land-h">
+          <h2 id="land-h" className="font-serif text-4xl text-night md:text-5xl">{sub.countriesHeading}</h2>
+          <p className="mt-2 text-ink/75">{sub.countriesBody}</p>
+          <ul className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {countries.map(([cc, n]) => (
+              <li key={cc} className="border-b border-line">
+                <a href="#alla" onClick={() => setCountry(cc)} className="group flex items-baseline justify-between gap-3 py-3">
+                  <span className="min-w-0 truncate font-serif text-xl text-night group-hover:text-signal">{countryNames[cc][locale]}</span>
+                  <span className="font-mono text-xs text-muted">{String(n).padStart(2, "0")}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* Everything */}
-        <section className="mt-32 border-t border-night pt-10" aria-labelledby="all-h">
+        <section id="alla" className="mt-32 scroll-mt-44 border-t border-night pt-10" aria-labelledby="all-h">
           <h2 id="all-h" className="font-serif text-4xl text-night md:text-5xl">{dc.all}</h2>
           <p className="mt-2 text-ink/75">{trip ? t.app.discover.addTo(trip.name) : dc.allBody}</p>
           <div className="mt-8">
             <DestinationBrowser
               linkToDetail
               extended
+              country={country}
               originId={trip?.originId}
               inRoute={inRoute}
               onAdd={

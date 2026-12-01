@@ -1024,5 +1024,765 @@ export const photos: Record<string, Photo> = {
     "artist": "Zarateman",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:San_Sebasti%C3%A1n_-_Ayuntamiento_10.jpg"
+  },
+  "annecy": {
+    "src": "/images/destinations/annecy.jpg",
+    "width": 1600,
+    "height": 1081,
+    "artist": "Florian Pépellin",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pr%C3%A9fecture_de_Haute-Savoie_(Annecy)_(cropped).JPG"
+  },
+  "arles": {
+    "src": "/images/destinations/arles.jpg",
+    "width": 1280,
+    "height": 622,
+    "artist": "Chensiyuan",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1_arles_france_2016.jpg"
+  },
+  "assisi": {
+    "src": "/images/destinations/assisi.jpg",
+    "width": 1280,
+    "height": 960,
+    "artist": "Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:AssisiDec122023_03.jpg"
+  },
+  "aveiro": {
+    "src": "/images/destinations/aveiro.jpg",
+    "width": 1280,
+    "height": 1280,
+    "artist": "Threeohsix",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Canal_Central_de_Aveiro_em_Setembro_2025_-_Foto_07.jpg"
+  },
+  "bacharach": {
+    "src": "/images/destinations/bacharach.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Jiuguang Wang",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bacharach_from_the_Postenturm.jpg"
+  },
+  "berchtesgaden": {
+    "src": "/images/destinations/berchtesgaden.jpg",
+    "width": 840,
+    "height": 573,
+    "artist": "Wikiuser100",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Watzman_8-15-2010.jpg"
+  },
+  "bergamo": {
+    "src": "/images/destinations/bergamo.jpg",
+    "width": 1280,
+    "height": 915,
+    "artist": "Ввласенко",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Upper_City_of_Bergamo._View_from_Via_al_Castello._Italy.jpg"
+  },
+  "braga": {
+    "src": "/images/destinations/braga.jpg",
+    "width": 1280,
+    "height": 851,
+    "artist": "Michael Paraskevas",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Braga_-_Cathedral_(Se)_-_panoramio.jpg"
+  },
+  "bregenz": {
+    "src": "/images/destinations/bregenz.jpg",
+    "width": 1280,
+    "height": 647,
+    "artist": "Feel free to use my photos, but please mention me as the author and if you want ",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bregenz_am_Morgen_vom_Seibel,_B%C3%B6hringer.jpg"
+  },
+  "brighton": {
+    "src": "/images/destinations/brighton.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Photograph by Mike Peel (www.mikepeel.net).",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:At_Brighton,_East_Sussex_2024_019.jpg"
+  },
+  "cambridge": {
+    "src": "/images/destinations/cambridge.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Jean-Christophe BENOIST",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cambridge_-_Kings_College_vue_des_backs.jpg"
+  },
+  "cardiff": {
+    "src": "/images/destinations/cardiff.jpg",
+    "width": 500,
+    "height": 283,
+    "artist": "grahamwell / Graham profile at Flickr website",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cardiff_Bay_WMC.jpg"
+  },
+  "catania": {
+    "src": "/images/destinations/catania.jpg",
+    "width": 1280,
+    "height": 852,
+    "artist": "Dariolp83",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Catania_vista_dall%27alto_e_il_vulcano_Etna_a_sovrastarla.jpg"
+  },
+  "cluj": {
+    "src": "/images/destinations/cluj.jpg",
+    "width": 1280,
+    "height": 848,
+    "artist": "Robert Puțeanu",
+    "license": "CC BY-SA 3.0 ro",
+    "source": "https://commons.wikimedia.org/wiki/File:Biserica_romano-catolic%C4%83_%22Sf%C3%A2ntul_Mihail%22.jpg"
+  },
+  "coimbra": {
+    "src": "/images/destinations/coimbra.jpg",
+    "width": 1280,
+    "height": 648,
+    "artist": "Leandro Neumann Ciuffo",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Coimbra_e_o_rio_Mondego_(6167200429)_(cropped).jpg"
+  },
+  "cork": {
+    "src": "/images/destinations/cork.jpg",
+    "width": 1280,
+    "height": 960,
+    "artist": "Darius Whelan",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:University_College_Cork_-_Quad_during_Eclipse_2015_(16684104050).jpg"
+  },
+  "delft": {
+    "src": "/images/destinations/delft.jpg",
+    "width": 1280,
+    "height": 879,
+    "artist": "Zairon",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Delft_Blick_von_der_Nieuwe_Kerk_auf_die_Oude_Kerk_1.jpg"
+  },
+  "desenzano": {
+    "src": "/images/destinations/desenzano.jpg",
+    "width": 1280,
+    "height": 855,
+    "artist": "Fabio Pani",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Porto_Vecchio,_Desenzano_del_Garda,_Italy.jpg"
+  },
+  "dublin": {
+    "src": "/images/destinations/dublin.jpg",
+    "width": 1280,
+    "height": 720,
+    "artist": "瑞丽江的河水",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dublin_-_aerial_-_2025-07-07_01.jpg"
+  },
+  "erfurt": {
+    "src": "/images/destinations/erfurt.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Eremeev",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kr%C3%A4merbr%C3%BCcke,_Erfurt_6.jpg"
+  },
+  "evora": {
+    "src": "/images/destinations/evora.jpg",
+    "width": 1280,
+    "height": 960,
+    "artist": "Kent Wang",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Templo_Romano_de_%C3%89vora_from_the_northwest_80.jpg"
+  },
+  "faro": {
+    "src": "/images/destinations/faro.jpg",
+    "width": 1280,
+    "height": 719,
+    "artist": "Arne Müseler",
+    "license": "CC BY-SA 3.0 de",
+    "source": "https://commons.wikimedia.org/wiki/File:2021_12_12_arne_mueseler_08_17_0576.jpg"
+  },
+  "galway": {
+    "src": "/images/destinations/galway.jpg",
+    "width": 800,
+    "height": 533,
+    "artist": "Unknown authorUnknown author",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Galway_cathedral.jpg"
+  },
+  "garmisch": {
+    "src": "/images/destinations/garmisch.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Octagon",
+    "license": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Garmisch-Partenkirchen.JPG"
+  },
+  "glasgow": {
+    "src": "/images/destinations/glasgow.jpg",
+    "width": 1280,
+    "height": 720,
+    "artist": "瑞丽江的河水",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Glasgow_-_aerial_-_2025-04-17_14.jpg"
+  },
+  "helsingborg": {
+    "src": "/images/destinations/helsingborg.jpg",
+    "width": 1280,
+    "height": 696,
+    "artist": "This image was produced by me, David Castor (user:dcastor). The pictures I submi",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Inre_hamnen_i_Helsingborg.jpg"
+  },
+  "helsingor": {
+    "src": "/images/destinations/helsingor.jpg",
+    "width": 1280,
+    "height": 538,
+    "artist": "Karen Rustad",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Helsing%C3%B8r_Elsinore_from_sea_01.jpg"
+  },
+  "inverness": {
+    "src": "/images/destinations/inverness.jpg",
+    "width": 1280,
+    "height": 884,
+    "artist": "Diliff",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Inverness_Castle,_Scotland_-_Diliff.jpg"
+  },
+  "kalabaka": {
+    "src": "/images/destinations/kalabaka.jpg",
+    "width": 1280,
+    "height": 958,
+    "artist": "Stanislav Amelchyts",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B5%D1%82%D0%B5%D0%BE%D1%80%D0%B0_-_panoramio_(14).jpg"
+  },
+  "karlovy-vary": {
+    "src": "/images/destinations/karlovy-vary.jpg",
+    "width": 900,
+    "height": 600,
+    "artist": "Jialiang Gao, www.peace-on-earth.org",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Karlovy_Vary_Czech.jpg"
+  },
+  "kitzbuhel": {
+    "src": "/images/destinations/kitzbuhel.jpg",
+    "width": 1316,
+    "height": 1858,
+    "artist": "Wolfgang Glock",
+    "license": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kitzbuehel03.JPG"
+  },
+  "koblenz": {
+    "src": "/images/destinations/koblenz.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Holger Weinandt",
+    "license": "CC BY-SA 3.0 de",
+    "source": "https://commons.wikimedia.org/wiki/File:Schloss_Stolzenfels_01_Koblenz_2015.jpg"
+  },
+  "konstanz": {
+    "src": "/images/destinations/konstanz.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "JoachimKohler-HB",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rheintorturm_in_Konstanz.jpg"
+  },
+  "kosice": {
+    "src": "/images/destinations/kosice.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Rl91",
+    "license": "GFDL",
+    "source": "https://commons.wikimedia.org/wiki/File:D%C3%B3m_sv%C3%A4tej_Al%C5%BEbety.jpg"
+  },
+  "kutna-hora": {
+    "src": "/images/destinations/kutna-hora.jpg",
+    "width": 1280,
+    "height": 960,
+    "artist": "al.trcka",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kutn%C3%A1_Hora_(003).jpg"
+  },
+  "la-rochelle": {
+    "src": "/images/destinations/la-rochelle.jpg",
+    "width": 1280,
+    "height": 721,
+    "artist": "Mister Brown",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:La_rochelle,_Le_vieux_port.JPG"
+  },
+  "lagos": {
+    "src": "/images/destinations/lagos.jpg",
+    "width": 1280,
+    "height": 510,
+    "artist": "Bextrel",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vista_Centro_Hist%C3%B3rico_de_Lagos_(cropped).jpg"
+  },
+  "leuven": {
+    "src": "/images/destinations/leuven.jpg",
+    "width": 1280,
+    "height": 1040,
+    "artist": "Vandevorst, Kris",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tafelrond_Leuven_-_385956_-_onroerenderfgoed.jpg"
+  },
+  "lindau": {
+    "src": "/images/destinations/lindau.jpg",
+    "width": 1280,
+    "height": 866,
+    "artist": "Edda Praefcke",
+    "license": "CC BY 2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Lindau_Insel_Luftbild3.jpg"
+  },
+  "liverpool": {
+    "src": "/images/destinations/liverpool.jpg",
+    "width": 1280,
+    "height": 644,
+    "artist": "Peter Tarleton",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pier_Head,_Liverpool_-_geograph.org.uk_-_3059094.jpg"
+  },
+  "locarno": {
+    "src": "/images/destinations/locarno.jpg",
+    "width": 1280,
+    "height": 720,
+    "artist": "Ozonski",
+    "license": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Locarno_porto_-_panoramio.jpg"
+  },
+  "maastricht": {
+    "src": "/images/destinations/maastricht.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Bert Kaufmann",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Maastricht_sunset.jpg"
+  },
+  "mantua": {
+    "src": "/images/destinations/mantua.jpg",
+    "width": 1280,
+    "height": 857,
+    "artist": "User:EdoM",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dsc_1150_Mantua.jpg"
+  },
+  "maribor": {
+    "src": "/images/destinations/maribor.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Vlada Republike Slovenije",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Mariborski_Glavni_trg.jpg"
+  },
+  "melk": {
+    "src": "/images/destinations/melk.jpg",
+    "width": 1280,
+    "height": 802,
+    "artist": "C.Stadler/Bwag",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Melk_-_Stift_(1).JPG"
+  },
+  "menton": {
+    "src": "/images/destinations/menton.jpg",
+    "width": 960,
+    "height": 640,
+    "artist": "Le poulpe ambidextre",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Menton_february_13.jpg"
+  },
+  "merano": {
+    "src": "/images/destinations/merano.jpg",
+    "width": 1280,
+    "height": 534,
+    "artist": "Rolf Kranz",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Meran,_Panorama_(Blick_vom_Pulverturm).jpg"
+  },
+  "montpellier": {
+    "src": "/images/destinations/montpellier.jpg",
+    "width": 1280,
+    "height": 850,
+    "artist": "Wolfgang Staudt",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Montpellier_Place_de_la_Com%C3%A9die.jpg"
+  },
+  "nantes": {
+    "src": "/images/destinations/nantes.jpg",
+    "width": 1280,
+    "height": 614,
+    "artist": "Eric Brosselin",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_depuis_Butte_Sainte-Anne.jpg"
+  },
+  "narvik": {
+    "src": "/images/destinations/narvik.jpg",
+    "width": 1280,
+    "height": 960,
+    "artist": "Stunu",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Narvik_from_above.JPG"
+  },
+  "nimes": {
+    "src": "/images/destinations/nimes.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Shadowgate from Novara, ITALY",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nimes_2012_(8579722371).jpg"
+  },
+  "novi-sad": {
+    "src": "/images/destinations/novi-sad.jpg",
+    "width": 1280,
+    "height": 836,
+    "artist": "Bybbisch94, Christian Gebhardt",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:20230429.Ansichten_in_Novi_Sad.-039.jpg"
+  },
+  "olomouc": {
+    "src": "/images/destinations/olomouc.jpg",
+    "width": 1280,
+    "height": 720,
+    "artist": "Lehky.cz",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Horn%C3%AD_n%C3%A1m%C4%9Bst%C3%AD_Olomouc,_leteck%C3%A1_fotografie_1.jpg"
+  },
+  "orvieto": {
+    "src": "/images/destinations/orvieto.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "NikonZ7II",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_di_Orvieto.jpg"
+  },
+  "ostersund": {
+    "src": "/images/destinations/ostersund.jpg",
+    "width": 1280,
+    "height": 604,
+    "artist": "Hult",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%C3%96stersund_3.jpg"
+  },
+  "oxford": {
+    "src": "/images/destinations/oxford.jpg",
+    "width": 1280,
+    "height": 950,
+    "artist": "Tony Hisgett from Birmingham, UK",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Museum_of_Oxford_(5652685943).jpg"
+  },
+  "padua": {
+    "src": "/images/destinations/padua.jpg",
+    "width": 1280,
+    "height": 650,
+    "artist": "Hannelore",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Prato_della_Valle.JPG"
+  },
+  "parma": {
+    "src": "/images/destinations/parma.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Città di Parma",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Parma_dal_Duomo,_settembre_2014-1_(15481932581).jpg"
+  },
+  "perugia": {
+    "src": "/images/destinations/perugia.jpg",
+    "width": 1280,
+    "height": 720,
+    "artist": "Messer Amanuense Perusino",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_perugia_da_viale_indipendenza_2023.jpg"
+  },
+  "ravenna": {
+    "src": "/images/destinations/ravenna.jpg",
+    "width": 1280,
+    "height": 977,
+    "artist": "Zairon",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ravenna_Mausoleo_di_Teodorico_Esterno_08.jpg"
+  },
+  "riga": {
+    "src": "/images/destinations/riga.jpg",
+    "width": 1280,
+    "height": 768,
+    "artist": "Jorge Franganillo from Barcelona, Spain",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Riga_(33844464828).jpg"
+  },
+  "rijeka": {
+    "src": "/images/destinations/rijeka.jpg",
+    "width": 1280,
+    "height": 852,
+    "artist": "Antonio199cro",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rijeka_Riva_promenade_aerial.jpg"
+  },
+  "ronda": {
+    "src": "/images/destinations/ronda.jpg",
+    "width": 1280,
+    "height": 859,
+    "artist": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ronda_aerial.jpg"
+  },
+  "roskilde": {
+    "src": "/images/destinations/roskilde.jpg",
+    "width": 800,
+    "height": 600,
+    "artist": "Nico/ Nils Jepsen",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:RD_fra_bispegaarden.jpg"
+  },
+  "rothenburg": {
+    "src": "/images/destinations/rothenburg.jpg",
+    "width": 1280,
+    "height": 857,
+    "artist": "Berthold Werner",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Rothenburg_BW_4.JPG"
+  },
+  "rouen": {
+    "src": "/images/destinations/rouen.jpg",
+    "width": 1600,
+    "height": 1062,
+    "artist": "Herbert Frank from Wien (Vienna), AT",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rouen_(37903223574).jpg"
+  },
+  "saint-malo": {
+    "src": "/images/destinations/saint-malo.jpg",
+    "width": 1222,
+    "height": 882,
+    "artist": "Unknown",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Saintmalo.jpg"
+  },
+  "salamanca": {
+    "src": "/images/destinations/salamanca.jpg",
+    "width": 1280,
+    "height": 683,
+    "artist": "xiquinhosilva from Cacau",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:68436-Salamanca_(49093713952)_edited.jpg"
+  },
+  "salerno": {
+    "src": "/images/destinations/salerno.jpg",
+    "width": 1280,
+    "height": 577,
+    "artist": "Cabalist12",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_of_salerno_from_arechi.jpg"
+  },
+  "santiago": {
+    "src": "/images/destinations/santiago.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Fernando Pascullo",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Santiago_Cathedral_2021_-_west_panorama.jpg"
+  },
+  "segovia": {
+    "src": "/images/destinations/segovia.jpg",
+    "width": 1280,
+    "height": 640,
+    "artist": "Carlos Delgado",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Segovia_-_02.jpg"
+  },
+  "sintra": {
+    "src": "/images/destinations/sintra.jpg",
+    "width": 1280,
+    "height": 613,
+    "artist": "Singa Hitam",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sintra_-_Palacio_da_Pena_(20332995770)_(cropped2).jpg"
+  },
+  "skagen": {
+    "src": "/images/destinations/skagen.jpg",
+    "width": 1600,
+    "height": 1055,
+    "artist": "John Nuttall from Hampshire, United Kingdom",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Skagen_rooftops.jpg"
+  },
+  "skopje": {
+    "src": "/images/destinations/skopje.jpg",
+    "width": 1280,
+    "height": 476,
+    "artist": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Skopje_view_from_Kale_3.jpg"
+  },
+  "sorrento": {
+    "src": "/images/destinations/sorrento.jpg",
+    "width": 1280,
+    "height": 663,
+    "artist": "Kim Traynor",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_Sorrento.jpg"
+  },
+  "st-gallen": {
+    "src": "/images/destinations/st-gallen.jpg",
+    "width": 1280,
+    "height": 851,
+    "artist": "albinfo",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:St.Gallen_vonDreiweieren_09.jpg"
+  },
+  "st-moritz": {
+    "src": "/images/destinations/st-moritz.jpg",
+    "width": 1200,
+    "height": 801,
+    "artist": "Travelleronthego49",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Exterior_Winter_2016_17_Fotograf_Romano_Salis_(21).jpg"
+  },
+  "tallinn": {
+    "src": "/images/destinations/tallinn.jpg",
+    "width": 1280,
+    "height": 854,
+    "artist": "Jorge Franganillo",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Raekoja_plats_at_night.jpg"
+  },
+  "taormina": {
+    "src": "/images/destinations/taormina.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Carsten Steger",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_coast_of_Taormina_(view_from_the_southeast).jpg"
+  },
+  "tarragona": {
+    "src": "/images/destinations/tarragona.jpg",
+    "width": 1280,
+    "height": 958,
+    "artist": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Roman_circus_of_Tarraco_01.jpg"
+  },
+  "tartu": {
+    "src": "/images/destinations/tartu.jpg",
+    "width": 1200,
+    "height": 900,
+    "artist": "Boreaallane",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tartu_(2019).jpg"
+  },
+  "the-hague": {
+    "src": "/images/destinations/the-hague.jpg",
+    "width": 1280,
+    "height": 809,
+    "artist": "Zairon",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Den_Haag_Skyline_1.jpg"
+  },
+  "timisoara": {
+    "src": "/images/destinations/timisoara.jpg",
+    "width": 1280,
+    "height": 720,
+    "artist": "Marius Catalin Boldeanu",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pia%C8%9Ba_Victoriei_Timi%C8%99oara.jpg"
+  },
+  "torun": {
+    "src": "/images/destinations/torun.jpg",
+    "width": 1280,
+    "height": 868,
+    "artist": "Domun",
+    "license": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Stare_Miasto,_Ratusz_Staromiejski_w_Toruniu.jpg"
+  },
+  "tours": {
+    "src": "/images/destinations/tours.jpg",
+    "width": 1280,
+    "height": 876,
+    "artist": "Jules78120",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tram_et_h%C3%B4tel_de_ville_de_Tours.JPG"
+  },
+  "trento": {
+    "src": "/images/destinations/trento.jpg",
+    "width": 1280,
+    "height": 960,
+    "artist": "BelPatty86",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Trento_visione_d%27insieme_6.jpg"
+  },
+  "trier": {
+    "src": "/images/destinations/trier.jpg",
+    "width": 1280,
+    "height": 850,
+    "artist": "CTHOE",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Trier-Blick-vom_Weishaus.JPG"
+  },
+  "turku": {
+    "src": "/images/destinations/turku.jpg",
+    "width": 1280,
+    "height": 445,
+    "artist": "Markus Koljonen (Dilaudid) with thanks to Jontts and Turku Cathedral",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:View_from_Turku_Cathedral_tower.jpg"
+  },
+  "vilnius": {
+    "src": "/images/destinations/vilnius.jpg",
+    "width": 1600,
+    "height": 1067,
+    "artist": "BigHead",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vilnius_old_town_by_Augustas_Didzgalvis.jpg"
+  },
+  "weimar": {
+    "src": "/images/destinations/weimar.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "Thuringius",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Weimar_stadtschloss_front_2025.jpg"
+  },
+  "wurzburg": {
+    "src": "/images/destinations/wurzburg.jpg",
+    "width": 1600,
+    "height": 1067,
+    "artist": "Christian Horvat",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Marienberg_wuerzburg.jpg"
+  },
+  "zadar": {
+    "src": "/images/destinations/zadar.jpg",
+    "width": 1280,
+    "height": 853,
+    "artist": "dronepicr",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Roman_Forum_in_Zadar,_Croatia_(48607823862).jpg"
+  },
+  "zakopane": {
+    "src": "/images/destinations/zakopane.jpg",
+    "width": 1280,
+    "height": 960,
+    "artist": "Jerzy Opioła",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Zakopane_T58.jpg"
+  },
+  "zaragoza": {
+    "src": "/images/destinations/zaragoza.jpg",
+    "width": 1120,
+    "height": 546,
+    "artist": "Turol Jones, un artista de cojones from Villanueva del Cascajal, República Indep",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Zaragoza_-_Bas%C3%ADlica_del_Pilar_y_r%C3%ADo_Ebro.jpg"
+  },
+  "lulea": {
+    "src": "/images/destinations/lulea.jpg",
+    "width": 1600,
+    "height": 1062,
+    "artist": "Andreas Harnemo",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lulea-city-festival-water.jpg"
   }
 };

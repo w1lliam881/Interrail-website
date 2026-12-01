@@ -8,7 +8,7 @@ import countries from "./countries.json";
 import { editorial } from "./editorial";
 
 export type Tag = "city" | "coast" | "mountains" | "culture" | "food" | "nightlife" | "nature" | "scenic";
-export type Region = "scandinavia" | "western" | "central" | "alps" | "southern" | "eastern" | "balkans";
+export type Region = "scandinavia" | "western" | "central" | "alps" | "southern" | "eastern" | "balkans" | "custom";
 
 export type Destination = {
   id: string;
@@ -22,6 +22,8 @@ export type Destination = {
   population: number | null;
   /** Hand-written editorial line, when we have one. */
   line?: { sv: string; en: string };
+  /** Found through free search – no curated guide, photo or rail data. */
+  custom?: boolean;
 };
 
 type CoreRow = { id: string; name: { sv: string; en: string }; cc: string; region: string; lat: number; lon: number; tags: string[]; population: number | null };

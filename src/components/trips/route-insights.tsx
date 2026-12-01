@@ -104,7 +104,7 @@ export function ImprovePanel({
     <AnimatePresence>
       {open && (
         <>
-          <motion.div className="fixed inset-0 z-50 bg-night/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div className="fixed inset-0 z-50 bg-deep/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.aside
             role="dialog"
             aria-modal="true"
@@ -117,7 +117,7 @@ export function ImprovePanel({
           >
             <div className="flex items-start justify-between gap-4">
               <h2 className="font-serif text-3xl text-night">{e.panelTitle}</h2>
-              <button onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-night/5" aria-label={t.a11y.close}>
+              <button onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-deep/5" aria-label={t.a11y.close}>
                 <X className="size-4" />
               </button>
             </div>

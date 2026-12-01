@@ -21,7 +21,7 @@ export function PlacePicker({ label, value, onChange, exclude = [] }: { label: s
       <p className="text-sm text-muted">{label}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {value.map((id) => (
-          <span key={id} className="inline-flex items-center gap-1 rounded-full bg-night py-1 pl-3 pr-1.5 text-sm text-white">
+          <span key={id} className="inline-flex items-center gap-1 rounded-full bg-night py-1 pl-3 pr-1.5 text-sm text-deep">
             {destinationById[id]?.name[locale] ?? id}
             <button type="button" onClick={() => onChange(value.filter((x) => x !== id))} aria-label={`${t.app.builder.remove} ${destinationById[id]?.name[locale]}`} className="grid size-5 place-items-center rounded-full hover:bg-white/20">
               <X className="size-3" aria-hidden />

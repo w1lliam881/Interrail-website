@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const tone: Record<DataStatus, string> = {
   verified: "text-forest-light",
   user: "text-forest-light",
-  indicative: "text-[#7a5a2c]",
+  indicative: "text-sand",
   estimated: "text-signal",
   unavailable: "text-muted",
 };

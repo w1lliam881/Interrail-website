@@ -4,6 +4,7 @@
  * network fall back to a geographic estimate that is always flagged as such. A future provider
  * (e.g. processed open GTFS timetables) can return verified legs through the same Leg shape.
  */
+import { edgeLine } from "@/features/rail/geometry";
 import { destinationById } from "@/features/destinations/data";
 import { sources, type DataStatus, type Source } from "@/features/data/status";
 import { edges, type Confidence, type Reservation } from "@/features/rail/network";
@@ -23,6 +24,8 @@ export type Leg = {
   status: DataStatus;
   source: Source;
   confidence: Confidence;
+  /** Geometry [lon, lat]: along the generalised real rail network where known, else schematic via stations. */
+  geometry: [number, number][];
 };
 
 const CHANGE_BUFFER: [number, number] = [15, 40]; // time added when a path combines two network edges
@@ -72,9 +75,15 @@ export function getLeg(from: string, to: string): Leg {
     const es = path.map((i) => edges[i]);
     const changes = es.length - 1;
     const through: string[] = [];
+    const geometry: [number, number][] = [];
+    const pt = (id: string): [number, number] => [destinationById[id]?.lon ?? 0, destinationById[id]?.lat ?? 0];
     let cur = from;
+    geometry.push(pt(from));
     for (const ed of es) {
-      cur = ed.a === cur ? ed.b : ed.a;
+      const forward = ed.a === cur;
+      geometry.push(...edgeLine(ed, cur).coords.slice(1, -1));
+      cur = forward ? ed.b : ed.a;
+      geometry.push(pt(cur));
       if (cur !== to) through.push(cur);
     }
     leg = {
@@ -90,13 +99,15 @@ export function getLeg(from: string, to: string): Leg {
       kind: "network",
       status: "indicative",
       source: sources.curatedRail,
+      geometry,
       confidence: es.some((x) => x.confidence === "low") ? "low" : "medium",
     };
   } else {
     const a = destinationById[from], b = destinationById[to];
     const km = a && b ? haversineKm(a, b) : 0;
     const m = Math.round(((km * 1.3) / 85) * 60 + 30);
-    leg = { from, to, through: [], minutes: [m, Math.round(m * 1.4)], transfers: 1, viaNotes: [], reservation: "no", night: false, kind: "rough", status: "estimated", source: sources.geography, confidence: "low" };
+    leg = { from, to, through: [], minutes: [m, Math.round(m * 1.4)], transfers: 1, viaNotes: [], reservation: "no", night: false, kind: "rough", status: "estimated", source: sources.geography, confidence: "low",
+      geometry: a && b ? [[a.lon, a.lat], [b.lon, b.lat]] : [] };
   }
   cache.set(key, leg);
   return leg;

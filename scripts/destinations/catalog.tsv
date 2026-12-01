@@ -116,7 +116,7 @@ lucca	Lucca	Lucca	Lucca	IT	southern	culture
 siena	Siena	Siena	Siena	IT	southern	culture,food
 rome	Rome	Rom	Rome	IT	southern	city,culture,food
 naples	Naples	Neapel	Naples	IT	southern	food,coast
-sorrento	Sorrento	Sorrento	Sorrento	IT	southern	coast,scenic
+sorrento	Sorrento, Campania	Sorrento	Sorrento	IT	southern	coast,scenic
 bari	Bari	Bari	Bari	IT	southern	coast,food
 lecce	Lecce	Lecce	Lecce	IT	southern	culture
 barcelona	Barcelona	Barcelona	Barcelona	ES	southern	city,coast,nightlife
@@ -136,3 +136,111 @@ sintra	Sintra	Sintra	Sintra	PT	southern	culture,nature
 porto	Porto	Porto	Porto	PT	southern	city,food
 coimbra	Coimbra	Coimbra	Coimbra	PT	southern	culture
 faro	Faro, Portugal	Faro	Faro	PT	southern	coast
+kalmar	Kalmar	Kalmar	Kalmar	SE	scandinavia	culture,coast
+helsingborg	Helsingborg	Helsingborg	Helsingborg	SE	scandinavia	coast,culture
+ostersund	Östersund	Östersund	Östersund	SE	scandinavia	nature
+lulea	Luleå	Luleå	Luleå	SE	scandinavia	coast,nature
+narvik	Narvik	Narvik	Narvik	NO	scandinavia	nature,scenic,mountains
+stavanger	Stavanger	Stavanger	Stavanger	NO	scandinavia	coast,nature,food
+andalsnes	Åndalsnes	Åndalsnes	Åndalsnes	NO	scandinavia	mountains,scenic,nature
+roskilde	Roskilde	Roskilde	Roskilde	DK	scandinavia	culture
+helsingor	Helsingør	Helsingør	Helsingør	DK	scandinavia	culture,coast
+skagen	Skagen	Skagen	Skagen	DK	scandinavia	coast,nature
+turku	Turku	Åbo	Turku	FI	scandinavia	culture,coast
+tampere	Tampere	Tammerfors	Tampere	FI	scandinavia	city,culture
+rovaniemi	Rovaniemi	Rovaniemi	Rovaniemi	FI	scandinavia	nature
+tallinn	Tallinn	Tallinn	Tallinn	EE	eastern	city,culture,coast
+tartu	Tartu	Tartu	Tartu	EE	eastern	culture
+riga	Riga	Riga	Riga	LV	eastern	city,culture,food
+vilnius	Vilnius	Vilnius	Vilnius	LT	eastern	city,culture
+kaunas	Kaunas	Kaunas	Kaunas	LT	eastern	culture
+glasgow	Glasgow	Glasgow	Glasgow	GB	western	city,culture,nightlife
+inverness	Inverness	Inverness	Inverness	GB	western	nature,scenic
+fort-william	Fort William, Highland	Fort William	Fort William	GB	western	mountains,scenic,nature
+liverpool	Liverpool	Liverpool	Liverpool	GB	western	city,culture,nightlife
+oxford	Oxford	Oxford	Oxford	GB	western	culture
+cambridge	Cambridge	Cambridge	Cambridge	GB	western	culture
+brighton	Brighton	Brighton	Brighton	GB	western	coast,nightlife
+cardiff	Cardiff	Cardiff	Cardiff	GB	western	city,culture
+dublin	Dublin	Dublin	Dublin	IE	western	city,culture,nightlife
+galway	Galway	Galway	Galway	IE	western	coast,culture,food
+cork	Cork (city)	Cork	Cork	IE	western	food,culture
+the-hague	The Hague	Haag	The Hague	NL	western	city,coast,culture
+maastricht	Maastricht	Maastricht	Maastricht	NL	western	culture,food
+delft	Delft	Delft	Delft	NL	western	culture
+leuven	Leuven	Leuven	Leuven	BE	western	culture,food
+rouen	Rouen	Rouen	Rouen	FR	western	culture
+tours	Tours	Tours	Tours	FR	western	culture,food
+nantes	Nantes	Nantes	Nantes	FR	western	city,culture
+la-rochelle	La Rochelle	La Rochelle	La Rochelle	FR	western	coast,food
+saint-malo	Saint-Malo	Saint-Malo	Saint-Malo	FR	western	coast,culture
+dijon	Dijon	Dijon	Dijon	FR	western	food,culture
+biarritz	Biarritz	Biarritz	Biarritz	FR	southern	coast
+montpellier	Montpellier	Montpellier	Montpellier	FR	southern	city,coast
+arles	Arles	Arles	Arles	FR	southern	culture
+nimes	Nîmes	Nîmes	Nîmes	FR	southern	culture
+menton	Menton	Menton	Menton	FR	southern	coast,scenic
+grenoble	Grenoble	Grenoble	Grenoble	FR	alps	mountains,city
+potsdam	Potsdam	Potsdam	Potsdam	DE	central	culture
+weimar	Weimar	Weimar	Weimar	DE	central	culture
+erfurt	Erfurt	Erfurt	Erfurt	DE	central	culture
+rothenburg	Rothenburg ob der Tauber	Rothenburg ob der Tauber	Rothenburg ob der Tauber	DE	central	culture
+wurzburg	Würzburg	Würzburg	Würzburg	DE	central	culture,food
+koblenz	Koblenz	Koblenz	Koblenz	DE	central	scenic,culture
+bacharach	Bacharach	Bacharach	Bacharach	DE	central	scenic,food
+trier	Trier	Trier	Trier	DE	central	culture
+konstanz	Konstanz	Konstanz	Konstanz	DE	central	nature,culture
+lindau	Lindau	Lindau	Lindau	DE	alps	scenic,nature
+berchtesgaden	Berchtesgaden	Berchtesgaden	Berchtesgaden	DE	alps	mountains,nature
+garmisch	Garmisch-Partenkirchen	Garmisch-Partenkirchen	Garmisch-Partenkirchen	DE	alps	mountains,nature
+karlovy-vary	Karlovy Vary	Karlovy Vary	Karlovy Vary	CZ	central	culture
+olomouc	Olomouc	Olomouc	Olomouc	CZ	central	culture
+kutna-hora	Kutná Hora	Kutná Hora	Kutná Hora	CZ	central	culture
+torun	Toruń	Toruń	Toruń	PL	eastern	culture
+zakopane	Zakopane	Zakopane	Zakopane	PL	eastern	mountains,nature
+kosice	Košice	Košice	Košice	SK	central	culture
+pecs	Pécs	Pécs	Pécs	HU	eastern	culture
+grindelwald	Grindelwald	Grindelwald	Grindelwald	CH	alps	mountains,scenic,nature
+st-gallen	St. Gallen	S:t Gallen	St. Gallen	CH	alps	culture
+locarno	Locarno	Locarno	Locarno	CH	alps	nature,scenic
+kitzbuhel	Kitzbühel	Kitzbühel	Kitzbühel	AT	alps	mountains,nature
+bregenz	Bregenz	Bregenz	Bregenz	AT	alps	culture,nature
+melk	Melk	Melk	Melk	AT	central	culture,scenic
+trento	Trento	Trento	Trento	IT	alps	mountains,culture
+merano	Merano	Merano	Merano	IT	alps	mountains,nature
+padua	Padua	Padua	Padua	IT	southern	culture
+ravenna	Ravenna	Ravenna	Ravenna	IT	southern	culture
+parma	Parma	Parma	Parma	IT	southern	food,culture
+mantua	Mantua	Mantua	Mantua	IT	southern	culture
+bergamo	Bergamo	Bergamo	Bergamo	IT	southern	culture
+desenzano	Desenzano del Garda	Desenzano del Garda	Desenzano del Garda	IT	alps	nature,coast
+orvieto	Orvieto	Orvieto	Orvieto	IT	southern	culture,food
+assisi	Assisi	Assisi	Assisi	IT	southern	culture
+perugia	Perugia	Perugia	Perugia	IT	southern	culture,food
+salerno	Salerno	Salerno	Salerno	IT	southern	coast
+palermo	Palermo	Palermo	Palermo	IT	southern	city,food,culture
+catania	Catania	Catania	Catania	IT	southern	food,coast
+taormina	Taormina	Taormina	Taormina	IT	southern	coast,scenic
+rimini	Rimini	Rimini	Rimini	IT	southern	coast,nightlife
+sanremo	Sanremo	Sanremo	Sanremo	IT	southern	coast
+zaragoza	Zaragoza	Zaragoza	Zaragoza	ES	southern	city,food
+salamanca	Salamanca	Salamanca	Salamanca	ES	southern	culture
+segovia	Segovia	Segovia	Segovia	ES	southern	culture
+santiago	Santiago de Compostela	Santiago de Compostela	Santiago de Compostela	ES	southern	culture,food
+tarragona	Tarragona	Tarragona	Tarragona	ES	southern	coast,culture
+ronda	Ronda	Ronda	Ronda	ES	southern	scenic,culture
+lagos	Lagos, Portugal	Lagos	Lagos	PT	southern	coast,nature
+evora	Évora	Évora	Évora	PT	southern	culture,food
+aveiro	Aveiro, Portugal	Aveiro	Aveiro	PT	southern	coast,culture
+braga	Braga	Braga	Braga	PT	southern	culture
+rijeka	Rijeka	Rijeka	Rijeka	HR	balkans	coast
+zadar	Zadar	Zadar	Zadar	HR	balkans	coast,culture
+novi-sad	Novi Sad	Novi Sad	Novi Sad	RS	balkans	culture,nightlife
+skopje	Skopje	Skopje	Skopje	MK	balkans	city,culture
+veliko-tarnovo	Veliko Tarnovo	Veliko Tarnovo	Veliko Tarnovo	BG	balkans	culture,scenic
+varna	Varna, Bulgaria	Varna	Varna	BG	balkans	coast
+cluj	Cluj-Napoca	Cluj-Napoca	Cluj-Napoca	RO	eastern	city,culture,nightlife
+sibiu	Sibiu	Sibiu	Sibiu	RO	eastern	culture
+timisoara	Timișoara	Timișoara	Timișoara	RO	eastern	culture
+kalabaka	Kalabaka	Kalambaka (Meteora)	Kalabaka (Meteora)	GR	southern	mountains,scenic,culture
+maribor	Maribor	Maribor	Maribor	SI	balkans	culture,food

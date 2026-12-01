@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -34,7 +35,7 @@ export default function NewTripPage() {
 }
 
 const chip = (on: boolean) =>
-  cn("rounded-full border px-3.5 py-1.5 text-sm transition-colors", on ? "border-night bg-night text-white" : "border-line bg-surface text-ink hover:border-night/40");
+  cn("rounded-full border px-3.5 py-1.5 text-sm transition-colors", on ? "border-night bg-night text-deep" : "border-line bg-surface text-ink hover:border-night/40");
 const field = "mt-1.5 w-full rounded-md border border-line bg-surface px-3 py-2.5 text-night outline-none focus:border-night";
 
 /** The planner: 1. your journey → 2. suggested routes (compare, explain) → 3. the journey workspace. */
@@ -47,9 +48,12 @@ function Planner() {
   const [step, setStep] = useState<"prefs" | "suggest" | "manual">("prefs");
   const [name, setName] = useState("");
   const [startDate, setStartDate] = useState(defaultStart());
-  const [travellers, setTravellers] = useState(1);
+  const qFrom = params.get("from");
+  const qNights = Number(params.get("nights"));
+  const qTrav = Number(params.get("travellers"));
+  const [travellers, setTravellers] = useState(qTrav >= 1 && qTrav <= 20 ? Math.round(qTrav) : 1);
   const [prefs, setPrefs] = useState<PlanPrefs>({
-    originId: "stockholm", nights: 14, pace: "balanced", interests: [], countries: [],
+    originId: qFrom && destinationById[qFrom] ? qFrom : "stockholm", nights: qNights >= 3 && qNights <= 30 ? Math.round(qNights) : 14, pace: "balanced", interests: [], countries: [],
     must: preset && destinationById[preset] ? [preset] : [], avoid: [], priorities: [],
   });
   const [list, setList] = useState<Suggestion[]>([]);
@@ -84,6 +88,7 @@ function Planner() {
           <p className="text-sm text-muted">{p.step(1)}</p>
           <h1 className="mt-1 font-serif text-5xl text-night">{p.s1Title}</h1>
           <p className="mt-3 max-w-xl text-ink/75">{p.s1Body}</p>
+          <Link href="/app/assistant" className="mt-4 inline-flex items-center gap-2 text-sm text-sand underline decoration-sand/40 underline-offset-4 hover:text-night">{t.nav.assistantCta}</Link>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             <label className="block text-sm text-muted">{p.from}
@@ -99,7 +104,7 @@ function Planner() {
               <input type="date" className={field} value={startDate} onChange={(e) => setStartDate(e.target.value)} aria-invalid={!validDate} />
             </label>
             <label className="block text-sm text-muted sm:col-span-2">{p.nights} <span className="text-night">{p.nightsValue(prefs.nights)}</span>
-              <input type="range" min={3} max={30} value={prefs.nights} onChange={(e) => set("nights", Number(e.target.value))} className="mt-3 w-full accent-[#B34A25]" />
+              <input type="range" min={3} max={30} value={prefs.nights} onChange={(e) => set("nights", Number(e.target.value))} className="mt-3 w-full accent-[#C4452D]" />
             </label>
             <div className="text-sm text-muted">{p.travellers}
               <div className="mt-1.5 flex w-fit items-center rounded-md border border-line bg-surface">
@@ -201,7 +206,7 @@ function Planner() {
           <div className="mt-8">
             <DestinationBrowser inRoute={new Set(picked)} onAdd={(id) => setPicked((x) => [...x, id])} onRemove={(id) => setPicked((x) => x.filter((y) => y !== id))} addedLabel={t.wizard.chosen} />
           </div>
-          <div className="sticky bottom-20 z-20 mt-10 flex flex-wrap items-center justify-between gap-3 rounded-full bg-night py-2 pl-6 pr-2 text-white shadow-lift md:bottom-6">
+          <div className="sticky bottom-20 z-20 mt-10 flex flex-wrap items-center justify-between gap-3 rounded-full border border-line bg-paper py-2 pl-6 pr-2 text-night shadow-lift md:bottom-6">
             <span className="text-sm">{t.wizard.selected(picked.length)}</span>
             <Button
               variant="signal"

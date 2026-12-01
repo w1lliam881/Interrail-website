@@ -50,7 +50,7 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
             {g.stopIndex > 0 && (
               <button onClick={() => onSelect(g.stopIndex)} className="group relative block w-full overflow-hidden rounded-sm text-left text-white">
                 <Photo id={p.destination.id} alt={city} className="[&>div]:aspect-[21/9]" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 1024px) 100vw, 34rem" />
-                <span className="absolute inset-0 bg-gradient-to-t from-night/80 to-transparent" aria-hidden />
+                <span className="absolute inset-0 bg-gradient-to-t from-deep/80 to-transparent" aria-hidden />
                 <span className="absolute bottom-3 left-4 right-4 flex items-baseline justify-between gap-3">
                   <span className="font-serif text-3xl">{city}</span>
                   <span className="text-sm text-white/85">{t.story.nights(p.nights)}</span>
@@ -81,7 +81,7 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
                       ))}
                       {plans.map((a) => (
                         <p key={a.id} className="group flex items-start gap-2 text-sm text-ink">
-                          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-signal" aria-hidden />
+                          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-rail" aria-hidden />
                           <span className="flex-1">
                             {a.time && <span className="mr-1.5 font-mono text-muted">{a.time}</span>}
                             {a.url ? <a href={a.url} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-4 hover:decoration-signal">{a.title}</a> : a.title}

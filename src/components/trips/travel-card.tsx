@@ -55,7 +55,7 @@ export function TravelCard({ trip, from, to, date }: { trip: Trip; from: string;
               {leg.night && <Moon className="mr-1 inline size-3" aria-hidden />}
               {hours(leg.minutes[0], leg.minutes[1])}
             </span>
-            <span className="relative my-1 h-px w-16 bg-night/40 sm:w-24">
+            <span className="relative my-1 h-px w-16 bg-deep/40 sm:w-24">
               <span className="absolute -top-[3px] left-0 size-[7px] rounded-full bg-night" />
               <span className="absolute -top-[3px] right-0 size-[7px] rounded-full bg-night" />
             </span>
@@ -75,9 +75,9 @@ export function TravelCard({ trip, from, to, date }: { trip: Trip; from: string;
             <>
               {viaText && <span className="rounded-full bg-bg px-2 py-1 text-ink/80">{e.via(viaText)}</span>}
               {!detail && leg.reservation !== "no" && (
-                <span className="rounded-full bg-sand/25 px-2 py-1 text-[#7a5a2c]">{leg.reservation === "required" ? e.reservation : e.reservationRec}</span>
+                <span className="rounded-full bg-sand/25 px-2 py-1 text-sand">{leg.reservation === "required" ? e.reservation : e.reservationRec}</span>
               )}
-              {leg.night && <span className="rounded-full bg-forest px-2 py-1 text-white">{e.night}</span>}
+              {leg.night && <span className="rounded-full border border-sand/50 px-2 py-1 text-sand">{e.night}</span>}
               {long && <span className="rounded-full border border-signal/40 px-2 py-1 text-signal">{e.longDay}</span>}
             </>
           )}

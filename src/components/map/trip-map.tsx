@@ -9,9 +9,22 @@ import { cn } from "@/lib/utils";
 export type MapPoint = { lat: number; lon: number; label: string; sub?: string };
 export type MapLeg = { label: string; night?: boolean; rough?: boolean };
 export type NetworkLine = { from: [number, number]; to: [number, number]; night: boolean };
+export type LegGeometry = { coords: [number, number][]; kind: "indicative" | "estimated" | "verified" | "user" | "unavailable" };
 
-const STYLE = "https://tiles.openfreemap.org/styles/positron";
-const C = { paper: "#EFEBE1", water: "#C9D6D0", line: "#243D32", signal: "#B34A25", sand: "#D9B98C" };
+import { applyMapTheme, MAP_STYLE as STYLE, mapColors } from "./theme";
+const C = { line: mapColors.route, glow: mapColors.routeGlow, sand: "#d8c6aa" };
+
+/** Adds points along long segments so the train glides smoothly. */
+function densify(c: [number, number][]) {
+  const out: [number, number][] = [];
+  c.forEach((p, i) => {
+    if (i === 0) return out.push(p);
+    const a = c[i - 1];
+    const steps = Math.max(1, Math.ceil(Math.hypot(p[0] - a[0], p[1] - a[1]) / 0.25));
+    for (let k = 1; k <= steps; k++) out.push([a[0] + ((p[0] - a[0]) * k) / steps, a[1] + ((p[1] - a[1]) * k) / steps]);
+  });
+  return out;
+}
 
 /** Cumulative-distance lookup so the train moves at constant speed along the geometry. */
 function pathSampler(coords: [number, number][]) {
@@ -33,23 +46,6 @@ function pathSampler(coords: [number, number][]) {
   };
 }
 
-function tintStyle(map: MLMap, locale: string) {
-  for (const layer of map.getStyle().layers ?? []) {
-    try {
-      if (layer.type === "symbol" && /state|poi|housenumber|transportation_name|water_name_line/.test(layer.id)) {
-        map.setLayoutProperty(layer.id, "visibility", "none");
-        continue;
-      }
-      if (layer.type === "symbol" && map.getLayoutProperty(layer.id, "text-field"))
-        map.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", `name:${locale}`], ["get", "name:latin"], ["get", "name"]]);
-      if (layer.type === "background") map.setPaintProperty(layer.id, "background-color", C.paper);
-      else if (layer.type === "fill" && /water/.test(layer.id)) map.setPaintProperty(layer.id, "fill-color", C.water);
-      else if (layer.type === "fill" && /landcover|park|wood|grass/.test(layer.id)) map.setPaintProperty(layer.id, "fill-color", "#E3E4D6");
-      else if (layer.type === "symbol" && /place|label/.test(layer.id)) map.setPaintProperty(layer.id, "text-color", "#5E6A62");
-    } catch {}
-  }
-}
-
 export function TripMap({
   points,
   focus,
@@ -63,6 +59,7 @@ export function TripMap({
   legs,
   network,
   showNetwork,
+  legGeometry,
 }: {
   points: MapPoint[];
   focus?: number | null;
@@ -80,6 +77,8 @@ export function TripMap({
   /** Optional rail network drawn underneath the route. */
   network?: NetworkLine[];
   showNetwork?: { day: boolean; night: boolean };
+  /** Schematic geometry per leg (via stations); estimated legs are drawn dashed. Falls back to straight segments. */
+  legGeometry?: LegGeometry[];
 }) {
   const pillsRef = useRef<Marker[]>([]);
   const onSelectRef = useRef(onSelect);
@@ -92,7 +91,10 @@ export function TripMap({
   const trainRef = useRef<Marker | null>(null);
   const rafRef = useRef<number>(0);
   const readyRef = useRef(false);
-  const key = points.map((p) => `${p.lat},${p.lon},${p.label},${p.sub ?? ""}`).join("|") + "#" + (legs ?? []).map((l) => l.label + (l.night ? "n" : "")).join("|");
+  const key =
+    points.map((p) => `${p.lat},${p.lon},${p.label},${p.sub ?? ""}`).join("|") +
+    "#" + (legs ?? []).map((l) => l.label + (l.night ? "n" : "")).join("|") +
+    "#" + (legGeometry ?? []).map((g) => g.kind + g.coords.length).join("|");
 
   // Create the map once.
   useEffect(() => {
@@ -114,12 +116,20 @@ export function TripMap({
       map.addControl(new maplibre.AttributionControl({ compact: true }), controlsTop ? "top-right" : "bottom-right");
       if (interactive) map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
       mapRef.current = map;
+      if (!interactive) {
+        // The wrapper already names this region; a static canvas would be a duplicate landmark.
+        const c = map.getCanvas();
+        c.removeAttribute("role");
+        c.removeAttribute("aria-label");
+        c.setAttribute("aria-hidden", "true");
+        c.tabIndex = -1;
+      }
       const compact = () => el.current?.classList.toggle("otr-compact", (el.current?.clientWidth ?? 999) < 560);
       compact();
       map.on("resize", compact);
       map.on("load", () => {
         el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-        tintStyle(map, locale);
+        applyMapTheme(map, locale);
         if (network?.length) {
           map.addSource("network", {
             type: "geojson",
@@ -128,12 +138,13 @@ export function TripMap({
               features: network.map((n) => ({ type: "Feature", properties: { night: n.night }, geometry: { type: "LineString", coordinates: [n.from, n.to] } })),
             },
           });
-          map.addLayer({ id: "network-day", type: "line", source: "network", filter: ["==", ["get", "night"], false], paint: { "line-color": C.sand, "line-width": 2, "line-opacity": 0.75 } });
-          map.addLayer({ id: "network-night", type: "line", source: "network", filter: ["==", ["get", "night"], true], paint: { "line-color": "#365A47", "line-width": 2, "line-dasharray": [2, 1.5], "line-opacity": 0.8 } });
+          map.addLayer({ id: "network-day", type: "line", source: "network", filter: ["==", ["get", "night"], false], paint: { "line-color": C.sand, "line-width": 1.4, "line-opacity": 0.55 } });
+          map.addLayer({ id: "network-night", type: "line", source: "network", filter: ["==", ["get", "night"], true], paint: { "line-color": "#8fb0c9", "line-width": 1.6, "line-dasharray": [2, 1.5], "line-opacity": 0.8 } });
         }
         map.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({ id: "route-casing", type: "line", source: "route", paint: { "line-color": "#fff", "line-width": 7, "line-opacity": 0.9 }, layout: { "line-cap": "round", "line-join": "round" } });
-        map.addLayer({ id: "route-line", type: "line", source: "route", paint: { "line-color": C.line, "line-width": 3 }, layout: { "line-cap": "round", "line-join": "round" } });
+        map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": C.glow, "line-width": 10, "line-opacity": 0.22, "line-blur": 4 }, layout: { "line-cap": "round", "line-join": "round" } });
+        map.addLayer({ id: "route-line", type: "line", source: "route", filter: ["!=", ["get", "kind"], "estimated"], paint: { "line-color": C.line, "line-width": 2.6 }, layout: { "line-cap": "round", "line-join": "round" } });
+        map.addLayer({ id: "route-estimated", type: "line", source: "route", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": C.glow, "line-width": 2.2, "line-dasharray": [1.5, 1.5] }, layout: { "line-cap": "round" } });
         readyRef.current = true;
       });
     })();
@@ -154,11 +165,13 @@ export function TripMap({
       const map = mapRef.current;
       if (!map || !readyRef.current || stop) return;
       const maplibre = await import("maplibre-gl");
-      const coords = routeGeometry(points);
+      const useLegs = legGeometry && legGeometry.length === points.length - 1 && points.length > 1;
+      const coords: [number, number][] = useLegs ? legGeometry!.flatMap((g, i) => (i ? g.coords.slice(1) : g.coords)) : routeGeometry(points);
       (map.getSource("route") as GeoJSONSource | undefined)?.setData({
-        type: "Feature",
-        properties: {},
-        geometry: { type: "LineString", coordinates: points.length > 1 ? coords : [] },
+        type: "FeatureCollection",
+        features: points.length < 2 ? [] : useLegs
+          ? legGeometry!.map((g) => ({ type: "Feature" as const, properties: { kind: g.kind }, geometry: { type: "LineString" as const, coordinates: g.coords } }))
+          : [{ type: "Feature" as const, properties: { kind: "indicative" }, geometry: { type: "LineString" as const, coordinates: coords } }],
       });
 
       markersRef.current.forEach((m) => m.remove());
@@ -201,7 +214,7 @@ export function TripMap({
       train.className = "otr-train";
       train.setAttribute("aria-hidden", "true");
       train.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2-3M15 21l2-3"/><circle cx="9" cy="14" r=".5"/><circle cx="15" cy="14" r=".5"/></svg>`;
-      const path = pathSampler(coords);
+      const path = pathSampler(densify(coords));
       trainRef.current = new maplibre.Marker({ element: train }).setLngLat(coords[0]).addTo(map);
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -262,7 +275,7 @@ export function TripMap({
   }, [focus]);
 
   return (
-    <div className={cn("relative overflow-hidden bg-[#EFEBE1]", className)}>
+    <div className={cn("relative overflow-hidden bg-[#0E2433]", className)}>
       <div ref={el} className="h-full w-full" role="region" aria-label={ariaLabel} />
       {approxLabel && points.length > 1 && (
         <p className="pointer-events-none absolute left-2 top-2 rounded-full bg-white/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-muted backdrop-blur">

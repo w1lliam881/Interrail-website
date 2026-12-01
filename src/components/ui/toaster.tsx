@@ -15,7 +15,7 @@ export function Toaster() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.25 }}
-            className="pointer-events-auto flex items-center gap-5 rounded-full bg-night py-2.5 pl-5 pr-2.5 text-sm text-white shadow-lift"
+            className="pointer-events-auto flex items-center gap-5 rounded-full border border-line bg-paper py-2.5 pl-5 pr-2.5 text-sm text-night shadow-lift"
           >
             <span>{t.message}</span>
             {t.action && (
@@ -24,7 +24,7 @@ export function Toaster() {
                   t.action?.();
                   dismissToast();
                 }}
-                className="rounded-full bg-white/10 px-3.5 py-1.5 font-medium text-sand hover:bg-white/20"
+                className="rounded-full bg-rail px-3.5 py-1.5 font-medium text-white hover:bg-[#a93a25]"
               >
                 {t.actionLabel}
               </button>
