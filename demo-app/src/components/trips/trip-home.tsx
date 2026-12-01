@@ -43,6 +43,7 @@ const copy = defineCopy({
       group: "Inga gruppresor än. Bjud in vänner och planera tillsammans – idéer, röster, delad budget och chatt.",
     },
     plan: "Planera en resa",
+    onlyLead: "Din nästa resa ligger överst. Inga fler kommande resor just nu.",
     groupIntro: "Planera tillsammans: idéer och röster, delad budget och en chatt per resa.",
     members: (n: number) => (n === 1 ? "1 medlem" : `${n} medlemmar`),
     unread: (n: number) => (n === 1 ? "1 oläst" : `${n} olästa`),
@@ -70,6 +71,7 @@ const copy = defineCopy({
       group: "No group trips yet. Invite friends and plan together – ideas, votes, a shared budget and chat.",
     },
     plan: "Plan a trip",
+    onlyLead: "Your next trip is at the top. No other upcoming trips right now.",
     groupIntro: "Plan together: ideas and votes, a shared budget and a chat per trip.",
     members: (n: number) => (n === 1 ? "1 member" : `${n} members`),
     unread: (n: number) => (n === 1 ? "1 unread" : `${n} unread`),
@@ -120,7 +122,8 @@ function List() {
 
   const lead = nextTrip(trips);
   const asked = params.get("tab") as Tab | null;
-  const tab: Tab = asked && TABS.includes(asked) ? asked : groups.upcoming.length ? "upcoming" : "planning";
+  const others = groups.upcoming.filter((t) => t.id !== lead?.id);
+  const tab: Tab = asked && TABS.includes(asked) ? asked : others.length ? "upcoming" : groups.planning.length ? "planning" : "upcoming";
   const list = groups[tab].filter((t) => !(tab === "upcoming" && lead && t.id === lead.id));
 
   return (
@@ -160,7 +163,7 @@ function List() {
 
       {list.length === 0 ? (
         <div className="mt-10 max-w-lg">
-          <p className="font-serif text-2xl leading-snug text-night">{c.empty[tab]}</p>
+          <p className="font-serif text-2xl leading-snug text-night">{tab === "upcoming" && lead ? c.onlyLead : c.empty[tab]}</p>
           {tab !== "group" && <LinkButton href="/plan" variant="secondary" size="sm" className="mt-5 rounded-sm">{c.plan}</LinkButton>}
         </div>
       ) : (

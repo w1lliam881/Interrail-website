@@ -155,7 +155,7 @@ function ProfileView({ m, me = false, actions, editor }: { m: Model; me?: boolea
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-shade/30 to-shade/10" aria-hidden />
       </header>
       <div className="mx-auto max-w-5xl px-4 sm:px-8">
-        <div className="-mt-14 flex flex-wrap items-end justify-between gap-4">
+        <div className="relative z-10 -mt-14 flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-end gap-4">
             <Avatar userId={m.id} size={104} name={m.name} className="ring-4 ring-deep" />
             <div className="pb-1">

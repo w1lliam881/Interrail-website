@@ -163,7 +163,7 @@ export function ExplorePage() {
           <div>
             <h1 className="font-serif text-3xl leading-tight text-night sm:text-5xl">{c.title}</h1>
           </div>
-          <div className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
             <label className="relative min-w-0 flex-1 sm:w-80 sm:flex-none">
               <span className="sr-only">{c.searchLabel}</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
@@ -182,7 +182,7 @@ export function ExplorePage() {
             <button onClick={() => setSurprise(true)} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-line px-3 text-sm text-night hover:border-night/50 sm:px-4">
               <Dices className="size-4" aria-hidden /><span className="hidden sm:inline">{c.surprise}</span>
             </button>
-            <div className="flex items-center gap-1 sm:hidden">{controls}</div>
+            <div className="flex w-full items-center justify-between sm:hidden">{controls}</div>
             <Link href="/explore/wishlist" className="hidden h-11 sm:inline-flex shrink-0 items-center gap-2 rounded-md border border-line px-3 text-sm text-night hover:border-night/50 sm:px-4" aria-label={c.wishlist}>
               <Bookmark className="size-4" aria-hidden /><span className="hidden lg:inline">{c.wishlist}</span>
             </Link>
