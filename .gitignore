@@ -7,5 +7,5 @@ next-env.d.ts
 !.env.example
 .DS_Store
 public/maplibre
-demo/
+/demo/
 scripts/destinations/.cache.json
