@@ -9,6 +9,8 @@ import { destinations, destinationById, type Destination, type Tag } from "@/fea
 import { bearing, haversineKm } from "./distance";
 import { evaluate, type RouteMetrics } from "./metrics";
 import { optimiseOrder } from "./optimizer";
+import { passById } from "@/features/pass/catalog";
+import { maxStopsForPass } from "@/features/trips/journey";
 import { edges } from "@/features/rail/network";
 import { photos } from "@/features/destinations/photos";
 import { effectiveCountries, inSelection, regionById, travelRegions, type GeoSelection } from "@/features/geo/regions";
@@ -28,6 +30,10 @@ export type PlanPrefs = {
   must: string[];
   avoid: string[];
   priorities: Priority[];
+  /** The plan includes the journey home to the origin (default true). */
+  roundTrip?: boolean;
+  /** Interrail pass id (see features/pass/catalog) – limits the number of travel days. */
+  passId?: string;
 };
 
 export type Weights = { interest: number; detour: number; popularity: number; nature: number; cities: number };
@@ -95,6 +101,13 @@ export type SuggestionFacts = {
   scenicStops?: number;
   /** [reached, chosen] countries of the selection. */
   coverage?: [number, number];
+  /** Calendar days with at least one train (Interrail travel days), including the journey home. */
+  travelDays: number;
+  /** Travel days the chosen pass allows (Infinity without pass or for continuous passes). */
+  passDays: number;
+  /** The trip is longer than the pass is valid. */
+  passTooShort: boolean;
+  roundTrip: boolean;
 };
 
 const hasSelection = (p: PlanPrefs) => p.countries.length > 0 || (p.regions?.length ?? 0) > 0;
@@ -133,8 +146,12 @@ export function buildSuggestion(p: PlanPrefs, kind: SuggestionKind, regionId?: s
   const w = weightsFor(p);
   const per = nightsPerStop(p) * factor[kind];
   const must = p.must.filter((id) => destinationById[id] && id !== p.originId);
-  // ≤ 10 stops keeps the exact (Held–Karp) ordering – larger routes backtrack more often.
-  const target = Math.max(must.length, Math.min(10, Math.max(1, Math.round(p.nights / per))));
+  const roundTrip = p.roundTrip !== false;
+  const pass = p.passId ? passById[p.passId] : null;
+  // ≤ 10 stops keeps the exact (Held–Karp) ordering – larger routes backtrack more often. A flexi pass caps the
+  // number of places: every place adds a travel day, and the way home needs one too.
+  const byPass = maxStopsForPass(pass, roundTrip);
+  const target = Math.max(must.length, Math.min(10, byPass, Math.max(1, Math.round(p.nights / per))));
   const pool = candidatePool(p, regionId).filter((d) => !must.includes(d.id));
   const s = regionId ? { countries: [], regions: [regionId] } : sel(p);
   const inside = (d: Destination) => inSelection(d, s);
@@ -189,24 +206,13 @@ export function buildSuggestion(p: PlanPrefs, kind: SuggestionKind, regionId?: s
 
   // Order with the rail provider from the home station, then share the nights out (cities get a little more).
   const ids = route.map((d) => d.id);
-  const order = optimiseOrder(p.originId, ids, p.priorities.includes("lessTravel") ? "fastest" : p.pace === "slow" || kind === "slow" ? "relaxed" : "balanced");
-  const ordered = order.map((i) => destinationById[ids[i]]);
-  const weight = ordered.map((d) => (d.tags.includes("city") ? 1.3 : 1));
-  const sum = weight.reduce((a, b) => a + b, 0);
-  let left = p.nights;
-  const stops = ordered.map((d, i) => {
-    const n = i === ordered.length - 1 ? Math.max(1, left) : Math.max(1, Math.round((p.nights * weight[i]) / sum));
-    left -= n;
-    return { destinationId: d.id, nights: Math.min(30, n) };
-  });
-  for (let i = stops.length - 1; left < 0 && i >= 0; i--) {
-    const takeN = Math.min(stops[i].nights - 1, -left);
-    stops[i].nights -= takeN;
-    left += takeN;
-  }
+  const order = optimiseOrder(p.originId, ids, p.priorities.includes("lessTravel") ? "fastest" : p.pace === "slow" || kind === "slow" ? "relaxed" : "balanced", roundTrip);
+  const stops = distributeNights(order.map((i) => ids[i]), p.nights);
 
-  const metrics = evaluate([p.originId, ...stops.map((x) => x.destinationId)]);
+  const metrics = evaluate([p.originId, ...stops.map((x) => x.destinationId), ...(roundTrip ? [p.originId] : [])]);
   const f = facts(p, stops, metrics);
+  f.passDays = pass && pass.kind === "flexi" ? pass.travelDays! : Infinity;
+  f.passTooShort = !!pass && p.nights + 1 > pass.windowDays;
   if (!regionId && hasSelection(p)) {
     const inPool = new Set(candidatePool({ ...p, allowNearby: false }).map((d) => d.cc));
     const want = effectiveCountries(sel(p)).filter((cc) => inPool.has(cc));
@@ -217,7 +223,38 @@ export function buildSuggestion(p: PlanPrefs, kind: SuggestionKind, regionId?: s
   return { id: regionId ? `region-${regionId}` : kind, kind, regionId, stops, metrics, facts: f };
 }
 
-export function facts(p: Pick<PlanPrefs, "originId" | "interests" | "must">, stops: { destinationId: string; nights: number }[], metrics: RouteMetrics): SuggestionFacts {
+/** Shares the trip's nights over places in order (cities get a little more), at least one night each. */
+export function distributeNights(ids: string[], total: number): { destinationId: string; nights: number }[] {
+  const ordered = ids.map((id) => destinationById[id]).filter(Boolean);
+  const weight = ordered.map((d) => (d.tags.includes("city") ? 1.3 : 1));
+  const sum = weight.reduce((a, b) => a + b, 0);
+  let left = total;
+  const stops = ordered.map((d, i) => {
+    const n = i === ordered.length - 1 ? Math.max(1, left) : Math.max(1, Math.round((total * weight[i]) / sum));
+    left -= n;
+    return { destinationId: d.id, nights: Math.min(30, n) };
+  });
+  for (let i = stops.length - 1; left < 0 && i >= 0; i--) {
+    const take = Math.min(stops[i].nights - 1, -left);
+    stops[i].nights -= take;
+    left += take;
+  }
+  return stops;
+}
+
+/** Which chosen place to leave out to save the most travel – suggestions only, never applied automatically. */
+export function dropCandidates(originId: string, ids: string[], roundTrip: boolean, n = 2): string[] {
+  const order = optimiseOrder(originId, ids, "balanced", roundTrip).map((i) => ids[i]);
+  const cost = (list: string[]) => evaluate([originId, ...list, ...(roundTrip ? [originId] : [])]).total[1];
+  const base = cost(order);
+  return order
+    .map((id) => ({ id, saves: base - cost(order.filter((x) => x !== id)) }))
+    .sort((a, b) => b.saves - a.saves)
+    .slice(0, n)
+    .map((x) => x.id);
+}
+
+export function facts(p: Pick<PlanPrefs, "originId" | "interests" | "must" | "roundTrip">, stops: { destinationId: string; nights: number }[], metrics: RouteMetrics): SuggestionFacts {
   const pts = [p.originId, ...stops.map((s) => s.destinationId)].map((id) => destinationById[id]).filter(Boolean);
   let km = 0, changes = 0;
   for (let i = 1; i < pts.length; i++) {
@@ -240,6 +277,11 @@ export function facts(p: Pick<PlanPrefs, "originId" | "interests" | "must">, sto
     avgNights: stops.length ? Math.round((nights / stops.length) * 10) / 10 : 0,
     mustIncluded: p.must.filter((id) => stops.some((s) => s.destinationId === id)).length,
     scenicStops: stops.filter((s) => destinationById[s.destinationId]?.tags.some((t) => SCENIC.includes(t))).length,
+    // Each place starts a new calendar day of travel (0-night stops share the day); the way home adds one.
+    travelDays: stops.filter((s, i) => i === 0 || stops[i - 1].nights > 0).length + (p.roundTrip !== false && stops.length ? 1 : 0),
+    passDays: Infinity,
+    passTooShort: false,
+    roundTrip: p.roundTrip !== false,
   };
 }
 

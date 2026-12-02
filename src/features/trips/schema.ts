@@ -93,6 +93,21 @@ export const activitySchema = z.object({
   refId: z.string().max(40).default(""),
 });
 
+export const budgetLevels = ["budget", "normal", "comfort"] as const;
+export const estimateCategories = ["stay", "food", "local", "activities", "other"] as const;
+export const planningSchema = z.object({
+  /** The trip ends back at the start (the return journey is part of the plan). */
+  roundTrip: z.boolean().default(true),
+  budgetLevel: z.enum(budgetLevels).default("normal"),
+  /** User's own per-person, per-day amounts in the trip currency – override the model's defaults. */
+  costs: z.object(Object.fromEntries(estimateCategories.map((c) => [c, z.number().min(0).max(100_000).optional()])) as Record<(typeof estimateCategories)[number], z.ZodOptional<z.ZodNumber>>).default({}),
+  /** User's own estimate per seat reservation (trip currency). */
+  reservationCost: z.number().min(0).max(10_000).nullable().default(null),
+  /** Pass price entered by the user; never looked up. */
+  passPrice: z.number().min(0).max(100_000).nullable().default(null),
+  passPurchased: z.boolean().default(false),
+});
+
 export const tripSchema = z.object({
   id: z.string(),
   name: z.string().trim().min(1).max(80),
@@ -117,6 +132,8 @@ export const tripSchema = z.object({
     .max(40)
     .default([]),
   bookings: z.array(bookingSchema).default([]),
+  /** Planning settings (round trip, budget estimate assumptions, pass purchase). One jsonb column – easy to extend. */
+  planning: planningSchema.prefault({}),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -133,6 +150,7 @@ export type PassRecord = z.infer<typeof passSchema>;
 export type Expense = z.infer<typeof expenseSchema>;
 export type SavedRoute = z.infer<typeof savedRouteSchema>;
 export type Stay = z.infer<typeof staySchema>;
+export type Planning = z.infer<typeof planningSchema>;
 export type Activity = z.infer<typeof activitySchema>;
 export type Booking = z.infer<typeof bookingSchema>;
 export type ExpenseCategory = (typeof expenseCategories)[number];

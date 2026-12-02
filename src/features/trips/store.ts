@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase/client";
-import { tripSchema, type Activity, type Booking, type Expense, type PassRecord, type SavedRoute, type Stay, type Stop, type TrainDetail, type Trip, type TripInput } from "./schema";
+import { planningSchema, tripSchema, type Activity, type Booking, type Expense, type PassRecord, type SavedRoute, type Stay, type Stop, type TrainDetail, type Trip, type TripInput } from "./schema";
 import { deleteTrip, fetchTrips, saveTrip } from "./remote";
 import { registerPlaces, type CustomPlace } from "@/features/destinations/registry";
 import { realignToStops } from "./dates";
@@ -218,10 +218,10 @@ const now = () => new Date().toISOString();
 const all = () => read() ?? [];
 
 export const tripActions = {
-  create(input: TripInput, opts: { isSample?: boolean } = {}): Trip {
+  create(input: TripInput & { planning?: Partial<Trip["planning"]> }, opts: { isSample?: boolean } = {}): Trip {
     const t: Trip = {
       ...input, travellers: input.travellers ?? 1, id: uid(), stops: [], isSample: opts.isSample ?? false,
-      trainDetails: [], pass: null, expenses: [], bookings: [], savedRoutes: [], stays: [], activities: [], customPlaces: [], createdAt: now(), updatedAt: now(),
+      trainDetails: [], pass: null, expenses: [], bookings: [], savedRoutes: [], stays: [], activities: [], customPlaces: [], planning: planningSchema.parse(input.planning ?? {}), createdAt: now(), updatedAt: now(),
     };
     commit([t, ...all()], t.id);
     return t;

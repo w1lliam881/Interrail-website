@@ -6,13 +6,16 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { countryNames, destinationById, destinations, type Tag } from "@/features/destinations/data";
-import { suggestRoutes, type Pace, type PlanPrefs, type Priority, type Suggestion } from "@/features/route/candidates";
+import { distributeNights, dropCandidates, suggestRoutes, type Pace, type PlanPrefs, type Priority, type Suggestion } from "@/features/route/candidates";
 import { optimiseOrder } from "@/features/rail/engine";
 import { tripActions, uid } from "@/features/trips/store";
 import { toast } from "@/features/ui/toast";
 import { DestinationBrowser } from "@/components/trips/destination-picker";
 import { PlacePicker } from "@/components/planner/place-picker";
 import { WhereStep } from "@/components/planner/where-step";
+import { passById, passOptions } from "@/features/pass/catalog";
+import { maxStopsForPass } from "@/features/trips/journey";
+import { usePassName } from "@/components/trips/pass-section";
 import { effectiveCountries, regionById, type GeoSelection } from "@/features/geo/regions";
 import { CompareTable, SuggestionCard, SuggestionMap } from "@/components/planner/suggestion-view";
 import { Button } from "@/components/ui/button";
@@ -63,6 +66,7 @@ function Planner() {
   const [prefs, setPrefs] = useState<PlanPrefs>({
     originId: qFrom && destinationById[qFrom] ? qFrom : "stockholm", nights: qNights >= 3 && qNights <= 30 ? Math.round(qNights) : 14, pace: "balanced", interests: [], countries: [],
     must: preset && destinationById[preset] ? [preset] : [], avoid: [], priorities: [], allowNearby: false,
+    roundTrip: true, passId: params.get("pass") && passById[params.get("pass")!] ? params.get("pass")! : undefined,
   });
   const [list, setList] = useState<Suggestion[]>([]);
   const [selected, setSelected] = useState(0);
@@ -84,14 +88,25 @@ function Planner() {
       startDate, originId: prefs.originId, budget: 0, currency: locale === "sv" ? "SEK" : "EUR",
       preferences: prefs.interests.filter((x) => ["city", "coast", "mountains", "culture", "food", "nightlife"].includes(x)) as never,
       travellers,
+      planning: { roundTrip: prefs.roundTrip !== false },
     });
     tripActions.update(trip.id, {
+      ...(prefs.passId ? { pass: { type: prefs.passId, validFrom: startDate, notes: "" } } : {}),
       stops: stops.map((s) => ({ id: uid(), destinationId: s.destinationId, nights: s.nights, note: "" })),
       savedRoutes: alternatives.map((a) => ({ id: uid(), name: label(a), createdAt: new Date().toISOString(), stops: a.stops })),
     });
     router.push(`/app/trips/${trip.id}`);
     if (alternatives.length) toast(p.savedAlternatives);
   };
+  const passName = usePassName();
+  const chosenPass = prefs.passId ? passById[prefs.passId] : null;
+  const passHint = !chosenPass
+    ? p.noPassHint
+    : chosenPass.kind === "continuous"
+      ? (prefs.nights + 1 > chosenPass.windowDays ? p.passTooShort(chosenPass.windowDays) : p.passContinuous)
+      : prefs.nights + 1 > chosenPass.windowDays
+        ? p.passTooShort(chosenPass.windowDays)
+        : p.passFlexi(chosenPass.travelDays!, maxStopsForPass(chosenPass, prefs.roundTrip !== false));
   const label = (s: Suggestion) => (s.regionId ? regionById[s.regionId].name[locale] : p.kinds[s.kind]);
 
   const stepIndex = step === "manual" ? 0 : STEPS.indexOf(step);
@@ -144,8 +159,28 @@ function Planner() {
             <label className="block text-sm text-muted">{p.start}
               <input type="date" className={field} value={startDate} onChange={(e) => setStartDate(e.target.value)} aria-invalid={!validDate} />
             </label>
-            <label className="block text-sm text-muted sm:col-span-2">{p.nights} <span className="text-night">{p.nightsValue(prefs.nights)}</span>
-              <input type="range" min={3} max={30} value={prefs.nights} onChange={(e) => set("nights", Number(e.target.value))} className="mt-3 w-full accent-[#C4452D]" />
+            <fieldset className="sm:col-span-2">
+              <legend className="text-sm text-muted">{p.length} <span className="text-night">{p.lengthValue(prefs.nights + 1, prefs.nights)}</span></legend>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {[7, 10, 14, 21].map((d) => (
+                  <button key={d} type="button" aria-pressed={prefs.nights + 1 === d} onClick={() => set("nights", d - 1)} className={chip(prefs.nights + 1 === d)}>{p.days(d)}</button>
+                ))}
+                <label className="ml-1 inline-flex items-center gap-2 text-sm text-muted">{p.custom}
+                  <input type="number" min={3} max={60} value={prefs.nights + 1} onChange={(e) => set("nights", Math.min(59, Math.max(2, (Number(e.target.value) || 3) - 1)))} className="w-20 rounded-md border border-line bg-surface px-2.5 py-1.5 text-night" />
+                </label>
+              </div>
+            </fieldset>
+            <label className="block text-sm text-muted sm:col-span-2">{p.passLabel}
+              <select className={field} value={prefs.passId ?? ""} onChange={(e) => set("passId", e.target.value || undefined)}>
+                <option value="">{p.noPass}</option>
+                <optgroup label={t.pass.kinds.flexi}>{passOptions.filter((o) => o.kind === "flexi").map((o) => <option key={o.id} value={o.id}>{passName(o)}</option>)}</optgroup>
+                <optgroup label={t.pass.kinds.continuous}>{passOptions.filter((o) => o.kind === "continuous").map((o) => <option key={o.id} value={o.id}>{passName(o)}</option>)}</optgroup>
+              </select>
+              <span className="mt-1.5 block text-xs text-muted">{passHint}</span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-4 sm:col-span-2">
+              <input type="checkbox" checked={prefs.roundTrip !== false} onChange={(e) => set("roundTrip", e.target.checked)} className="mt-1 size-4 accent-[#C4452D]" />
+              <span><span className="block text-night">{p.roundTrip(destinationById[prefs.originId]?.name[locale] ?? "")}</span><span className="text-sm text-muted">{p.roundTripHint}</span></span>
             </label>
             <div className="text-sm text-muted">{p.travellers}
               <div className="mt-1.5 flex w-fit items-center rounded-md border border-line bg-surface">
@@ -203,7 +238,22 @@ function Planner() {
               <PlacePicker label={p.avoid} value={prefs.avoid} onChange={(v) => set("avoid", v)} exclude={[prefs.originId, ...prefs.must]} />
             </div>
           </details>
-          <Nav back="when" next={suggest} nextLabel={p.suggest} disabled={!validDate} />
+          <fieldset className="mt-12">
+            <legend className="font-serif text-2xl text-night">{p.howTitle}</legend>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <button type="button" disabled={!validDate} onClick={suggest} className="group rounded-md border border-rail/60 bg-paper p-5 text-left transition-colors hover:border-rail disabled:opacity-50">
+                <span className="block font-serif text-2xl text-night">{p.autoTitle}</span>
+                <span className="mt-1 block text-sm text-ink/75">{p.autoBody}</span>
+                <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-rail px-4 py-2 text-sm font-medium text-white group-hover:bg-[#a93a25]">{p.suggest} <ArrowRight className="size-4" aria-hidden /></span>
+              </button>
+              <button type="button" disabled={!validDate} onClick={() => go("manual")} className="group rounded-md border border-line p-5 text-left transition-colors hover:border-sand disabled:opacity-50">
+                <span className="block font-serif text-2xl text-night">{p.manualTitle}</span>
+                <span className="mt-1 block text-sm text-ink/75">{p.manualBody}</span>
+                <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium text-night group-hover:border-sand">{p.manualCta} <ArrowRight className="size-4" aria-hidden /></span>
+              </button>
+            </div>
+          </fieldset>
+          <button type="button" onClick={() => go("when")} className="mt-8 inline-flex items-center gap-1.5 text-sm text-muted hover:text-night"><ArrowLeft className="size-4" aria-hidden /> {p.prev}</button>
         </motion.div>
       )}
 
@@ -246,25 +296,51 @@ function Planner() {
           <div className="mt-8">
             <DestinationBrowser inRoute={new Set(picked)} onAdd={(id) => setPicked((x) => [...x, id])} onRemove={(id) => setPicked((x) => x.filter((y) => y !== id))} addedLabel={t.wizard.chosen} />
           </div>
-          <div className="sticky bottom-20 z-20 mt-10 flex flex-wrap items-center justify-between gap-3 rounded-full border border-line bg-paper py-2 pl-6 pr-2 text-night shadow-lift md:bottom-6">
-            <span className="text-sm">{t.wizard.selected(picked.length)}</span>
-            <Button
-              variant="signal"
-              disabled={!picked.length || !validDate}
-              onClick={() => {
-                const others = picked.filter((id) => id !== prefs.originId);
-                const per = prefs.pace === "slow" ? 3 : prefs.pace === "fast" ? 1 : 2;
-                create(optimiseOrder(prefs.originId, others, "balanced").map((i) => ({ destinationId: others[i], nights: per })));
-              }}
-            >
-              {t.wizard.create}
-            </Button>
-          </div>
+          <ManualBar />
         </motion.div>
       )}
     </AnimatePresence>
     </>
   );
+
+  /** Manual planning: we order the user's places into a sensible round trip and check them against the pass – never removing anything. */
+  function ManualBar() {
+    const others = picked.filter((id) => id !== prefs.originId);
+    const roundTrip = prefs.roundTrip !== false;
+    const ordered = others.length ? optimiseOrder(prefs.originId, others, "balanced", roundTrip).map((i) => others[i]) : [];
+    const stops = distributeNights(ordered, prefs.nights);
+    const travelDays = stops.length + (roundTrip && stops.length ? 1 : 0);
+    const allowed = chosenPass?.kind === "flexi" ? chosenPass.travelDays! : Infinity;
+    const over = travelDays > allowed;
+    const tooMany = others.length > prefs.nights;
+    const drops = over ? dropCandidates(prefs.originId, others, roundTrip, Math.min(2, travelDays - allowed + 1)) : [];
+    const fitting = over ? passOptions.find((o) => o.kind === "flexi" && o.travelDays! >= travelDays && o.windowDays >= prefs.nights + 1) : null;
+    return (
+      <div className="sticky bottom-20 z-20 mt-10 rounded-2xl border border-line bg-paper p-4 text-night shadow-lift md:bottom-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm">
+            {t.wizard.selected(picked.length)}
+            {picked.length > 0 && <span className="text-muted"> · {p.manualDays(travelDays, prefs.nights + 1)}{allowed !== Infinity && ` · ${p.passUse(travelDays, allowed)}`}</span>}
+          </p>
+          <Button variant="signal" disabled={!picked.length || !validDate} onClick={() => create(stops)}>
+            {over ? p.createAnyway : t.wizard.create}
+          </Button>
+        </div>
+        {(over || tooMany) && (
+          <div className="mt-3 border-t border-line pt-3 text-sm" role="status">
+            {over && <p className="text-signal">{p.overPass(travelDays, allowed)}</p>}
+            {tooMany && <p className="text-signal">{p.tooManyPlaces(others.length, prefs.nights)}</p>}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {drops.map((id) => (
+                <button key={id} type="button" onClick={() => setPicked((x) => x.filter((y) => y !== id))} className="rounded-full border border-line px-3 py-1 text-xs hover:border-sand">{p.dropPlace(destinationById[id]?.name[locale] ?? id)}</button>
+              ))}
+              {fitting && <button type="button" onClick={() => set("passId", fitting.id)} className="rounded-full border border-line px-3 py-1 text-xs hover:border-sand">{p.switchPass(passName(fitting))}</button>}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   function GeoSummary() {
     const eff = effectiveCountries(geo);

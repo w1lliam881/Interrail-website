@@ -23,6 +23,7 @@ import type { Trip } from "@/features/trips/schema";
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
 
 const sampleTrip: Trip = {
+  planning: { roundTrip: false, budgetLevel: "normal", costs: {}, reservationCost: null, passPrice: null, passPurchased: false },
   id: "sample",
   name: "",
   startDate: "2027-06-28",

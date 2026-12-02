@@ -12,6 +12,7 @@ import { dName } from "@/features/destinations/util";
 import { tripActions, useTrip } from "@/features/trips/store";
 import { buildRoute, tripEndDate, type RoutePoint } from "@/features/trips/route";
 import { daysBetween, planShift } from "@/features/trips/dates";
+import { journeyLegs, travelDayDates } from "@/features/trips/journey";
 import type { Stop, Trip } from "@/features/trips/schema";
 import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
@@ -81,13 +82,20 @@ function Journey({ trip }: { trip: Trip }) {
   const inRoute = useMemo(() => new Set(order.map((s) => s.destinationId)), [order]);
   const cover = route[1]?.destination ?? route[0]?.destination;
   const end = tripEndDate({ ...trip, stops: order });
-  const metrics = useMemo(() => evaluate([trip.originId, ...order.map((s) => s.destinationId)]), [trip.originId, order]);
+  const roundTrip = trip.planning.roundTrip && order.length > 0;
+  const metrics = useMemo(
+    () => evaluate([trip.originId, ...order.map((s) => s.destinationId), ...(roundTrip ? [trip.originId] : [])]),
+    [trip.originId, order, roundTrip],
+  );
   const hours = useHours();
-  const travelDays = new Set(route.slice(1).map((p) => p.arrival)).size;
+  const travelDays = travelDayDates(journeyLegs({ ...trip, stops: order })).length;
   const tripDays = nights + 1;
   const mapPoints = useMemo(
-    () => route.map((p, i) => ({ ...points[i], sub: i === 0 ? formatDate(p.arrival, locale, { day: "numeric", month: "short" }) : t.story.nights(p.nights) })),
-    [route, points, locale, t],
+    () => [
+      ...route.map((p, i) => ({ ...points[i], sub: i === 0 ? formatDate(p.arrival, locale, { day: "numeric", month: "short" }) : t.story.nights(p.nights) })),
+      ...(roundTrip && route[0] ? [{ ...points[0], ghost: true }] : []),
+    ],
+    [route, points, locale, t, roundTrip],
   );
   const mapLegs = useMemo(
     () => metrics.legs.map((l) => ({ label: hours(l.minutes[0], l.minutes[1]).replace("≈ ", ""), night: l.night, rough: l.kind === "rough" })),
@@ -297,10 +305,22 @@ function Journey({ trip }: { trip: Trip }) {
                 ))}
               </AnimatePresence>
             </Reorder.Group>
-            {order.length > 0 && (
-              <div className="relative flex items-center gap-4 pb-2 pl-1 pt-5">
+            {order.length > 0 && roundTrip && (
+              <div className="relative">
+                <span className="absolute bottom-1/2 left-[8px] top-0 w-0.5 bg-line" aria-hidden />
+                <TravelCard trip={trip} from={order[order.length - 1].destinationId} to={trip.originId} date={end} part="return" />
+                <div className="relative flex items-center gap-4 pb-2 pl-1 pt-3">
+                  <span className="relative z-10 size-3.5 shrink-0 rounded-full border-[3px] border-night bg-bg" aria-hidden />
+                  <p className="flex-1 text-sm text-muted">{j.home(dName(destinationById[trip.originId], locale))} · <span className="text-ink">{formatDate(end, locale, { weekday: "long", day: "numeric", month: "long" })}</span></p>
+                  <button onClick={() => tripActions.update(trip.id, { planning: { ...trip.planning, roundTrip: false } })} className="text-xs text-muted underline decoration-line underline-offset-4 hover:text-night">{j.removeReturn}</button>
+                </div>
+              </div>
+            )}
+            {order.length > 0 && !roundTrip && (
+              <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2 pb-2 pl-1 pt-5">
                 <span className="relative z-10 size-3.5 shrink-0 rounded-full bg-rail" aria-hidden />
-                <p className="text-sm text-muted">{j.ends} · <span className="text-ink">{formatDate(end, locale, { weekday: "long", day: "numeric", month: "long" })}</span></p>
+                <p className="text-sm text-muted">{j.endsOneWay} · <span className="text-ink">{formatDate(end, locale, { weekday: "long", day: "numeric", month: "long" })}</span></p>
+                <button onClick={() => tripActions.update(trip.id, { planning: { ...trip.planning, roundTrip: true } })} className="text-sm text-night underline decoration-signal underline-offset-4">{j.addReturn}</button>
               </div>
             )}
             <Button variant="signal" size="lg" className="mt-6 w-full sm:w-auto" onClick={() => setPickerOpen(true)}>
@@ -339,7 +359,7 @@ function Journey({ trip }: { trip: Trip }) {
         </div>
       </div>
 
-      <ImprovePanel open={improveOpen} onClose={() => setImproveOpen(false)} origin={trip.originId} stops={order} onApply={applyOrder} />
+      <ImprovePanel open={improveOpen} onClose={() => setImproveOpen(false)} origin={trip.originId} stops={order} onApply={applyOrder} roundTrip={trip.planning.roundTrip} />
 
       <DestinationPickerSheet
         open={pickerOpen}
@@ -411,7 +431,7 @@ function StopRow({
       className="group relative list-none"
     >
       <span className="absolute bottom-0 left-[8px] top-0 w-0.5 bg-line" aria-hidden />
-      <TravelCard trip={trip} from={prevId} to={stop.destinationId} date={point.arrival} />
+      <TravelCard trip={trip} from={prevId} to={stop.destinationId} date={point.arrival} part={index === 0 ? "outbound" : "between"} />
       <div className={cn("relative grid grid-cols-[18px_1fr] items-center gap-x-3 gap-y-2 rounded-sm py-3 pl-1 pr-1 transition-colors sm:flex sm:gap-4 lg:grid lg:gap-x-3", selected ? "bg-paper" : "hover:bg-paper/60")}>
         <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold transition-colors", selected ? "bg-rail text-white" : "bg-night text-deep")} aria-hidden>
           {index + 1}

@@ -7,7 +7,8 @@ import type { GeoJSONSource, Map as MLMap, Marker } from "maplibre-gl";
 import { routeGeometry } from "@/features/trips/route";
 import { cn } from "@/lib/utils";
 
-export type MapPoint = { lat: number; lon: number; label: string; sub?: string };
+/** `ghost`: a point the route passes again (e.g. home at the end of a round trip) – the line goes there, no second marker. */
+export type MapPoint = { lat: number; lon: number; label: string; sub?: string; ghost?: boolean };
 export type MapLeg = { label: string; night?: boolean; rough?: boolean };
 export type NetworkLine = { coords: [number, number][]; night: boolean };
 export type LegGeometry = { coords: [number, number][]; kind: "indicative" | "estimated" | "verified" | "user" | "unavailable" };
@@ -207,7 +208,7 @@ export function TripMap({
     const map = mapRef.current;
     if (!map) return;
     const placed: Box[] = [];
-    const dots = markersRef.current.map((m) => {
+    const dots = markersRef.current.filter((m) => !m.getElement().classList.contains("otr-ghost")).map((m) => {
       const p = map.project(m.getLngLat());
       return { m, p, box: { x1: p.x - 12, y1: p.y - 12, x2: p.x + 12, y2: p.y + 12 } };
     });
@@ -263,7 +264,7 @@ export function TripMap({
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = points.map((p, i) => {
         const node = document.createElement("div");
-        node.className = "otr-stop";
+        node.className = p.ghost ? "otr-stop otr-ghost" : "otr-stop";
         node.dataset.origin = i === 0 ? "true" : "false";
         const esc = (x: string) => x.replace(/[<>&]/g, "");
         node.innerHTML = `<span>${i === 0 ? "" : i}</span><em><b>${esc(p.label)}</b>${p.sub ? `<small>${esc(p.sub)}</small>` : ""}</em>`;

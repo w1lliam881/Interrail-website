@@ -6,9 +6,10 @@ import { Plus, X } from "lucide-react";
 import { formatCurrency, formatDate, useI18n } from "@/i18n/provider";
 import { tripActions } from "@/features/trips/store";
 import { budgetBreakdown, placeForDate } from "@/features/trips/budget";
+import { estimateTrip } from "@/features/trips/estimate";
 import { dName } from "@/features/destinations/util";
 import { destinationById } from "@/features/destinations/data";
-import { currencyValues, expenseCategories, type Expense, type ExpenseCategory, type Trip } from "@/features/trips/schema";
+import { budgetLevels, currencyValues, estimateCategories, expenseCategories, type Expense, type ExpenseCategory, type Trip } from "@/features/trips/schema";
 import { toast } from "@/features/ui/toast";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,8 @@ export function BudgetView({ trip }: { trip: Trip }) {
 
   return (
     <section className="mt-6" aria-label={b.tab}>
+      <Estimate trip={trip} money={money} />
+      <h2 className="mb-3 mt-10 font-mono text-[11px] uppercase tracking-[0.16em] text-sand">{b.actualTitle}</h2>
       {/* Overview */}
       {trip.budget > 0 ? (
         <div>
@@ -237,6 +240,78 @@ function ByPlace({ trip, money }: { trip: Trip; money: (n: number) => string }) 
       </ul>
       {data.outside > 0 && <p className="mt-3 text-xs text-muted">{b.outside(money(data.outside), data.outsideCount)}</p>}
       <p className="mt-2 text-xs text-muted">{b.byDateNote}</p>
+    </section>
+  );
+}
+
+/**
+ * The trip's estimated cost from a visible model (level × price level of each country), adjustable by the user.
+ * Clearly an estimate: no prices are looked up and nothing is presented as a quote.
+ */
+function Estimate({ trip, money }: { trip: Trip; money: (n: number) => string }) {
+  const { t, locale } = useI18n();
+  const b = t.budget;
+  const e = useMemo(() => estimateTrip(trip), [trip]);
+  const [open, setOpen] = useState(false);
+  const pl = trip.planning;
+  const setPlanning = (patch: Partial<Trip["planning"]>) => tripActions.update(trip.id, { planning: { ...pl, ...patch } });
+  if (!trip.stops.length) return null;
+  const firstCc = e.places[0]?.destination.cc ?? "DE";
+  const model = e.model(firstCc);
+  return (
+    <section aria-labelledby="est-h" className="rounded-md border border-line p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="est-h" className="font-mono text-[11px] uppercase tracking-[0.16em] text-sand">{b.estTitle}</h2>
+          <p className="mt-1 font-serif text-4xl text-night">≈ {money(e.total > 2000 ? Math.round(e.total / 100) * 100 : Math.round(e.total))}</p>
+          <p className="text-sm text-muted">{b.estSub(money(Math.round(e.perDay)), e.people)}</p>
+        </div>
+        <div className="inline-flex rounded-full border border-line p-0.5" role="group" aria-label={b.levelLabel}>
+          {budgetLevels.map((lv) => (
+            <button key={lv} type="button" aria-pressed={pl.budgetLevel === lv} onClick={() => setPlanning({ budgetLevel: lv })}
+              className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", pl.budgetLevel === lv ? "bg-night text-deep" : "text-ink hover:text-night")}>{b.levels[lv]}</button>
+          ))}
+        </div>
+      </div>
+      <ul className="mt-5 divide-y divide-line border-y border-line text-sm">
+        {e.places.map((p) => (
+          <li key={p.stopId} className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 py-2">
+            <span className="min-w-0 truncate text-ink/90">{dName(p.destination, locale)} <span className="text-xs text-muted">· {t.story.nights(p.nights)} · {b.priceLevels[p.level]}</span></span>
+            <span className="text-right tabular-nums text-night">{money(p.total)}<span className="block text-[11px] text-muted">{b.perPersonDay(money(p.perPersonDay))}</span></span>
+          </li>
+        ))}
+        {e.reservations > 0 && (
+          <li className="grid grid-cols-[1fr_auto] gap-x-3 py-2"><span className="text-ink/90">{b.reservations(e.reservations, money(e.perReservation))}</span><span className="tabular-nums text-night">{money(e.reservationTotal)}</span></li>
+        )}
+        {e.passTotal > 0 && <li className="grid grid-cols-[1fr_auto] gap-x-3 py-2"><span className="text-ink/90">{b.passLine}</span><span className="tabular-nums text-night">{money(e.passTotal)}</span></li>}
+      </ul>
+      <p className="mt-3 text-xs text-muted">{b.estNote}{e.approxFx && ` ${b.fxNote}`}{trip.pass && !pl.passPrice && !pl.passPurchased && ` ${b.passMissing}`}{pl.passPurchased && ` ${b.passBought}`}</p>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="mt-3 text-sm text-night underline decoration-line underline-offset-4 hover:decoration-signal">{b.adjust} {open ? "▴" : "▾"}</button>
+      {open && (
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {estimateCategories.map((c) => (
+            <label key={c} className="text-xs text-muted">{b.estCats[c]}
+              <input inputMode="decimal" placeholder={String(model[c])} defaultValue={pl.costs[c] ?? ""}
+                onBlur={(ev) => { const v = ev.target.value.trim(); const n = Number(v.replace(",", ".")); setPlanning({ costs: { ...pl.costs, [c]: v === "" || !Number.isFinite(n) ? undefined : Math.max(0, n) } }); }}
+                className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-night outline-none focus:border-night" />
+            </label>
+          ))}
+          <label className="text-xs text-muted">{b.perReservationLabel}
+            <input inputMode="decimal" placeholder={String(e.perReservation)} defaultValue={pl.reservationCost ?? ""}
+              onBlur={(ev) => { const n = Number(ev.target.value.replace(",", ".")); setPlanning({ reservationCost: ev.target.value.trim() === "" || !Number.isFinite(n) ? null : Math.max(0, n) }); }}
+              className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-night outline-none focus:border-night" />
+          </label>
+          <label className="text-xs text-muted">{b.passPriceLabel}
+            <input inputMode="decimal" defaultValue={pl.passPrice ?? ""}
+              onBlur={(ev) => { const n = Number(ev.target.value.replace(",", ".")); setPlanning({ passPrice: ev.target.value.trim() === "" || !Number.isFinite(n) ? null : Math.max(0, n) }); }}
+              className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-night outline-none focus:border-night" />
+          </label>
+          <label className="flex items-center gap-2 self-end pb-2 text-sm text-ink">
+            <input type="checkbox" checked={pl.passPurchased} onChange={(ev) => setPlanning({ passPurchased: ev.target.checked })} className="size-4 accent-[#C4452D]" />{b.passBoughtLabel}
+          </label>
+          <p className="text-xs text-muted sm:col-span-3">{b.adjustNote(trip.currency)}</p>
+        </div>
+      )}
     </section>
   );
 }

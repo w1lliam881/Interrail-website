@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { BedDouble, CalendarX2, Check, Clock, MapPinOff, Ticket, TriangleAlert } from "lucide-react";
+import { BedDouble, CalendarX2, Check, Clock, Home, MapPinOff, Ticket, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { tripHealth, type HealthKind } from "@/features/trips/health";
 import type { Trip } from "@/features/trips/schema";
 
 const icon: Record<HealthKind, typeof Check> = {
+  oneWay: Home, passOver: Ticket,
   stays: BedDouble, reservations: Ticket, orphanPlans: CalendarX2, orphanStays: MapPinOff, stayDates: CalendarX2, estimated: TriangleAlert, longDays: Clock,
 };
 
@@ -28,7 +29,7 @@ export function TripChecklist({ trip, onGo }: { trip: Trip; onGo: (tab: "route" 
       <ul className="mt-2 divide-y divide-line border-y border-line">
         {health.items.map((it) => {
           const Icon = icon[it.kind];
-          const warn = it.kind === "orphanPlans" || it.kind === "orphanStays" || it.kind === "stayDates";
+          const warn = it.kind === "passOver" || it.kind === "oneWay" || it.kind === "orphanPlans" || it.kind === "orphanStays" || it.kind === "stayDates";
           return (
             <li key={it.kind}>
               <button type="button" onClick={() => onGo(it.tab)} className="group flex w-full items-center gap-3 py-2.5 text-left text-sm">

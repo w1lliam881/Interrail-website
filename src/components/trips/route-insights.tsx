@@ -83,14 +83,14 @@ function reasons(p: Proposal, current: Proposal, t: ReturnType<typeof useI18n>["
 
 /** Compares the current order with optimised alternatives. Applying is always the user's choice. */
 export function ImprovePanel({
-  open, onClose, origin, stops, onApply,
+  open, onClose, origin, stops, onApply, roundTrip = false,
 }: {
-  open: boolean; onClose: () => void; origin: string; stops: Stop[]; onApply: (next: Stop[]) => void;
+  open: boolean; onClose: () => void; origin: string; stops: Stop[]; onApply: (next: Stop[]) => void; roundTrip?: boolean;
 }) {
   const { t, locale } = useI18n();
   const e = t.engine;
   const hours = useHours();
-  const list = useMemo(() => (open && stops.length >= 2 ? proposals(origin, stops.map((s) => s.destinationId)) : []), [open, origin, stops]);
+  const list = useMemo(() => (open && stops.length >= 2 ? proposals(origin, stops.map((s) => s.destinationId), roundTrip) : []), [open, origin, stops, roundTrip]);
   const current = list[0];
 
   useEffect(() => {
