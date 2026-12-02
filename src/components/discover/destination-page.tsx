@@ -4,7 +4,8 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, ExternalLink, Plus } from "lucide-react";
-import { useI18n } from "@/i18n/provider";
+import { formatCurrency, useI18n } from "@/i18n/provider";
+import { dailyEstimate } from "@/features/trips/estimate";
 import { destinationById, destinations } from "@/features/destinations/data";
 import { dCountry, dName } from "@/features/destinations/util";
 import type { DestinationDetails } from "@/features/destinations/details";
@@ -57,6 +58,7 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
   // Dates for accommodation links, if this place is in the active trip.
   const routePoint = trip ? buildRoute(trip).find((p) => p.destination.id === id && p.stopId) : null;
   const stays = stayLinks(d, routePoint && routePoint.nights > 0 ? { checkIn: routePoint.arrival, checkOut: addDays(routePoint.arrival, routePoint.nights), adults: trip?.travellers } : { adults: trip?.travellers });
+  const cur = locale === "sv" ? "SEK" : "EUR";
   const nf = (n: number) => n.toLocaleString(locale === "sv" ? "sv-SE" : "en-GB");
 
   const linkCls = "inline-flex items-center gap-1.5 text-night underline decoration-line underline-offset-4 hover:decoration-signal";
@@ -115,7 +117,13 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
             <div><dt className="text-muted">{g.facts.region}</dt><dd className="mt-0.5 text-night">{g.regions[d.region]}</dd></div>
             <div><dt className="text-muted">{g.facts.population}</dt><dd className="mt-0.5 text-night">{d.population ? nf(d.population) : g.unknown}</dd></div>
             <div><dt className="text-muted">{g.facts.stay}</dt><dd className="mt-0.5 text-night" title={g.stayRuleNote}>{g.stayRule(...stayRule)}</dd></div>
-            <div><dt className="text-muted">{g.facts.season}</dt><dd className="mt-0.5"><StatusTag status="unavailable" /></dd></div>
+            <div>
+              <dt className="text-muted">{g.facts.cost}</dt>
+              <dd className="mt-0.5 text-night" title={g.costNote}>
+                {formatCurrency(dailyEstimate(d.cc, "budget", cur), cur, locale)}–{formatCurrency(dailyEstimate(d.cc, "comfort", cur), cur, locale)}
+                <span className="block text-xs text-muted">{g.costSub}</span>
+              </dd>
+            </div>
           </dl>
 
           {/* About */}
@@ -210,12 +218,20 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
                       <span className="text-right text-sm text-muted">
                         {hours(edge.minutes[0], edge.minutes[1])}
                         <span className="block text-xs">{edge.transfers === 0 ? t.engine.direct : t.engine.changes(edge.transfers)}</span>
+                        {edge.reservation === "required" && <span className="block text-xs text-sand">{t.engine.reservation}</span>}
+                        {edge.night && <span className="block text-xs text-sand">{t.engine.night}</span>}
                       </span>
                     </Link>
                   </li>
                 ))}
               </ul>
               <p className="mt-2 flex items-center gap-2 text-xs text-muted"><StatusTag status="indicative" /> {t.engine.legend}</p>
+              <p className="mt-4 text-sm text-ink/80">
+                {g.readGuide}{" "}
+                {near.some((x) => x.edge.reservation === "required") && <><Link href="/guide#reservations" className={linkCls}>{g.guideLinks.reservations}</Link>{" · "}</>}
+                {near.some((x) => x.edge.night) && <><Link href="/guide#night" className={linkCls}>{g.guideLinks.night}</Link>{" · "}</>}
+                <Link href="/guide#pass" className={linkCls}>{g.guideLinks.pass}</Link>
+              </p>
             </>
           )}
 

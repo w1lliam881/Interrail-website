@@ -1,12 +1,14 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import { destinationById } from "@/features/destinations/data";
 import { useI18n } from "@/i18n/provider";
 import { interrailLink } from "@/features/links/external";
 import { Photo } from "@/components/ui/photo";
 
 export default function GuidePage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const g = t.guidePage;
   return (
     <div>
@@ -32,9 +34,36 @@ export default function GuidePage() {
             <section key={s.id} id={s.id} className="scroll-mt-32 border-t border-line pt-8 mt-12">
               <p className="meta text-signal">0{i + 1}</p>
               <h2 className="mt-2 font-serif text-3xl text-night">{s.title}</h2>
-              <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/85">{s.body}</p>
+              <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/85 md:text-xl md:leading-relaxed">{s.body}</p>
+              {g.next[s.id as keyof typeof g.next] && (
+                <Link href={g.next[s.id as keyof typeof g.next].href} className="mt-4 inline-flex items-center gap-1.5 text-sm text-signal hover:text-night">
+                  {g.next[s.id as keyof typeof g.next].label} <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              )}
             </section>
           ))}
+          {/* From reading to planning */}
+          <section className="mt-16 rounded-md bg-ivory p-6 text-[#1f2a33] md:p-8">
+            <h2 className="font-serif text-3xl">{g.ctaTitle}</h2>
+            <p className="mt-2 max-w-xl text-[#3d4852]">{g.ctaBody}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/app/trips/new" className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-[#a93a25]">{g.ctaPlan} <ArrowRight className="size-4" aria-hidden /></Link>
+              <Link href="/app/journeys" className="inline-flex items-center gap-2 rounded-full border border-[#1f2a33]/30 px-5 py-2.5 text-sm font-medium hover:border-[#1f2a33]">{g.ctaJourneys}</Link>
+            </div>
+          </section>
+          <section className="mt-12">
+            <h2 className="font-serif text-2xl text-night">{g.popular}</h2>
+            <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {["paris", "prague", "lisbon", "bergen"].map((id) => (
+                <li key={id}>
+                  <Link href={`/app/discover/${id}`} className="group block">
+                    <Photo id={id} alt="" className="[&>div]:aspect-[4/3] [&>div]:rounded-sm" sizes="25vw" />
+                    <p className="mt-2 font-serif text-lg text-night group-hover:text-signal">{destinationById[id].name[locale]}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
           <section className="mt-12 border-t border-line pt-8">
             <h2 className="meta text-muted">{g.links}</h2>
             <div className="mt-4 flex flex-wrap gap-3">

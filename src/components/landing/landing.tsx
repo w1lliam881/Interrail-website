@@ -17,6 +17,8 @@ import { dCountry, dLine, dName } from "@/features/destinations/util";
 import { buildRoute } from "@/features/trips/route";
 import { sampleRoute } from "@/features/trips/sample";
 import { themes } from "@/features/destinations/themes";
+import { passOptions } from "@/features/pass/catalog";
+import { usePassName } from "@/components/trips/pass-section";
 import { evaluate } from "@/features/rail/engine";
 import type { Trip } from "@/features/trips/schema";
 
@@ -79,7 +81,9 @@ export function Landing() {
   const chapterRefs = useRef<(HTMLElement | null)[]>([]);
   const [q, setQ] = useState("");
   const [from, setFrom] = useState("stockholm");
-  const [nights, setNights] = useState(14);
+  const [days, setDays] = useState(14);
+  const [pass, setPass] = useState("");
+  const passName = usePassName();
   const [travellers, setTravellers] = useState(2);
   const origins = useMemo(() => [...destinations].sort((a, b) => a.name[locale].localeCompare(b.name[locale], locale)), [locale]);
 
@@ -167,7 +171,7 @@ export function Landing() {
               className="mt-5 space-y-3"
               onSubmit={(e) => {
                 e.preventDefault();
-                router.push(`/app/trips/new?${new URLSearchParams({ from, nights: String(nights), travellers: String(travellers) })}`);
+                router.push(`/app/trips/new?${new URLSearchParams({ from, nights: String(days - 1), travellers: String(travellers), ...(pass ? { pass } : {}) })}`);
               }}
             >
               <label className="block text-xs text-[#4a5560]">{h.from}
@@ -176,9 +180,15 @@ export function Landing() {
                 </select>
               </label>
               <div className="grid grid-cols-2 gap-3">
-                <label className="block text-xs text-[#4a5560]">{h.nights}<input type="number" min={3} max={30} value={nights} onChange={(e) => setNights(Math.min(30, Math.max(3, Number(e.target.value) || 3)))} className={`${field} mt-1 [color-scheme:light]`} /></label>
+                <label className="block text-xs text-[#4a5560]">{h.days}<input type="number" min={4} max={31} value={days} onChange={(e) => setDays(Math.min(31, Math.max(4, Number(e.target.value) || 4)))} className={`${field} mt-1 [color-scheme:light]`} /></label>
                 <label className="block text-xs text-[#4a5560]">{h.travellers}<input type="number" min={1} max={20} value={travellers} onChange={(e) => setTravellers(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} className={`${field} mt-1 [color-scheme:light]`} /></label>
               </div>
+              <label className="block text-xs text-[#4a5560]">{h.pass}
+                <select value={pass} onChange={(e) => setPass(e.target.value)} className={`${field} mt-1 [&>option]:bg-white [&>option]:text-[#0b1f2d]`}>
+                  <option value="">{h.noPass}</option>
+                  {passOptions.map((o) => <option key={o.id} value={o.id}>{passName(o)}</option>)}
+                </select>
+              </label>
               <button type="submit" className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-rail py-3 font-medium text-white hover:bg-[#a93a25]">{h.find} <ArrowRight className="size-4" aria-hidden /></button>
             </form>
             <p className="mt-5 text-xs text-[#4a5560]">{h.popular}</p>

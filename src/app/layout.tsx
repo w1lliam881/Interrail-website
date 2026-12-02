@@ -4,6 +4,7 @@ import { I18nProvider } from "@/i18n/provider";
 import { AuthProvider } from "@/features/auth/provider";
 import { Pwa } from "@/components/layout/pwa";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
 // Playfair Display (headlines), IBM Plex Sans (interface), IBM Plex Mono (times, distances, route data) – all SIL OFL.
 const serif = Playfair_Display({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-playfair", display: "swap" });
@@ -11,8 +12,10 @@ const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["300", "400", "500", "
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plexmono", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "On The Rail – planera din Interrail-resa", template: "%s · On The Rail" },
-  description: "Planera din Interrail-resa genom Europa: rutt, karta och resplan på ett ställe.",
+  description: "Planera din Interrail-resa genom Europa: välj pass, få en rundresa med hemresa, resdagar, karta och uppskattad budget.",
+  openGraph: { siteName: "On The Rail", locale: "sv_SE", type: "website" },
   icons: { icon: "/favicon.png", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "On The Rail", statusBarStyle: "black-translucent" },
 };

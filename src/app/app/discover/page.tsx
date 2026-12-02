@@ -94,7 +94,7 @@ export default function DiscoverPage() {
         <Photo id={lead.cover} alt={lead.title[locale]} priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} />
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/40 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-14 sm:px-8 md:pb-20">
-          <p className="text-sand">{dc.title}</p>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-sand">{sub.themes} · {lead.destinations.length} {sub.placesWord}</p>
           <h1 className="mt-2 max-w-4xl font-serif text-[clamp(2.2rem,7vw,5.75rem)] leading-[0.95] [overflow-wrap:break-word]">{lead.title[locale]}</h1>
           <p className="mt-5 max-w-xl text-lg text-white/80">{lead.intro[locale]}</p>
           <p className="mt-4 text-white/60">{lead.destinations.map((id) => dName(destinationById[id], locale)).join(" · ")}</p>
@@ -135,7 +135,7 @@ export default function DiscoverPage() {
         <div className="h-24 md:h-32" aria-hidden />
         {/* Themes: alternating editorial spreads */}
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="teman" className="scroll-mt-44 font-mono text-xs uppercase tracking-[0.2em] text-sand">{dc.themes}</h2>
+          <h2 id="teman" className="scroll-mt-44 font-serif text-4xl text-night md:text-5xl">{sub.themes}</h2>
           <Link href="/app/journeys" className="inline-flex items-center gap-1.5 text-sm text-signal hover:text-night">{journeysCta} <ArrowRight className="size-3.5" aria-hidden /></Link>
         </div>
         <div className="mt-10 space-y-24 md:space-y-32">

@@ -69,3 +69,9 @@ export function estimateTrip(trip: Trip) {
 }
 
 export const destinationLevel = (id: string) => priceLevelOf(destinationById[id]?.cc ?? "");
+
+/** Rough per-person daily cost in a country for a budget level – same model as the trip estimate. */
+export function dailyEstimate(cc: string, level: Trip["planning"]["budgetLevel"], currency: string) {
+  const fx = eurTo[currency] ?? 1;
+  return round(estimateCategories.reduce((a, c) => a + base[level][c], 0) * levelFactor[priceLevelOf(cc)] * fx);
+}
