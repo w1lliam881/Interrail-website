@@ -7,7 +7,8 @@ import type { GeoJSONSource, Map as MLMap, Marker } from "maplibre-gl";
 import { routeGeometry } from "@/features/trips/route";
 import { cn } from "@/lib/utils";
 
-export type MapPoint = { lat: number; lon: number; label: string; sub?: string };
+/** `ghost`: a point the route passes again (e.g. home at the end of a round trip) – the line goes there, no second marker. */
+export type MapPoint = { lat: number; lon: number; label: string; sub?: string; ghost?: boolean };
 export type MapLeg = { label: string; night?: boolean; rough?: boolean };
 export type NetworkLine = { coords: [number, number][]; night: boolean };
 export type LegGeometry = { coords: [number, number][]; kind: "indicative" | "estimated" | "verified" | "user" | "unavailable" };
@@ -23,7 +24,7 @@ function midpoint(c: [number, number][]): [number, number] {
 }
 
 import { applyMapTheme, MAP_STYLE as STYLE, mapColors } from "./theme";
-const C = { line: mapColors.route, glow: mapColors.routeGlow, sand: "#d8c6aa" };
+const C = { line: mapColors.route, glow: mapColors.routeGlow, sand: "#a8997f" };
 
 /** Adds points along long segments so the train glides smoothly. */
 function densify(c: [number, number][]) {
@@ -207,7 +208,7 @@ export function TripMap({
     const map = mapRef.current;
     if (!map) return;
     const placed: Box[] = [];
-    const dots = markersRef.current.map((m) => {
+    const dots = markersRef.current.filter((m) => !m.getElement().classList.contains("otr-ghost")).map((m) => {
       const p = map.project(m.getLngLat());
       return { m, p, box: { x1: p.x - 12, y1: p.y - 12, x2: p.x + 12, y2: p.y + 12 } };
     });
@@ -263,7 +264,7 @@ export function TripMap({
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = points.map((p, i) => {
         const node = document.createElement("div");
-        node.className = "otr-stop";
+        node.className = p.ghost ? "otr-stop otr-ghost" : "otr-stop";
         node.dataset.origin = i === 0 ? "true" : "false";
         const esc = (x: string) => x.replace(/[<>&]/g, "");
         node.innerHTML = `<span>${i === 0 ? "" : i}</span><em><b>${esc(p.label)}</b>${p.sub ? `<small>${esc(p.sub)}</small>` : ""}</em>`;
@@ -367,21 +368,21 @@ export function TripMap({
 
   const kinds = new Set((legGeometry ?? []).map((g) => g.kind));
   return (
-    <div className={cn("relative overflow-hidden bg-[#0E2433]", className)}>
+    <div className={cn("relative overflow-hidden bg-[#e6dcc9]", className)}>
       <div ref={el} className="h-full w-full" role="region" aria-label={ariaLabel} />
       {status !== "ready" && (
-        <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#0E2433]", status === "loading" && "animate-pulse")} aria-live="polite">
-          <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#8fa3b1]">{status === "failed" ? messages?.failed ?? "" : messages?.loading ?? ""}</p>
+        <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#e6dcc9]", status === "loading" && "animate-pulse")} aria-live="polite">
+          <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{status === "failed" ? messages?.failed ?? "" : messages?.loading ?? ""}</p>
         </div>
       )}
       {legend && points.length > 1 && status === "ready" ? (
-        <ul ref={legendRef} className="pointer-events-none absolute left-2 top-2 space-y-1 rounded-md border border-line bg-deep/85 px-2.5 py-2 text-[11px] text-ink/85 backdrop-blur">
+        <ul ref={legendRef} className="pointer-events-none absolute left-2 top-2 space-y-1 rounded-md border border-line bg-paper/85 px-2.5 py-2 text-[11px] text-ink backdrop-blur">
           <li className="flex items-center gap-2"><span className="h-0.5 w-5 bg-night" aria-hidden />{legend.rail}</li>
           {kinds.has("estimated") && <li className="flex items-center gap-2"><span className="w-5 border-t-2 border-dashed border-signal" aria-hidden />{legend.estimated}</li>}
           {kinds.has("user") && <li className="flex items-center gap-2"><span className="h-[3px] w-5 bg-sage" aria-hidden />{legend.user}</li>}
         </ul>
       ) : approxLabel && points.length > 1 && status === "ready" && (
-        <p className="pointer-events-none absolute left-2 top-2 rounded-full border border-line bg-deep/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-sand backdrop-blur">
+        <p className="pointer-events-none absolute left-2 top-2 rounded-full border border-line bg-paper/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-sand backdrop-blur">
           {approxLabel}
         </p>
       )}

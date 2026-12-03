@@ -32,7 +32,7 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
   const j = t.journey;
   const hours = useHours();
   const days = useMemo(() => buildDays(route), [route]);
-  if (!days.length) return <p className="mt-8 text-ink/70">{j.emptyDays}</p>;
+  if (!days.length) return <p className="mt-8 text-ink">{j.emptyDays}</p>;
 
   const groups: { stopIndex: number; days: typeof days }[] = [];
   for (const d of days) {
@@ -70,7 +70,7 @@ export function DayByDay({ trip, route, onSelect }: { trip: Trip; route: RoutePo
                     <time dateTime={d.date} className="text-sm capitalize text-muted">{formatDate(d.date, locale, { weekday: "short", day: "numeric", month: "short" })}</time>
                     <div className="space-y-1.5">
                       {d.entries.filter((e) => !(e.kind === "depart" && d.entries.some((x) => x.kind === "arrive"))).map((e, k) => (
-                        <p key={k} className={e.kind === "stay" ? "text-ink/75" : "text-night"}>
+                        <p key={k} className={e.kind === "stay" ? "text-ink" : "text-night"}>
                           {e.kind === "depart" && j.departFrom(dName(e.city, locale))}
                           {e.kind === "arrive" && (e.passThrough ? j.passThrough(dName(e.city, locale)) : j.arriveFrom(dName(e.from, locale)))}
                           {e.kind === "arrive" && (() => {
@@ -291,7 +291,7 @@ function StopNotes({ tripId, stopId, initial, label, placeholder }: { tripId: st
         placeholder={placeholder}
         onChange={(e) => setValue(e.target.value)}
         onBlur={() => value !== initial && tripActions.updateStop(tripId, stopId, { note: value })}
-        className="w-full resize-y rounded-sm border border-transparent bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-line"
+        className="w-full resize-y rounded-sm border border-transparent bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-line"
       />
     </label>
   );
@@ -310,7 +310,7 @@ function Orphans({ trip, route }: { trip: Trip; route: RoutePoint[] }) {
   return (
     <section className="rounded-md border border-signal/40 p-4" aria-labelledby="orphans-h">
       <h3 id="orphans-h" className="font-serif text-2xl text-night">{o.title}</h3>
-      <p className="mt-1 text-sm text-ink/75">{o.body}</p>
+      <p className="mt-1 text-sm text-ink">{o.body}</p>
       <ul className="mt-4 divide-y divide-line">
         {orphanPlans.map((a) => {
           const day = firstDay(a.destinationId);

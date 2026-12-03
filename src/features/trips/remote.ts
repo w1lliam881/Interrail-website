@@ -18,6 +18,7 @@ type TripRow = {
   travellers?: number;
   saved_routes?: unknown;
   custom_places?: unknown;
+  planning?: unknown;
   stays?: {
     id: string; destination_id: string | null; name: string; kind: string; url: string | null; check_in: string | null; check_out: string | null;
     booking_status: string; notes: string;
@@ -32,9 +33,10 @@ const V2_SELECT =
   ",travellers,saved_routes,stays(id,destination_id,name,kind,url,check_in,check_out,booking_status,notes),itinerary_items(id,destination_id,day,title,starts_at,details,url,source,ref_id)";
 
 const V3_SELECT = V2_SELECT + ",custom_places";
+const V4_SELECT = V3_SELECT + ",planning";
 
-/** Schema level detected on first load: 3 = custom places (20261203…), 2 = journey v2 (20261202…), 1 = original. */
-let level = 3;
+/** Schema level detected on first load: 4 = planning (20261204…), 3 = custom places (20261203…), 2 = journey v2 (20261202…), 1 = original. */
+let level = 4;
 let v2 = true;
 
 const hhmm = (v: string | null) => (v ? v.slice(0, 5) : "");
@@ -42,7 +44,11 @@ const hhmm = (v: string | null) => (v ? v.slice(0, 5) : "");
 export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
   const load = (sel: string) => sb.from("trips").select(sel).order("updated_at", { ascending: false }) as unknown as Promise<{ data: unknown; error: { code?: string; message: string } | null }>;
   const missing = (e: { code?: string; message: string } | null) => !!e && (e.code === "42703" || e.code === "PGRST200" || /column|relationship/i.test(e.message));
-  let res = await load(level >= 3 ? V3_SELECT : level === 2 ? V2_SELECT : BASE_SELECT);
+  let res = await load(level >= 4 ? V4_SELECT : level === 3 ? V3_SELECT : level === 2 ? V2_SELECT : BASE_SELECT);
+  if (missing(res.error) && level >= 4) {
+    level = 3; // planning migration not applied yet
+    res = await load(V3_SELECT);
+  }
   if (missing(res.error) && level >= 3) {
     level = 2; // custom-places migration not applied yet
     res = await load(V2_SELECT);
@@ -82,6 +88,7 @@ export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
       })),
       travellers: r.travellers ?? 1,
       customPlaces: Array.isArray(r.custom_places) ? r.custom_places : [],
+      planning: r.planning && typeof r.planning === "object" ? r.planning : {},
       savedRoutes: Array.isArray(r.saved_routes) ? r.saved_routes : [],
       stays: (r.stays ?? []).filter((x) => x.destination_id).map((x) => ({
         id: x.id, destinationId: x.destination_id!, name: x.name, kind: x.kind, url: x.url ?? "", checkIn: x.check_in ?? "", checkOut: x.check_out ?? "",
@@ -100,6 +107,7 @@ export async function fetchTrips(sb: SupabaseClient): Promise<Trip[]> {
 const tripFields = (t: Trip) => ({
   ...(v2 ? { travellers: t.travellers, saved_routes: t.savedRoutes } : {}),
   ...(level >= 3 ? { custom_places: t.customPlaces } : {}),
+  ...(level >= 4 ? { planning: t.planning } : {}),
   name: t.name,
   start_date: t.startDate,
   origin_id: t.originId,

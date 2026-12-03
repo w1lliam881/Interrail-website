@@ -42,7 +42,7 @@ function Place() {
   const parsed = paramsSchema.safeParse(Object.fromEntries(sp.entries()));
   const trips = useTrips();
   const trip = trips?.length ? latestTrip(trips) : null;
-  if (!parsed.success) return <p className="mx-auto max-w-md px-4 py-24 text-center text-ink/80">{pp.invalid}</p>;
+  if (!parsed.success) return <p className="mx-auto max-w-md px-4 py-24 text-center text-ink">{pp.invalid}</p>;
   const p = parsed.data;
   const country = countryNames[p.cc.toUpperCase()]?.[locale] ?? p.country;
   const dest = { id: p.id, name: { sv: p.name, en: p.name }, country: { sv: country, en: p.country }, cc: p.cc.toUpperCase(), region: "custom" as const, lat: p.lat, lon: p.lon, tags: [], population: null, custom: true };
@@ -57,7 +57,7 @@ function Place() {
       <p className="mt-2 text-lg text-muted">{country}</p>
       <div className="mt-10 grid gap-10 md:grid-cols-12">
         <div className="md:col-span-7">
-          <p className="max-w-xl border-l-2 border-sand pl-4 text-ink/85">{pp.note}</p>
+          <p className="max-w-xl border-l-2 border-sand pl-4 text-ink">{pp.note}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             {trip && !inTrip && (
               <button
@@ -65,7 +65,7 @@ function Place() {
                   tripActions.addCustomStop(trip.id, { id: p.id, name: p.name, country: p.country, cc: dest.cc, lat: p.lat, lon: p.lon });
                   toast(pp.added(p.name, trip.name), { actionLabel: t.discover.viewTrip, action: () => router.push(`/app/trips/${trip.id}`) });
                 }}
-                className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-3 text-sm font-medium text-white hover:bg-[#a93a25]"
+                className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-3 text-sm font-medium text-white hover:bg-forest-dark"
               >
                 <Plus className="size-4" aria-hidden /> {pp.add(trip.name)}
               </button>

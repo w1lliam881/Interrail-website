@@ -48,9 +48,10 @@ export function SuggestionMap({ originId, s }: { originId: string; s: Suggestion
   const { t, locale } = useI18n();
   const hours = useHours();
   const pts = useMemo(
-    () => [originId, ...s.stops.map((x) => x.destinationId)].map((id, i) => {
+    () => [originId, ...s.stops.map((x) => x.destinationId), ...(s.facts.roundTrip ? [originId] : [])].map((id, i) => {
       const d = destinationById[id];
-      return { lat: d.lat, lon: d.lon, label: d.name[locale], sub: i === 0 ? undefined : t.story.nights(s.stops[i - 1].nights) };
+      const ghost = s.facts.roundTrip && i === s.stops.length + 1;
+      return { lat: d.lat, lon: d.lon, label: d.name[locale], sub: i === 0 || ghost ? undefined : t.story.nights(s.stops[i - 1].nights), ghost };
     }),
     [originId, s, locale, t],
   );
@@ -68,6 +69,8 @@ export function SuggestionCard({ s, originId, selected, onSelect, onChoose, titl
   const ccs = [...new Set(s.stops.map((x) => destinationById[x.destinationId]?.cc))].filter(Boolean) as string[];
   const estimated = f.legsTotal - f.legsWithRailData;
   const limits = [
+    f.travelDays > f.passDays ? p.overPass(f.travelDays, f.passDays) : null,
+    f.passTooShort ? p.passValidityShort : null,
     f.missingCountries?.length ? p.missing(f.missingCountries.map((c) => countryNames[c]?.[locale] ?? c).join(", ")) : null,
     f.outside ? p.outside(f.outside) : null,
     estimated ? p.estimatedLegs(estimated) : null,
@@ -82,8 +85,8 @@ export function SuggestionCard({ s, originId, selected, onSelect, onChoose, titl
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-signal">{title ?? p.kinds[s.kind]}</p>
             <p className="mt-0.5 text-xs text-muted">{s.regionId ? p.kindHints.region : p.kindHints[s.kind]}</p>
             <p className="mt-2 text-sm leading-relaxed text-ink">
-              {[originId, ...s.stops.map((x) => x.destinationId)].map((id, k) => (
-                <span key={id + k}>{k > 0 && <span className="text-muted"> → </span>}<span className={k === 0 ? "text-muted" : ""}>{destinationById[id]?.name[locale]}</span></span>
+              {[originId, ...s.stops.map((x) => x.destinationId), ...(f.roundTrip ? [originId] : [])].map((id, k, all) => (
+                <span key={id + k}>{k > 0 && <span className="text-muted"> → </span>}<span className={k === 0 || (f.roundTrip && k === all.length - 1) ? "text-muted" : ""}>{destinationById[id]?.name[locale]}</span></span>
               ))}
             </p>
             <p className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
@@ -91,14 +94,16 @@ export function SuggestionCard({ s, originId, selected, onSelect, onChoose, titl
               <span>{f.places} {p.rows.places.toLowerCase()}</span>
               <span>{f.nights} {p.rows.nights.toLowerCase()}</span>
               <span>{rail(s)}</span>
+              <span className={f.travelDays > f.passDays ? "text-signal" : ""}>{f.passDays === Infinity ? p.travelDaysOnly(f.travelDays) : p.travelDaysPass(f.travelDays, f.passDays)}</span>
             </p>
+            <p className="mt-1 text-xs text-muted">{f.roundTrip ? p.inclReturn : p.oneWay}</p>
           </div>
         </div>
       </button>
       {selected && (
         <div className="border-t border-line px-4 pb-4 pt-3">
           <p className="text-sm font-medium text-night">{p.why}</p>
-          <ul className="mt-2 space-y-1 text-sm text-ink/80">
+          <ul className="mt-2 space-y-1 text-sm text-ink">
             {reasons(s).map((r) => <li key={r}>— {r}</li>)}
           </ul>
           {limits.length > 0 && (

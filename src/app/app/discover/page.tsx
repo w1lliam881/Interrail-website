@@ -20,7 +20,7 @@ import dynamicImport from "next/dynamic";
 
 const DiscoverMap = dynamicImport(() => import("@/components/discover/discover-map").then((m) => m.DiscoverMap), {
   ssr: false,
-  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[#0E2433]" aria-busy="true" />,
+  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[#e6dcc9]" aria-busy="true" />,
 });
 
 /** A horizontal band of photos with varied heights – an editorial collection, not a grid of identical cards. */
@@ -94,22 +94,22 @@ export default function DiscoverPage() {
         <Photo id={lead.cover} alt={lead.title[locale]} priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} />
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/40 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-14 sm:px-8 md:pb-20">
-          <p className="text-sand">{dc.title}</p>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#eadfcb]">{sub.themes} · {lead.destinations.length} {sub.placesWord}</p>
           <h1 className="mt-2 max-w-4xl font-serif text-[clamp(2.2rem,7vw,5.75rem)] leading-[0.95] [overflow-wrap:break-word]">{lead.title[locale]}</h1>
           <p className="mt-5 max-w-xl text-lg text-white/80">{lead.intro[locale]}</p>
           <p className="mt-4 text-white/60">{lead.destinations.map((id) => dName(destinationById[id], locale)).join(" · ")}</p>
-          <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-rail px-6 py-3.5 font-medium hover:bg-[#a93a25]">
+          <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-rail px-6 py-3.5 font-medium hover:bg-forest-dark">
             {t.journeys.open} <ArrowRight className="size-4" aria-hidden />
           </button>
         </div>
       </section>
 
       {/* Section navigation – sticks under the site header */}
-      <nav aria-label={sub.label} className="sticky top-16 z-20 overflow-hidden md:top-[100px] border-b border-line bg-deep/90 backdrop-blur">
+      <nav aria-label={sub.label} className="sticky top-16 z-20 overflow-hidden md:top-[100px] border-b border-line bg-paper/90 backdrop-blur">
         <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] sm:px-8">
           {subLinks.map(([id, label], i) => (
             <li key={id} className="shrink-0">
-              <a href={`#${id}`} className="flex items-center gap-2 rounded-full px-3 py-2 text-ink/80 hover:bg-paper hover:text-night">
+              <a href={`#${id}`} className="flex items-center gap-2 rounded-full px-3 py-2 text-ink hover:bg-paper hover:text-night">
                 <span className="text-signal">{String(i + 1).padStart(2, "0")}</span>{label}
               </a>
             </li>
@@ -123,7 +123,7 @@ export default function DiscoverPage() {
 
         <section id="karta" aria-labelledby="map-h" className="scroll-mt-44">
           <h2 id="map-h" className="font-serif text-4xl text-night md:text-5xl">{dc.mapHeading}</h2>
-          <p className="mt-2 max-w-xl text-ink/75">{dc.mapBody}</p>
+          <p className="mt-2 max-w-xl text-ink">{dc.mapBody}</p>
           <div className="mt-6"><DiscoverMap /></div>
         </section>
 
@@ -135,7 +135,7 @@ export default function DiscoverPage() {
         <div className="h-24 md:h-32" aria-hidden />
         {/* Themes: alternating editorial spreads */}
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="teman" className="scroll-mt-44 font-mono text-xs uppercase tracking-[0.2em] text-sand">{dc.themes}</h2>
+          <h2 id="teman" className="scroll-mt-44 font-serif text-4xl text-night md:text-5xl">{sub.themes}</h2>
           <Link href="/app/journeys" className="inline-flex items-center gap-1.5 text-sm text-signal hover:text-night">{journeysCta} <ArrowRight className="size-3.5" aria-hidden /></Link>
         </div>
         <div className="mt-10 space-y-24 md:space-y-32">
@@ -147,7 +147,7 @@ export default function DiscoverPage() {
               <div className={cn("md:col-span-5", i % 2 && "md:order-1")}>
                 <p className="text-sm text-signal">{dc.places(th.destinations.length)}</p>
                 <h3 className="mt-2 font-serif text-4xl leading-tight text-night md:text-5xl">{th.title[locale]}</h3>
-                <p className="mt-4 text-lg leading-relaxed text-ink/80">{th.intro[locale]}</p>
+                <p className="mt-4 text-lg leading-relaxed text-ink">{th.intro[locale]}</p>
                 <ol className="mt-6 space-y-1.5">
                   {th.destinations.map((id, k) => (
                     <li key={id} className="flex items-baseline gap-3">
@@ -169,7 +169,7 @@ export default function DiscoverPage() {
         {/* Country index */}
         <section id="lander" className="mt-32 scroll-mt-44" aria-labelledby="land-h">
           <h2 id="land-h" className="font-serif text-4xl text-night md:text-5xl">{sub.countriesHeading}</h2>
-          <p className="mt-2 text-ink/75">{sub.countriesBody}</p>
+          <p className="mt-2 text-ink">{sub.countriesBody}</p>
           <ul className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {countries.map(([cc, n]) => (
               <li key={cc} className="border-b border-line">
@@ -185,7 +185,7 @@ export default function DiscoverPage() {
         {/* Everything */}
         <section id="alla" className="mt-32 scroll-mt-44 border-t border-night pt-10" aria-labelledby="all-h">
           <h2 id="all-h" className="font-serif text-4xl text-night md:text-5xl">{dc.all}</h2>
-          <p className="mt-2 text-ink/75">{trip ? t.app.discover.addTo(trip.name) : dc.allBody}</p>
+          <p className="mt-2 text-ink">{trip ? t.app.discover.addTo(trip.name) : dc.allBody}</p>
           <div className="mt-8">
             <DestinationBrowser
               linkToDetail

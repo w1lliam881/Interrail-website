@@ -83,7 +83,7 @@ export function DestinationBrowser({
               key={tg ?? "all"}
               onClick={() => setTag(tg)}
               aria-pressed={tag === tg}
-              className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm", tag === tg ? "bg-night text-deep" : "text-ink hover:bg-surface")}
+              className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm", tag === tg ? "bg-forest text-ivory" : "text-ink hover:bg-surface")}
             >
               {tg ? t.tags[tg] : t.app.picker.all}
             </button>
@@ -137,7 +137,7 @@ export function DestinationBrowser({
                     className={cn(
                       "absolute inline-flex items-center gap-1.5 rounded-full font-medium shadow-soft transition-colors",
                       extended ? "bottom-3 right-3 px-3.5 py-2 text-sm" : "bottom-2 right-2 px-3 py-1.5 text-xs",
-                      added ? (onRemove ? "bg-rail text-white" : "bg-paper/90 text-muted") : "bg-night text-deep hover:bg-rail hover:text-white",
+                      added ? (onRemove ? "bg-rail text-white" : "bg-paper/90 text-muted") : "bg-forest text-ivory hover:bg-rail hover:text-white",
                     )}
                   >
                     {added ? <Check className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />}
@@ -152,7 +152,7 @@ export function DestinationBrowser({
                 </h3>
                 <p className="meta text-muted">{dCountry(d, locale)}</p>
               </div>
-              {dLine(d, locale) && <p className={cn("mt-1 text-ink/75", extended ? "text-sm leading-relaxed" : "line-clamp-2 text-xs leading-snug")}>{dLine(d, locale)}</p>}
+              {dLine(d, locale) && <p className={cn("mt-1 text-ink", extended ? "text-sm leading-relaxed" : "line-clamp-2 text-xs leading-snug")}>{dLine(d, locale)}</p>}
             </li>
           );
         })}

@@ -65,22 +65,22 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
         el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
         applyMapTheme(map, locale, { corridors: true });
         map.addSource("trip", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({ id: "trip-glow", type: "line", source: "trip", paint: { "line-color": "#e2714a", "line-width": 9, "line-opacity": 0.25, "line-blur": 3 } });
+        map.addLayer({ id: "trip-glow", type: "line", source: "trip", paint: { "line-color": "#b87559", "line-width": 9, "line-opacity": 0.25, "line-blur": 3 } });
         map.addLayer({ id: "trip-line", type: "line", source: "trip", filter: ["!=", ["get", "kind"], "estimated"], paint: { "line-color": "#f1e8da", "line-width": 2.4 }, layout: { "line-cap": "round", "line-join": "round" } });
-        map.addLayer({ id: "trip-est", type: "line", source: "trip", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": "#e2714a", "line-width": 2, "line-dasharray": [1.5, 1.5] } });
+        map.addLayer({ id: "trip-est", type: "line", source: "trip", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": "#b87559", "line-width": 2, "line-dasharray": [1.5, 1.5] } });
         map.addSource("places", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({
           id: "places", type: "circle", source: "places",
           paint: {
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 4.5, 7, 8],
-            "circle-color": ["match", ["get", "state"], "trip", "#c4452d", "saved", "#d8c6aa", "#f1e8da"],
-            "circle-stroke-color": "#0b1f2d", "circle-stroke-width": 1.5,
+            "circle-color": ["match", ["get", "state"], "trip", "#b87559", "saved", "#66765a", "#29483c"],
+            "circle-stroke-color": "#f6f1e8", "circle-stroke-width": 1.5,
           },
         });
         map.addLayer({
           id: "labels", type: "symbol", source: "places", minzoom: 4.6,
           layout: { "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-font": ["Noto Sans Regular"] },
-          paint: { "text-color": "#f1e8da", "text-halo-color": "#0b1f2d", "text-halo-width": 1.5 },
+          paint: { "text-color": "#2b2620", "text-halo-color": "#f2ece2", "text-halo-width": 1.5 },
         });
         map.on("click", "places", (e) => {
           const id = e.features?.[0]?.properties?.id as string | undefined;
@@ -120,16 +120,16 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
     <div className="relative">
       <div className="flex flex-wrap gap-1.5">
         {[null, ...TAGS].map((tg) => (
-          <button key={tg ?? "all"} onClick={() => setTag(tg)} aria-pressed={tag === tg} className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", tag === tg ? "bg-night text-deep" : "text-ink hover:bg-paper hover:text-night")}>
+          <button key={tg ?? "all"} onClick={() => setTag(tg)} aria-pressed={tag === tg} className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", tag === tg ? "bg-forest text-ivory" : "text-ink hover:bg-paper hover:text-night")}>
             {tg ? t.tags[tg] : t.app.picker.all}
           </button>
         ))}
       </div>
-      <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[#0E2433]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
+      <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[#e6dcc9]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
         <div ref={el} className="h-full w-full" role="region" aria-label={t.discover.mapTitle} />
         {status !== "ready" && (
-          <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#0E2433]", status === "loading" && "animate-pulse")} aria-live="polite">
-            <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#8fa3b1]">{status === "failed" ? t.mapUi.failedDiscover : t.mapUi.loading}</p>
+          <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#e6dcc9]", status === "loading" && "animate-pulse")} aria-live="polite">
+            <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{status === "failed" ? t.mapUi.failedDiscover : t.mapUi.loading}</p>
           </div>
         )}
         <MapLegend showTrip={showTrip} />
@@ -149,10 +149,10 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
               <div className="p-4">
                 <p className="text-xs text-muted">{d.country[locale]}</p>
                 <h3 className="font-serif text-2xl text-night">{d.name[locale]}</h3>
-                {d.line && <p className="mt-1 text-sm text-ink/80">{d.line[locale]}</p>}
+                {d.line && <p className="mt-1 text-sm text-ink">{d.line[locale]}</p>}
                 <p className="mt-2 flex flex-wrap gap-1.5">{d.tags.map((x) => <span key={x} className="text-xs text-muted">#{t.tags[x]}</span>)}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <Link href={`/app/discover/${d.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-night px-4 py-2 text-sm font-medium text-deep hover:bg-sand">{t.discover.read} <ArrowRight className="size-3.5" aria-hidden /></Link>
+                  <Link href={`/app/discover/${d.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-sm font-medium text-ivory hover:bg-forest-dark">{t.discover.read} <ArrowRight className="size-3.5" aria-hidden /></Link>
                   <button onClick={() => toggleSaved(d.id)} aria-pressed={saved.includes(d.id)} className="inline-flex items-center gap-1.5 rounded-full border border-night/20 px-3.5 py-2 text-sm text-night hover:border-night">
                     {saved.includes(d.id) ? <BookmarkCheck className="size-4 text-signal" aria-hidden /> : <Bookmark className="size-4" aria-hidden />} {saved.includes(d.id) ? t.guide.saved : t.guide.save}
                   </button>
@@ -179,12 +179,12 @@ export function MapLegend({ showTrip }: { showTrip?: boolean }) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(window.matchMedia("(min-width: 768px)").matches), []);
   return (
-    <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="absolute left-3 top-3 w-56 max-w-[calc(100%-4.5rem)] rounded-md border border-line bg-deep/90 p-3 text-xs text-ink shadow-soft backdrop-blur">
+    <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="absolute left-3 top-3 w-56 max-w-[calc(100%-4.5rem)] rounded-md border border-line bg-paper/90 p-3 text-xs text-ink shadow-soft backdrop-blur">
       <summary className="meta cursor-pointer list-none text-muted">{l.title} {open ? "▴" : "▾"}</summary>
       <div className="mt-2">
       <ul className="space-y-1.5">
-        <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-signal shadow-[0_0_6px_#e2714a]" aria-hidden /> {l.corridors}</li>
-        <li className="flex items-center gap-2"><span className="h-px w-6 bg-[#4f6b80]" aria-hidden /> {l.network}</li>
+        <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-terracotta" aria-hidden /> {l.corridors}</li>
+        <li className="flex items-center gap-2"><span className="h-px w-6 bg-[#a8997f]" aria-hidden /> {l.network}</li>
         <li className="flex items-center gap-2"><span className="h-px w-6 bg-rail" aria-hidden /> {l.rail}</li>
         {showTrip && <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-night" aria-hidden /> {l.route}</li>}
         {showTrip && <li className="flex items-center gap-2"><span className="w-6 border-t-2 border-dashed border-signal" aria-hidden /> {l.estimated}</li>}

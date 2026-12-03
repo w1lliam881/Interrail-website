@@ -74,9 +74,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <div>
       <h1 className="font-serif text-4xl leading-tight text-night">{title}</h1>
-      {body && <p className="mt-3 text-ink/75">{body}</p>}
+      {body && <p className="mt-3 text-ink">{body}</p>}
       {!isSupabaseConfigured ? (
-        <div className="mt-8 border-l-2 border-signal pl-4 text-sm text-ink/80">
+        <div className="mt-8 border-l-2 border-signal pl-4 text-sm text-ink">
           <p>{a.notConfigured}</p>
           <Link href="/app" className="mt-3 inline-block font-medium text-night underline decoration-signal underline-offset-4">{t.nav.openApp}</Link>
         </div>

@@ -8,7 +8,7 @@ export default function CreditsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20 pt-28 sm:px-8">
       <h1 className="font-serif text-5xl text-night">{t.credits.title}</h1>
-      <p className="mt-4 text-ink/75">{t.credits.body}</p>
+      <p className="mt-4 text-ink">{t.credits.body}</p>
       <ul className="mt-10 divide-y divide-line border-y border-line">
         {Object.entries(photos).map(([id, p]) => (
           <li key={id} className="flex flex-wrap items-baseline justify-between gap-2 py-3 text-sm">

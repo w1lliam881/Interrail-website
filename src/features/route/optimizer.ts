@@ -12,11 +12,17 @@ function legCost(from: string, to: string, s: Strategy) {
   return m + Math.max(0, m - limit) * k;
 }
 
-/** Best order of `stops` (ids) starting from `origin`, ending anywhere. Returns a permutation of stop indices. */
-export function optimiseOrder(origin: string, stops: string[], s: Strategy): number[] {
+/**
+ * Best order of `stops` (ids) starting from `origin`. With `roundTrip`, the journey home to `origin` is part of
+ * the cost (a closed tour); otherwise the route ends anywhere. Returns a permutation of stop indices.
+ */
+export function optimiseOrder(origin: string, stops: string[], s: Strategy, roundTrip = false, endAt?: string): number[] {
   const n = stops.length;
   if (n <= 1) return stops.map((_, i) => i);
   const c = (a: number, b: number) => legCost(a < 0 ? origin : stops[a], stops[b], s);
+  // The route must finish at `endAt` (one-way to a chosen city) or back at the origin (round trip).
+  const finish = endAt ?? (roundTrip ? origin : null);
+  const home = (j: number) => (finish && stops[j] !== finish ? legCost(stops[j], finish, s) : 0);
   if (n <= 10) {
     const full = (1 << n) - 1;
     const dp = new Float64Array((1 << n) * n).fill(Infinity);
@@ -33,7 +39,7 @@ export function optimiseOrder(origin: string, stops: string[], s: Strategy): num
         }
       }
     let last = 0;
-    for (let j = 1; j < n; j++) if (dp[full * n + j] < dp[full * n + last]) last = j;
+    for (let j = 1; j < n; j++) if (dp[full * n + j] + home(j) < dp[full * n + last] + home(last)) last = j;
     const order: number[] = [];
     for (let mask = full, j = last; j !== -1; ) {
       order.unshift(j);
@@ -52,7 +58,7 @@ export function optimiseOrder(origin: string, stops: string[], s: Strategy): num
     for (const k of left) { const v = c(at, k); if (v < bv) (bv = v), (best = k); }
     order.push(best); left.delete(best); at = best;
   }
-  const total = (o: number[]) => o.reduce((s2, k, i) => s2 + c(i ? o[i - 1] : -1, k), 0);
+  const total = (o: number[]) => o.reduce((s2, k, i) => s2 + c(i ? o[i - 1] : -1, k), 0) + home(o[o.length - 1]);
   for (let improved = true; improved; ) {
     improved = false;
     for (let i = 0; i < n - 1; i++)

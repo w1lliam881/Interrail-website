@@ -42,7 +42,7 @@ export function ImportBanner() {
                   await importLocalTrips();
                   setCount(0);
                 }}
-                className="rounded-full bg-rail px-4 py-1.5 font-medium hover:bg-[#a93a25]"
+                className="rounded-full bg-rail px-4 py-1.5 font-medium hover:bg-forest-dark"
               >
                 {t.sync.importAction}
               </button>

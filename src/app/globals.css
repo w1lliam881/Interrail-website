@@ -1,33 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  /* On The Rail – "Modern European Railway Editorial" (dark-first).
-     Core identity: midnight navy · warm ivory · railway red. Everything else is supporting. */
-  --color-deep: #0b1f2d;        /* midnight navy – page */
-  --color-bg: #0b1f2d;
-  --color-paper: #142c3b;       /* deep railway blue – panels */
-  --color-surface: #1a3547;     /* raised controls, inputs */
-  --color-ivory: #ebdfcd;       /* warm ivory – light panels */
-  --color-night: #f1e8da;       /* strongest foreground (headings, primary buttons) */
-  --color-ink: #d8cfc2;         /* body text */
-  --color-muted: #9aa8b2;       /* secondary text */
-  --color-line: #263f50;        /* hairlines */
-  --color-rail: #c4452d;        /* railway red – actions */
-  --color-signal: #e2714a;      /* railway red, text-safe on navy */
-  --color-sand: #d8c6aa;
-  --color-alpine: #6b8ca6;
-  --color-sage: #a7b99a;
-  --color-mint: #1e3a4c;        /* quiet tinted fill */
-  --color-forest: #b9cad8;      /* text on tinted fill */
-  --color-forest-light: #a7b99a;/* positive / confirmed */
+  /* On The Rail – "Warm Earth". Sand page, natural-beige cards, forest-green actions, terracotta accents.
+     Token names are roles: night = strongest text, ink = body, deep = dark overlay for photos/dark panels. */
+  --color-bg: #d8cbb5;          /* sandbeige – page */
+  --color-paper: #e9e0d2;       /* ljus naturbeige – cards and panels */
+  --color-surface: #f2ece2;     /* inputs, raised controls */
+  --color-ivory: #f6f1e8;       /* lightest – text on dark/green */
+  --color-deep: #22342c;        /* dark forest – photo overlays, dark panels */
+  --color-night: #2b2620;       /* headings, strongest text */
+  --color-ink: #463b31;         /* body text */
+  --color-muted: #5f5346;       /* secondary text (AA on sand and beige) */
+  --color-line: #c6b69c;        /* soft hairlines */
+  --color-forest: #29483c;      /* skogsgrön – primary buttons */
+  --color-forest-dark: #1e382e;
+  --color-rail: #29483c;        /* primary action (was railway red) */
+  --color-olive: #66765a;       /* olivgrön */
+  --color-sage: #b6b99a;        /* salviagrön */
+  --color-terracotta: #b87559;  /* accent fills */
+  --color-signal: #84462d;      /* terracotta, text-safe on sand */
+  --color-earth: #594a3e;       /* jordbrun */
+  --color-sand: #44523a;        /* small kickers / labels (dark olive, text-safe) */
+  --color-alpine: #66765a;
+  --color-mint: #dde0cc;        /* quiet sage tint */
+  --color-forest-light: #33573c;/* positive / confirmed text */
   --color-charcoal: #2e2e2e;
 
   --font-serif: var(--font-playfair), Georgia, serif;
   --font-sans: var(--font-plex), system-ui, sans-serif;
   --font-mono: var(--font-plexmono), ui-monospace, monospace;
 
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 32px -18px rgb(0 0 0 / 0.6);
-  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.3), 0 28px 60px -24px rgb(0 0 0 / 0.7);
+  --radius-sm: 0.5rem;
+  --radius-md: 1.125rem;        /* cards ≈ 18px */
+  --radius-lg: 1.5rem;          /* panels ≈ 24px */
+  --shadow-soft: 0 1px 2px rgb(89 74 62 / 0.08), 0 10px 28px -16px rgb(89 74 62 / 0.35);
+  --shadow-lift: 0 2px 6px rgb(89 74 62 / 0.12), 0 24px 50px -24px rgb(89 74 62 / 0.45);
 }
 
 html { scroll-behavior: smooth; }
@@ -39,9 +46,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
-::selection { background: #c4452d; color: #fff; }
-html { color-scheme: dark; }
+:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+::selection { background: #b87559; color: #fff; }
+html { color-scheme: light; }
 
 /* Small uppercase metadata, like a departure board / photo caption */
 .meta { font-family: var(--font-plexmono), monospace; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -49,33 +56,33 @@ html { color-scheme: dark; }
 /* Map markers */
 .otr-stop { position: relative; cursor: default; }
 .otr-stop.is-active { z-index: 5; }
+.otr-stop.otr-ghost { display: none; }
 .otr-stop span {
   display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
-  background: #c4452d; color: #fff; font: 600 11px/1 var(--font-plexmono); border: 2px solid #f1e8da;
-  box-shadow: 0 0 0 4px rgb(196 69 45 / 0.25), 0 2px 8px rgb(0 0 0 / 0.5); transition: transform .25s ease;
+  background: #29483c; color: #f6f1e8; font: 600 11px/1 var(--font-plexmono); border: 2px solid #f6f1e8;
+  box-shadow: 0 0 0 4px rgb(41 72 60 / 0.18), 0 2px 8px rgb(89 74 62 / 0.35); transition: transform .25s ease;
 }
-.otr-stop[data-origin="true"] span { width: 14px; height: 14px; background: #0b1f2d; border: 3px solid #f1e8da; box-shadow: none; }
+.otr-stop[data-origin="true"] span { width: 16px; height: 16px; background: #b87559; border: 3px solid #f6f1e8; box-shadow: 0 1px 4px rgb(89 74 62 / 0.4); }
 /* The label hangs beside the dot, so the dot itself sits exactly on the place. */
 .otr-stop em {
   position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%);
-  font: 500 12px/1 var(--font-plex); font-style: normal; color: #f1e8da; background: rgb(11 31 45 / 0.88);
-  padding: 4px 7px; border-radius: 4px; white-space: nowrap; border: 1px solid #263f50; transition: opacity .15s ease;
+  font: 500 12px/1 var(--font-plex); font-style: normal; color: #2b2620; background: rgb(246 241 232 / 0.94);
+  padding: 4px 8px; border-radius: 8px; white-space: nowrap; border: 1px solid #d8cbb5; transition: opacity .15s ease;
 }
 .otr-stop.otr-left em { left: auto; right: calc(100% + 6px); }
 .otr-stop.otr-nolabel em, .otr-pill.otr-hidden { opacity: 0; pointer-events: none; }
-.otr-stop.is-active span { background: #f1e8da; color: #0b1f2d; transform: scale(1.25); }
+.otr-stop.is-active span { background: #b87559; color: #fff; transform: scale(1.25); }
 .otr-train {
   display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px;
-  background: #f1e8da; color: #c4452d; border: 2px solid #c4452d; box-shadow: 0 0 14px rgb(226 113 74 / 0.55);
+  background: #f6f1e8; color: #29483c; border: 2px solid #29483c; box-shadow: 0 2px 10px rgb(41 72 60 / 0.35);
 }
 .maplibregl-ctrl-attrib { font-size: 10px; }
-.maplibregl-ctrl-group { background: #142c3b !important; border: 1px solid #263f50; }
-.maplibregl-ctrl-group button + button { border-top-color: #263f50 !important; }
-.maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(0.9); }
-.maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib { background: rgb(11 31 45 / 0.8) !important; color: #9aa8b2; }
-.maplibregl-ctrl-attrib a { color: #d8cfc2 !important; }
-input[type="date"], input[type="time"] { color-scheme: dark; }
-select option { background: #142c3b; color: #f1e8da; }
+.maplibregl-ctrl-group { background: #f2ece2 !important; border: 1px solid #d8cbb5; border-radius: 10px !important; box-shadow: 0 2px 8px rgb(89 74 62 / 0.15) !important; }
+.maplibregl-ctrl-group button + button { border-top-color: #d8cbb5 !important; }
+.maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib { background: rgb(242 236 226 / 0.85) !important; color: #5f5346; }
+.maplibregl-ctrl-attrib a { color: #463b31 !important; }
+input[type="date"], input[type="time"] { color-scheme: light; }
+select option { background: #f2ece2; color: #2b2620; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -86,13 +93,13 @@ select option { background: #142c3b; color: #f1e8da; }
 @keyframes slide-progress { from { width: 0; } to { width: 100%; } }
 .otr-stop em { display: flex; flex-direction: column; line-height: 1.15; padding: 4px 7px; box-shadow: 0 1px 4px rgb(20 32 26 / 0.15); }
 .otr-stop em b { font: 600 12px/1.15 var(--font-plex), sans-serif; }
-.otr-stop em small { font: 400 10px/1.2 var(--font-plexmono), monospace; color: #9aa8b2; }
+.otr-stop em small { font: 400 10px/1.2 var(--font-plexmono), monospace; color: #5f5346; }
 .otr-pill {
-  font: 500 11px/1 var(--font-plexmono), monospace; color: #f1e8da; background: #142c3b; border: 1px solid #36576b;
-  padding: 4px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 6px rgb(0 0 0 / 0.4); cursor: pointer;
+  font: 500 11px/1 var(--font-plexmono), monospace; color: #2b2620; background: #e9e0d2; border: 1px solid #c6b69c;
+  padding: 4px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 6px rgb(89 74 62 / 0.2); cursor: pointer;
 }
-.otr-pill[data-night="true"] { background: #0b1f2d; color: #d8c6aa; border-color: #d8c6aa; }
-.otr-pill[data-rough="true"] { color: #e2714a; border-color: #e2714a; border-style: dashed; }
+.otr-pill[data-night="true"] { background: #29483c; color: #f6f1e8; border-color: #29483c; }
+.otr-pill[data-rough="true"] { color: #84462d; border-color: #b87559; border-style: dashed; }
 .otr-pill { transition: opacity .15s ease; }
 
 /* Selection pulse on the country map */

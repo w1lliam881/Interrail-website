@@ -46,11 +46,11 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, on
           <div className="lg:hidden">
             <Heading />
           </div>
-          <div className="relative mt-6 overflow-hidden rounded-lg border border-line bg-[#0a1b27] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)] lg:mt-0">
+          <div className="relative mt-6 overflow-hidden rounded-lg border border-line bg-[#c4d1c9] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)] lg:mt-0">
             <EuropeMap selection={selection} onToggle={toggle} focusCc={focus} />
-            <p className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#8fa3b1]/70">{w.source}</p>
+            <p className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.16em] text-earth/70">{w.source}</p>
             {eff.length > 0 && (
-              <p className="pointer-events-none absolute right-4 top-4 rounded-full bg-deep/80 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-sand backdrop-blur">
+              <p className="pointer-events-none absolute right-4 top-4 rounded-full bg-paper/80 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-sand backdrop-blur">
                 {w.count(places.length, eff.length)}
               </p>
             )}
@@ -103,7 +103,7 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, on
                 {!none && <button type="button" onClick={() => { onChange({ countries: [], regions: [] }); setFocusCc(null); }} className="text-sm text-muted underline decoration-line underline-offset-4 hover:text-night">{w.clear}</button>}
               </div>
               {none ? (
-                <p className="mt-3 text-ink/75">{w.empty}</p>
+                <p className="mt-3 text-ink">{w.empty}</p>
               ) : (
                 <ul className="mt-3 flex flex-wrap gap-1.5">
                   <AnimatePresence initial={false}>
@@ -138,16 +138,16 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, on
                     <p className="absolute bottom-3 left-4 font-serif text-3xl text-night">{countryNames[focus][locale]}</p>
                   </div>
                   <div className="px-4 pb-4">
-                    <p className="text-sm text-ink/85">{countryInfo[focus][locale]}</p>
+                    <p className="text-sm text-ink">{countryInfo[focus][locale]}</p>
                     <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{w.places(focusPlaces.length)}</p>
-                    <p className="mt-1 text-sm text-ink/80">{focusPlaces.slice(0, 7).map((d) => d.name[locale]).join(" · ")}{focusPlaces.length > 7 ? " …" : ""}</p>
+                    <p className="mt-1 text-sm text-ink">{focusPlaces.slice(0, 7).map((d) => d.name[locale]).join(" · ")}{focusPlaces.length > 7 ? " …" : ""}</p>
                   </div>
                 </motion.section>
               )}
             </AnimatePresence>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={onNext} className="inline-flex items-center gap-2 rounded-full bg-rail px-6 py-3.5 font-medium text-white hover:bg-[#a93a25]">
+              <button type="button" onClick={onNext} className="inline-flex items-center gap-2 rounded-full bg-rail px-6 py-3.5 font-medium text-white hover:bg-forest-dark">
                 {none ? w.nextAll : w.next} <ArrowRight className="size-4" aria-hidden />
               </button>
               <button type="button" onClick={onSuggestNow} className="text-sm text-night underline decoration-line underline-offset-4 hover:decoration-signal">{w.suggestNow}</button>
@@ -166,7 +166,7 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, on
     return (
       <>
         <h1 className="font-serif text-5xl leading-[1.02] text-night md:text-6xl">{w.title}</h1>
-        <p className="mt-3 max-w-md text-ink/80">{w.body}</p>
+        <p className="mt-3 max-w-md text-ink">{w.body}</p>
       </>
     );
   }

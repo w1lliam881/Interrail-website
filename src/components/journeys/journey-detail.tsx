@@ -20,7 +20,7 @@ import { useJourneyFacts } from "./use-journey";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), {
   ssr: false,
-  loading: () => <div className="h-full w-full bg-[#0E2433]" aria-busy="true" />,
+  loading: () => <div className="h-full w-full bg-[#e6dcc9]" aria-busy="true" />,
 });
 
 export function JourneyDetail({ id }: { id: string }) {
@@ -56,7 +56,7 @@ export function JourneyDetail({ id }: { id: string }) {
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/45 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-12 sm:px-8 md:pb-16">
           <Link href="/app/journeys" className="mb-auto mt-6 inline-flex items-center gap-1.5 self-start rounded-full bg-deep/40 px-3.5 py-2 text-sm text-white backdrop-blur hover:bg-deep/60"><ArrowLeft className="size-4" aria-hidden /> {j.back}</Link>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-sand">{f.countries.map((c) => countryNames[c][locale]).join(" · ")}</p>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#eadfcb]">{f.countries.map((c) => countryNames[c][locale]).join(" · ")}</p>
           <h1 className="mt-3 max-w-4xl font-serif text-[clamp(2.2rem,7vw,5.5rem)] leading-[0.95] [overflow-wrap:break-word]">{journey.title[locale]}</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/85">{journey.intro[locale]}</p>
         </div>
@@ -109,7 +109,7 @@ export function JourneyDetail({ id }: { id: string }) {
               })}
             </ol>
             {journey.note && (
-              <p role="note" className="mt-2 flex gap-2 rounded-md border border-sand/40 bg-paper p-4 text-sm text-ink/85"><Info className="mt-0.5 size-4 shrink-0 text-sand" aria-hidden />{journey.note[locale]}</p>
+              <p role="note" className="mt-2 flex gap-2 rounded-md border border-sand/40 bg-paper p-4 text-sm text-ink"><Info className="mt-0.5 size-4 shrink-0 text-sand" aria-hidden />{journey.note[locale]}</p>
             )}
             {f.estimated > 0 && !journey.note && <p className="mt-2 text-sm text-signal">{j.estimated(f.estimated)}</p>}
             <p className="mt-4 text-xs text-muted">{t.engine.legend}</p>
@@ -131,7 +131,7 @@ export function JourneyDetail({ id }: { id: string }) {
                 {origins.map((d) => <option key={d.id} value={d.id}>{d.name[locale]} – {d.country[locale]}</option>)}
               </select>
             </label>
-            <button onClick={use} className="inline-flex items-center gap-2 rounded-full bg-rail px-6 py-3 font-medium text-white hover:bg-[#a93a25]">{j.use} <ArrowRight className="size-4" aria-hidden /></button>
+            <button onClick={use} className="inline-flex items-center gap-2 rounded-full bg-rail px-6 py-3 font-medium text-white hover:bg-forest-dark">{j.use} <ArrowRight className="size-4" aria-hidden /></button>
             <Link href={customise} className="inline-flex items-center gap-2 rounded-full border border-[#1f2a33]/30 px-5 py-3 text-sm font-medium hover:border-[#1f2a33]"><SlidersHorizontal className="size-4" aria-hidden /> {j.customise}</Link>
           </div>
         </section>

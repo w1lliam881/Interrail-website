@@ -7,7 +7,7 @@ import { latestTrip } from "@/features/trips/select";
 
 const DiscoverMap = dynamic(() => import("@/components/discover/discover-map").then((m) => m.DiscoverMap), {
   ssr: false,
-  loading: () => <div className="mt-4 h-[calc(100svh-14rem)] min-h-[460px] rounded-sm border border-line bg-[#0E2433]" aria-busy="true" />,
+  loading: () => <div className="mt-4 h-[calc(100svh-14rem)] min-h-[460px] rounded-sm border border-line bg-[#e6dcc9]" aria-busy="true" />,
 });
 
 export default function MapPage() {
@@ -21,7 +21,7 @@ export default function MapPage() {
           <p className="meta text-signal">{t.mapPage.kicker}</p>
           <h1 className="mt-2 max-w-3xl font-serif text-4xl leading-tight text-night md:text-5xl">{t.mapPage.title}</h1>
         </div>
-        <p className="max-w-md text-sm text-ink/80">{t.mapPage.body}</p>
+        <p className="max-w-md text-sm text-ink">{t.mapPage.body}</p>
       </div>
       <p className="meta mt-4 text-muted">{trips === null ? "" : trip ? t.mapPage.trip(trip.name) : t.mapPage.noTrip}</p>
       <DiscoverMap tall showTrip />

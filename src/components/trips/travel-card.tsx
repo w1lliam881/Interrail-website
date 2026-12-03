@@ -19,7 +19,7 @@ import { useHours } from "./route-insights";
  * A travel day between two places, styled as a ticket stub.
  * Shows the typical (estimated) connection, or the user's own confirmed details if they added them.
  */
-export function TravelCard({ trip, from, to, date }: { trip: Trip; from: string; to: string; date: string }) {
+export function TravelCard({ trip, from, to, date, part }: { trip: Trip; from: string; to: string; date: string; part?: "outbound" | "between" | "return" }) {
   const { t, locale } = useI18n();
   const e = t.engine;
   const tr = t.train;
@@ -41,6 +41,7 @@ export function TravelCard({ trip, from, to, date }: { trip: Trip; from: string;
           <span className="inline-flex items-center gap-1.5 capitalize">
             <TrainFront className="size-3.5" aria-hidden />
             {formatDate(detail?.date ?? date, locale, { weekday: "short", day: "numeric", month: "short" })}
+            {part && part !== "between" && <span className="ml-1 rounded-full border border-sand/50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-sand">{t.journey.parts[part]}</span>}
           </span>
           <StatusTag status={detail ? "user" : leg.status} />
         </div>
@@ -74,7 +75,7 @@ export function TravelCard({ trip, from, to, date }: { trip: Trip; from: string;
             <span className="inline-flex items-center gap-1 text-signal"><TriangleAlert className="size-3.5" aria-hidden /> {e.rough}</span>
           ) : (
             <>
-              {viaText && <span className="rounded-full bg-bg px-2 py-1 text-ink/80">{e.via(viaText)}</span>}
+              {viaText && <span className="rounded-full bg-bg px-2 py-1 text-ink">{e.via(viaText)}</span>}
               {!detail && leg.reservation !== "no" && (
                 <span className="rounded-full bg-sand/25 px-2 py-1 text-sand">{leg.reservation === "required" ? e.reservation : e.reservationRec}</span>
               )}
