@@ -31,6 +31,8 @@ import { SavedRoutes } from "./saved-routes";
 import { TripMenu } from "./trip-menu";
 import { TripChecklist } from "./trip-checklist";
 import { TripDashboard } from "./trip-dashboard";
+import { HomewardPanel } from "./homeward-panel";
+import { splitStops } from "@/features/trips/homeward";
 import { edges } from "@/features/rail/network";
 import { edgeLine } from "@/features/rail/geometry";
 import { validateRoute } from "@/features/route/candidates";
@@ -66,7 +68,10 @@ function Journey({ trip }: { trip: Trip }) {
   const { t, locale } = useI18n();
   const j = t.journey;
   const router = useRouter();
-  const [order, setOrder] = useState<Stop[]>(trip.stops);
+  // The main route is reordered here; the journey home is its own part (HomewardPanel) and always comes last.
+  const { main, home } = useMemo(() => splitStops(trip), [trip]);
+  const [order, setOrder] = useState<Stop[]>(main);
+  const all = useMemo(() => [...order, ...home], [order, home]);
   // The overview (dashboard) is the default for a trip with places; an empty trip opens on the route to start adding.
   const [mode, setMode] = useState<"overview" | "route" | "days" | "budget" | "bookings">(trip.stops.length ? "overview" : "route");
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -76,28 +81,28 @@ function Journey({ trip }: { trip: Trip }) {
   const rowRefs = useRef(new Map<number, HTMLElement>());
   const tabsRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setOrder(trip.stops), [trip.stops]);
+  useEffect(() => setOrder(main), [main]);
 
-  const route = useMemo(() => buildRoute({ ...trip, stops: order }), [trip, order]);
+  const route = useMemo(() => buildRoute({ ...trip, stops: all }), [trip, all]);
   const points = useMemo(() => route.map((p) => ({ lat: p.destination.lat, lon: p.destination.lon, label: dName(p.destination, locale) })), [route, locale]);
-  const nights = order.reduce((a, s) => a + s.nights, 0);
+  const nights = all.reduce((a, s) => a + s.nights, 0);
   const inRoute = useMemo(() => new Set(order.map((s) => s.destinationId)), [order]);
   const cover = route[1]?.destination ?? route[0]?.destination;
-  const end = tripEndDate({ ...trip, stops: order });
+  const end = tripEndDate({ ...trip, stops: all });
   const roundTrip = trip.planning.roundTrip && order.length > 0;
   const metrics = useMemo(
-    () => evaluate([trip.originId, ...order.map((s) => s.destinationId), ...(roundTrip ? [trip.originId] : [])]),
-    [trip.originId, order, roundTrip],
+    () => evaluate([trip.originId, ...all.map((s) => s.destinationId), ...(roundTrip ? [trip.originId] : [])]),
+    [trip.originId, all, roundTrip],
   );
   const hours = useHours();
-  const travelDays = travelDayDates(journeyLegs({ ...trip, stops: order })).length;
+  const travelDays = travelDayDates(journeyLegs({ ...trip, stops: all })).length;
   const tripDays = nights + 1;
   const mapPoints = useMemo(
     () => [
-      ...route.map((p, i) => ({ ...points[i], sub: i === 0 ? formatDate(p.arrival, locale, { day: "numeric", month: "short" }) : t.story.nights(p.nights) })),
+      ...route.map((p, i) => ({ ...points[i], sub: i === 0 ? formatDate(p.arrival, locale, { day: "numeric", month: "short" }) : i > order.length ? `${t.homeward.onTheWay} · ${t.homeward.nightsLabel(p.nights)}` : t.story.nights(p.nights) })),
       ...(roundTrip && route[0] ? [{ ...points[0], ghost: true }] : []),
     ],
-    [route, points, locale, t, roundTrip],
+    [route, points, locale, t, roundTrip, order.length],
   );
   const mapLegs = useMemo(
     () => metrics.legs.map((l) => ({ label: hours(l.minutes[0], l.minutes[1]).replace("≈ ", ""), night: l.night, rough: l.kind === "rough" })),
@@ -105,13 +110,13 @@ function Journey({ trip }: { trip: Trip }) {
   );
   const [net, setNet] = useState({ day: false, night: false });
   const [bigMap, setBigMap] = useState(false);
-  const issues = validateRoute(trip.originId, order, trip.startDate);
+  const issues = validateRoute(trip.originId, all, trip.startDate);
   const stale = trip.trainDetails.filter((d) => !metrics.legs.some((l) => l.from === d.fromId && l.to === d.toId));
 
   const applyOrder = (next: Stop[]) => {
     const before = trip.stops;
     setOrder(next);
-    tripActions.reorderStops(trip.id, next);
+    tripActions.reorderStops(trip.id, [...next, ...home]);
     toast(t.engine.applied, { actionLabel: j.undo, action: () => tripActions.reorderStops(trip.id, before) });
   };
 
@@ -135,7 +140,7 @@ function Journey({ trip }: { trip: Trip }) {
     const next = [...order];
     [next[i], next[k]] = [next[k], next[i]];
     setOrder(next);
-    tripActions.reorderStops(trip.id, next);
+    tripActions.reorderStops(trip.id, [...next, ...home]);
     setAnnounce(j.moved(dName(destinationById[next[k].destinationId], locale), k + 1));
     if (selected === i + 1) setSelected(k + 1);
   };
@@ -318,7 +323,7 @@ function Journey({ trip }: { trip: Trip }) {
                     selected={selected === i + 1}
                     onSelect={() => setSelected(i + 1)}
                     refCb={(el) => el && rowRefs.current.set(i + 1, el)}
-                    onDragEnd={() => tripActions.reorderStops(trip.id, order)}
+                    onDragEnd={() => tripActions.reorderStops(trip.id, [...order, ...home])}
                     onMove={(dir) => move(i, dir)}
                     onRemove={() => removeStop(s)}
                     tripId={trip.id}
@@ -331,12 +336,28 @@ function Journey({ trip }: { trip: Trip }) {
             {order.length > 0 && roundTrip && (
               <div className="relative">
                 <span className="absolute bottom-1/2 left-[8px] top-0 w-0.5 bg-line" aria-hidden />
-                <TravelCard trip={trip} from={order[order.length - 1].destinationId} to={trip.originId} date={end} part="return" />
+                {/* The journey home: one travel card per train day, overnight stops in between – the same stops the map, dates and budget use. */}
+                {[...home.map((s) => s.destinationId), trip.originId].map((to, k) => {
+                  const fromId = k === 0 ? order[order.length - 1].destinationId : home[k - 1].destinationId;
+                  const p = route[order.length + 1 + k];
+                  return (
+                    <div key={`${fromId}-${to}-${k}`}>
+                      <TravelCard trip={trip} from={fromId} to={to} date={p ? p.arrival : end} part="return" />
+                      {p && (
+                        <div className="relative flex items-center gap-4 py-2 pl-1">
+                          <span className="relative z-10 size-3.5 shrink-0 rounded-full border-[3px] border-olive bg-bg" aria-hidden />
+                          <p className="flex-1 text-sm text-night">{dName(p.destination, locale)} <span className="text-muted">· {t.homeward.onTheWay} · {t.homeward.nightsLabel(p.nights)} · {formatDate(p.arrival, locale, { weekday: "short", day: "numeric", month: "short" })}</span></p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
                 <div className="relative flex items-center gap-4 pb-2 pl-1 pt-3">
                   <span className="relative z-10 size-3.5 shrink-0 rounded-full border-[3px] border-night bg-bg" aria-hidden />
                   <p className="flex-1 text-sm text-muted">{j.home(dName(destinationById[trip.originId], locale))} · <span className="text-ink">{formatDate(end, locale, { weekday: "long", day: "numeric", month: "long" })}</span></p>
                   <button onClick={() => tripActions.update(trip.id, { planning: { ...trip.planning, roundTrip: false } })} className="text-xs text-muted underline decoration-line underline-offset-4 hover:text-night">{j.removeReturn}</button>
                 </div>
+                <HomewardPanel trip={trip} className="mt-4" />
               </div>
             )}
             {order.length > 0 && !roundTrip && (

@@ -3,6 +3,7 @@ import { destinationById } from "@/features/destinations/data";
 import { estimateTrip } from "./estimate";
 import { passCheck } from "./journey";
 import { uid } from "./store";
+import { splitStops } from "./homeward";
 import type { Stop, Trip } from "./schema";
 
 export type AdjustOption = { id: "nights" | "addPlace" | "trimNights" | "dropPlace" | "cheaper"; stops: Stop[]; planning?: Partial<Trip["planning"]>; added?: string; removed?: string };
@@ -30,7 +31,12 @@ function spread(stops: Stop[], delta: number): Stop[] {
  * Concrete ways to change the trip to a new length and/or budget. Nothing is applied here – the UI shows each
  * option's effect (places, nights, dates, travel days, estimate) and the user picks one.
  */
-export function adjustOptions(trip: Trip, newDays: number, newBudget: number): AdjustOption[] {
+export function adjustOptions(full: Trip, newDays: number, newBudget: number): AdjustOption[] {
+  // Only the main route is adjusted; the journey home (its own part of the trip) is kept as it is.
+  const { main, home } = splitStops(full);
+  const homeNights = home.reduce((a, s) => a + s.nights, 0);
+  const trip = { ...full, stops: main };
+  newDays -= homeNights;
   const nights = trip.stops.reduce((a, s) => a + s.nights, 0);
   const delta = newDays - 1 - nights;
   const roundTrip = trip.planning.roundTrip;
@@ -57,11 +63,12 @@ export function adjustOptions(trip: Trip, newDays: number, newBudget: number): A
       out.push({ id: "dropPlace", stops: spread(rest, newDays - 1 - restNights), removed: drop });
     }
   }
-  const base = out[0]?.stops ?? trip.stops;
+  for (const o of out) o.stops = [...o.stops, ...home];
+  const base = out[0]?.stops ?? full.stops;
   if (newBudget > 0) {
     const levels = ["comfort", "normal", "budget"] as const;
     const at = levels.indexOf(trip.planning.budgetLevel);
-    const cost = (lv: (typeof levels)[number]) => estimateTrip({ ...trip, stops: base, budget: newBudget, planning: { ...trip.planning, budgetLevel: lv } }).total;
+    const cost = (lv: (typeof levels)[number]) => estimateTrip({ ...full, stops: base, budget: newBudget, planning: { ...trip.planning, budgetLevel: lv } }).total;
     if (cost(trip.planning.budgetLevel) > newBudget) {
       const cheaper = levels.slice(at + 1).find((lv) => cost(lv) <= newBudget) ?? levels[levels.length - 1];
       if (cheaper !== trip.planning.budgetLevel) out.push({ id: "cheaper", stops: base, planning: { budgetLevel: cheaper } });

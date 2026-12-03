@@ -7,7 +7,7 @@ import { tripHealth, type HealthKind } from "@/features/trips/health";
 import type { Trip } from "@/features/trips/schema";
 
 const icon: Record<HealthKind, typeof Check> = {
-  oneWay: Home, passOver: Ticket,
+  oneWay: Home, homeLong: Clock, passOver: Ticket,
   stays: BedDouble, reservations: Ticket, orphanPlans: CalendarX2, orphanStays: MapPinOff, stayDates: CalendarX2, estimated: TriangleAlert, longDays: Clock,
 };
 

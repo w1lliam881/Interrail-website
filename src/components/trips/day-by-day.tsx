@@ -266,7 +266,7 @@ function Ideas({ trip, dest, firstDay }: { trip: Trip; dest: Destination; firstD
                   tripActions.saveActivity(trip.id, { destinationId: dest.id, date: firstDay, title, time: "", notes: "", url, source: "wikidata", refId: a.qid });
                   toast(it.added(title));
                 }}
-                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 text-sm text-ink transition-colors hover:border-night disabled:border-transparent disabled:bg-mint disabled:text-forest"
+                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 text-sm text-ink transition-colors hover:border-night disabled:border-transparent disabled:bg-mint disabled:text-leaf"
               >
                 {added ? "✓" : <Plus className="size-3" aria-hidden />} {title}
               </button>

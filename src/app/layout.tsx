@@ -5,6 +5,7 @@ import { AuthProvider } from "@/features/auth/provider";
 import { Pwa } from "@/components/layout/pwa";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
+import { themeScript } from "@/features/theme/store";
 
 // Playfair Display (headlines), IBM Plex Sans (interface), IBM Plex Mono (times, distances, route data) – all SIL OFL.
 const serif = Playfair_Display({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-playfair", display: "swap" });
@@ -20,11 +21,15 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "On The Rail", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#D8CBB5", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#D8CBB5", colorScheme: "light dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="sv" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="sv" className={`${serif.variable} ${sans.variable} ${mono.variable}`} data-theme="light" suppressHydrationWarning>
+      <head>
+        {/* Applies the saved theme before first paint (light / dark / automatic). */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-dvh">
         <I18nProvider>
           <AuthProvider>

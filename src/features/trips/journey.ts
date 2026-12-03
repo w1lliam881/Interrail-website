@@ -17,9 +17,11 @@ const addDays = (iso: string, n: number) => {
  */
 export function journeyLegs(trip: Pick<Trip, "originId" | "startDate" | "stops" | "planning">): JourneyLeg[] {
   const route = buildRoute(trip as Trip);
+  const home = new Set(trip.planning?.homeward?.stopIds ?? []);
   const legs: JourneyLeg[] = [];
   for (let i = 1; i < route.length; i++) {
-    legs.push({ from: route[i - 1].destination.id, to: route[i].destination.id, date: route[i].arrival, part: i === 1 ? "outbound" : "between" });
+    const part = home.has(route[i].stopId ?? "") ? "return" : i === 1 ? "outbound" : "between";
+    legs.push({ from: route[i - 1].destination.id, to: route[i].destination.id, date: route[i].arrival, part });
   }
   const last = route[route.length - 1];
   if (trip.planning?.roundTrip !== false && route.length > 1 && last.destination.id !== trip.originId) {

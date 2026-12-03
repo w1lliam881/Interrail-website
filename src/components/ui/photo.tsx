@@ -33,10 +33,10 @@ export function Photo({
     <figure className={cn(credit === "below" ? "" : "relative", className)}>
       <div className={cn("relative h-full w-full overflow-hidden bg-mint", credit === "below" && "h-auto")}>
         {p ? (
-          <Image src={p.src} alt={alt} fill sizes={sizes} priority={priority} className={cn("object-cover", imgClassName)} />
+          <Image src={p.src} alt={alt} fill sizes={sizes} priority={priority} quality={85} className={cn("object-cover", imgClassName)} />
         ) : (
           // No verified photo yet: a calm typographic placeholder instead of a stock or wrong image.
-          <div className="@container absolute inset-0 flex items-end bg-[linear-gradient(160deg,#e9e0d2,#cdbf9f)] p-[8%] text-earth" role={alt ? "img" : undefined} aria-label={alt || undefined}>
+          <div className="@container absolute inset-0 flex items-end bg-[linear-gradient(160deg,var(--color-paper),var(--color-line))] p-[8%] text-earth" role={alt ? "img" : undefined} aria-label={alt || undefined}>
             <svg viewBox="0 0 28 20" className="absolute right-[8%] top-[10%] h-[14%] max-h-6 w-auto opacity-40" aria-hidden>
               <path d="M2 6h24M2 14h24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               <path d="M7 3v14M14 3v14M21 3v14" stroke="#B87559" strokeWidth="2" strokeLinecap="round" />

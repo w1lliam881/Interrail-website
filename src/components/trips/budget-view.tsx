@@ -174,7 +174,7 @@ function ExpenseForm({ trip, onDone }: { trip: Trip; onDone: () => void }) {
         <label className="col-span-2 text-xs text-muted sm:col-span-4">{b.description}<input className={field} maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
       </div>
       <label className="mt-3 flex items-center gap-2 text-sm text-ink">
-        <input type="checkbox" checked={isEstimate} onChange={(e) => setIsEstimate(e.target.checked)} className="size-4 accent-[#29483c]" /> {b.estimate}
+        <input type="checkbox" checked={isEstimate} onChange={(e) => setIsEstimate(e.target.checked)} className="size-4 accent-forest" /> {b.estimate}
       </label>
       <div className="mt-4 flex gap-2">
         <Button type="submit" size="sm">{b.save}</Button>
@@ -314,7 +314,7 @@ function Estimate({ trip, money }: { trip: Trip; money: (n: number) => string })
             </select>
           </label>
           <label className="flex items-center gap-2 self-end pb-2 text-sm text-ink">
-            <input type="checkbox" checked={pl.passPurchased} onChange={(ev) => setPlanning({ passPurchased: ev.target.checked })} className="size-4 accent-[#29483c]" />{b.passBoughtLabel}
+            <input type="checkbox" checked={pl.passPurchased} onChange={(ev) => setPlanning({ passPurchased: ev.target.checked })} className="size-4 accent-forest" />{b.passBoughtLabel}
           </label>
           <p className="text-xs text-muted sm:col-span-3">{b.adjustNote(trip.currency)}</p>
         </div>

@@ -84,9 +84,9 @@ export function TravelCard({ trip, from, to, date, part }: { trip: Trip; from: s
             </>
           )}
           {detail && (detail.operator || detail.trainNumber) && (
-            <span className="rounded-full bg-mint px-2 py-1 text-forest">{[detail.operator, detail.trainNumber].filter(Boolean).join(" ")}</span>
+            <span className="rounded-full bg-mint px-2 py-1 text-leaf">{[detail.operator, detail.trainNumber].filter(Boolean).join(" ")}</span>
           )}
-          {detail?.reservation && <span className="rounded-full bg-mint px-2 py-1 text-forest">{tr.reservation}: {tr.res[detail.reservation]}</span>}
+          {detail?.reservation && <span className="rounded-full bg-mint px-2 py-1 text-leaf">{tr.reservation}: {tr.res[detail.reservation]}</span>}
           {detail?.bookingRef && <span className="rounded-full bg-bg px-2 py-1 font-mono text-ink">{detail.bookingRef}</span>}
         </div>
 

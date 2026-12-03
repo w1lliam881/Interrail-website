@@ -66,8 +66,8 @@ export function DestinationBrowser({
 
   return (
     <div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label className="relative flex-1">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+        <label className="relative min-w-[14rem] flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
           <span className="sr-only">{t.app.picker.search}</span>
           <input
@@ -77,7 +77,7 @@ export function DestinationBrowser({
             className="w-full rounded-full border border-line bg-surface py-2.5 pl-10 pr-4 text-night outline-none focus:border-night"
           />
         </label>
-        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="-mx-4 flex min-w-0 gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {[null, ...tags].map((tg) => (
             <button
               key={tg ?? "all"}

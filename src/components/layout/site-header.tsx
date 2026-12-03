@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, CircleUserRound, Menu, Search, X } from "lucide-react";
+import { Bookmark, CircleUserRound, Menu, Search, Settings, X } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { useAuth } from "@/features/auth/provider";
 import { useSaved } from "@/features/saved/store";
@@ -32,7 +32,7 @@ export function usePrimaryNav() {
  * Utility bar: tagline, search, saved places, language, account. Primary bar: wordmark, six sections, CTA.
  * `overlay`: transparent over the homepage hero until scrolled.
  */
-export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+export function SiteHeader({ overlay = false, app = false }: { overlay?: boolean; app?: boolean }) {
   const { t } = useI18n();
   const { user, enabled, ready } = useAuth();
   const saved = useSaved();
@@ -58,8 +58,10 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         setSearchOpen(true);
       }
     };
+    const open = () => setSearchOpen(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("otr-open-search", open);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("otr-open-search", open); };
   }, []);
 
   const clear = overlay && !scrolled;
@@ -68,7 +70,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   return (
     <>
       <a href="#main" className="sr-only z-[80] rounded-full bg-forest px-4 py-2 text-ivory focus:not-sr-only focus:fixed focus:left-4 focus:top-3">{t.a11y.skip}</a>
-      <header className={cn("inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-500", overlay ? "fixed" : "sticky", clear ? "border-b border-transparent bg-transparent" : "border-b border-line/70 bg-bg/90 backdrop-blur-md")}>
+      <header className={cn("inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-500", app && "lg:hidden", overlay ? "fixed" : "sticky", clear ? "border-b border-transparent bg-transparent" : "border-b border-line/70 bg-bg/90 backdrop-blur-md")}>
         {/* Utility bar */}
         <div className={cn("hidden border-b transition-colors md:block", clear ? "border-white/10" : "border-line")}>
           <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-8">
@@ -140,6 +142,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               <div className="mt-8 flex flex-wrap items-center gap-5 text-sm text-ink">
                 <Link href="/app/saved" className="inline-flex items-center gap-2"><Bookmark className="size-4" aria-hidden /> {t.nav.saved} {saved.length > 0 && `(${saved.length})`}</Link>
                 {enabled && ready && <Link href={user ? "/app/profile" : "/login"} className="inline-flex items-center gap-2"><CircleUserRound className="size-4" aria-hidden /> {user ? t.auth.account : t.auth.guest}</Link>}
+                <Link href="/app/settings" className="inline-flex items-center gap-2"><Settings className="size-4" aria-hidden /> {t.shell.settings}</Link>
                 <LanguageSwitch />
               </div>
             </nav>

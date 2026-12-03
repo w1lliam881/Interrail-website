@@ -2,6 +2,7 @@ import { buildRoute } from "./route";
 import type { Activity, Stay, Trip } from "./schema";
 import { evaluate } from "@/features/route/metrics";
 import { passCheck } from "./journey";
+import { tripHomeward } from "./homeward";
 
 const addDays = (iso: string, n: number) => {
   const d = new Date(iso + "T12:00:00Z");
@@ -9,7 +10,7 @@ const addDays = (iso: string, n: number) => {
   return d.toISOString().slice(0, 10);
 };
 
-export type HealthKind = "oneWay" | "passOver" | "stays" | "reservations" | "estimated" | "longDays" | "orphanPlans" | "orphanStays" | "stayDates";
+export type HealthKind = "oneWay" | "homeLong" | "passOver" | "stays" | "reservations" | "estimated" | "longDays" | "orphanPlans" | "orphanStays" | "stayDates";
 export type HealthItem = { kind: HealthKind; count: number; tab: "route" | "days" | "bookings" };
 
 export type TripHealth = {
@@ -58,6 +59,7 @@ export function tripHealth(trip: Trip): TripHealth {
 
   const items: HealthItem[] = [
     { kind: "oneWay" as const, count: !roundTrip && stops.length ? 1 : 0, tab: "route" as const },
+    { kind: "homeLong" as const, count: tripHomeward(trip)?.current.overMax ? 1 : 0, tab: "route" as const },
     { kind: "passOver" as const, count: pass.ok ? 0 : Math.max(1, pass.travelDays - (pass.allowed === Infinity ? pass.travelDays : pass.allowed)), tab: "route" as const },
     { kind: "stays" as const, count: missingStays.length, tab: "days" as const },
     { kind: "reservations" as const, count: reservations, tab: "route" as const },

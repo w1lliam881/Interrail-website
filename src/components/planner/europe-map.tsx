@@ -92,8 +92,8 @@ export function EuropeMap({ selection, onToggle, focusCc }: { selection: GeoSele
       <svg viewBox={vb.join(" ")} preserveAspectRatio="xMidYMid meet" className="mx-auto block h-auto max-h-[calc(100svh-11rem)] w-full select-none" role="group" aria-label={t.where.mapLabel} aria-busy={!data}>
         <defs>
           <radialGradient id="sea" cx="50%" cy="45%" r="70%">
-            <stop offset="0%" stopColor="#c9d5ce" />
-            <stop offset="100%" stopColor="#b3c3ba" />
+            <stop offset="0%" stopColor="var(--map-sea-a)" />
+            <stop offset="100%" stopColor="var(--map-sea-b)" />
           </radialGradient>
           <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="3" result="b" />
@@ -101,10 +101,10 @@ export function EuropeMap({ selection, onToggle, focusCc }: { selection: GeoSele
           </filter>
         </defs>
         <rect x={vb[0]} y={vb[1]} width={vb[2]} height={vb[3]} fill="url(#sea)" />
-        <path d={graticule} fill="none" stroke="#594a3e" strokeOpacity={0.07} strokeWidth={0.6} />
-        {!data && <text x={0} y={0} textAnchor="middle" className="fill-[#5f5346] text-[14px]">{t.where.loading}</text>}
+        <path d={graticule} fill="none" stroke="var(--color-earth)" strokeOpacity={0.1} strokeWidth={0.6} />
+        {!data && <text x={0} y={0} textAnchor="middle" className="fill-[var(--color-muted)] text-[14px]">{t.where.loading}</text>}
         {data?.countries.filter((c) => !c.selectable).map((c) => (
-          <path key={c.cc + c.name} d={c.d} fill="#d9ccb5" stroke="#c4b49a" strokeWidth={0.6} aria-hidden />
+          <path key={c.cc + c.name} d={c.d} fill="var(--map-land-off)" stroke="var(--map-border)" strokeWidth={0.6} aria-hidden />
         ))}
         {data?.countries.filter((c) => c.selectable).map((c) => {
           const on = selected.has(c.cc);
@@ -126,9 +126,9 @@ export function EuropeMap({ selection, onToggle, focusCc }: { selection: GeoSele
               onPointerLeave={() => setHover(null)}
               filter={on ? "url(#glow)" : undefined}
               className={cn(
-                "cursor-pointer outline-none transition-[fill,stroke] duration-300 ease-out focus-visible:stroke-[#29483c] focus-visible:[stroke-width:2.4]",
-                on ? "fill-[#29483c] stroke-[#f6f1e8] hover:fill-[#33584a]" : "fill-[#efe7da] stroke-[#b5a58b] hover:fill-[#e2d3bb]",
-                focus && !on && "fill-[#e2d3bb]",
+                "cursor-pointer outline-none transition-[fill,stroke] duration-300 ease-out focus-visible:stroke-[var(--color-leaf)] focus-visible:[stroke-width:2.4]",
+                on ? "fill-[var(--map-land-on)] stroke-[var(--color-ivory)] hover:fill-[var(--color-forest-dark)]" : "fill-[var(--map-land)] stroke-[var(--map-border)] hover:fill-[var(--map-land-hover)]",
+                focus && !on && "fill-[var(--map-land-hover)]",
               )}
               strokeWidth={on ? 0.9 : 0.6}
             />
@@ -137,7 +137,7 @@ export function EuropeMap({ selection, onToggle, focusCc }: { selection: GeoSele
         {/* Our places inside the selection – real data, so the map shows what the planner will work with. */}
         {dots.map((d) => <circle key={d.id} cx={d.p[0]} cy={d.p[1]} r={1.7} className="pointer-events-none fill-[#e9b99f]" opacity={0.85} />)}
         {pulse && anchors[pulse.cc] && (
-          <circle key={pulse.k} cx={anchors[pulse.cc][0]} cy={anchors[pulse.cc][1]} r={6} className="otr-pulse pointer-events-none fill-none stroke-[#29483c]" strokeWidth={1.2} />
+          <circle key={pulse.k} cx={anchors[pulse.cc][0]} cy={anchors[pulse.cc][1]} r={6} className="otr-pulse pointer-events-none fill-none stroke-[var(--color-leaf)]" strokeWidth={1.2} />
         )}
         {labels.map(({ cc, x, y }) => (
           <text

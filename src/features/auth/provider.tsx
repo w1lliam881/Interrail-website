@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { setTripBackend } from "@/features/trips/store";
 import { setSavedUser } from "@/features/saved/store";
 import { useI18n, type Locale } from "@/i18n/provider";
+import { isThemePref, setThemePref, setThemeRemote } from "@/features/theme/store";
 
 type AuthCtx = { user: User | null; ready: boolean; enabled: boolean; signOut: () => Promise<void> };
 const Ctx = createContext<AuthCtx>({ user: null, ready: false, enabled: false, signOut: async () => {} });
@@ -61,6 +62,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     sb.from("profiles").update({ locale }).eq("id", user.id).then(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, locale]);
+
+  // Theme: the account's saved choice wins on sign-in; later changes are saved to the account (no extra table needed).
+  useEffect(() => {
+    const sb = getSupabase();
+    if (!sb || !user) {
+      setThemeRemote(null);
+      return;
+    }
+    const saved = user.user_metadata?.theme;
+    if (isThemePref(saved)) setThemePref(saved, { fromAccount: true });
+    setThemeRemote((p) => { sb.auth.updateUser({ data: { theme: p } }).then(() => {}); });
+    return () => setThemeRemote(null);
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const signOut = async () => {
     await getSupabase()?.auth.signOut();

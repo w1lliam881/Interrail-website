@@ -24,17 +24,58 @@
   --color-alpine: #66765a;
   --color-mint: #dde0cc;        /* quiet sage tint */
   --color-forest-light: #33573c;/* positive / confirmed text */
+  --color-leaf: #29483c;        /* forest green as TEXT (links, icons) – lightens in the dark theme */
   --color-charcoal: #2e2e2e;
 
   --font-serif: var(--font-playfair), Georgia, serif;
   --font-sans: var(--font-plex), system-ui, sans-serif;
   --font-mono: var(--font-plexmono), ui-monospace, monospace;
 
-  --radius-sm: 0.5rem;
+  --radius-sm: 0.75rem;
   --radius-md: 1.125rem;        /* cards ≈ 18px */
   --radius-lg: 1.5rem;          /* panels ≈ 24px */
   --shadow-soft: 0 1px 2px rgb(89 74 62 / 0.08), 0 10px 28px -16px rgb(89 74 62 / 0.35);
   --shadow-lift: 0 2px 6px rgb(89 74 62 / 0.12), 0 24px 50px -24px rgb(89 74 62 / 0.45);
+}
+
+/* Map + illustration colours (also themed) */
+:root {
+  --map-land: #e6dcc9; --map-land-off: #d9ccb5; --map-land-on: #29483c; --map-land-hover: #e2d3bb; --map-border: #b5a58b;
+  --map-sea-a: #c9d5ce; --map-sea-b: #b3c3ba; --map-label: #2b2620; --map-label-bg: rgb(246 241 232 / 0.94); --map-label-line: #d8cbb5;
+  --chart-1: #29483c; --chart-2: #b87559; --chart-3: #66765a; --chart-4: #b6b99a; --chart-5: #594a3e; --chart-6: #c6b69c;
+}
+
+/* "Warm Earth Dark": deep forest page, dark olive cards, warm beige text, muted sage, terracotta accents.
+   Same token names, so every component follows. Chosen in Settings → Appearance (light / dark / automatic). */
+:root[data-theme="dark"] {
+  --color-bg: #1b2922;
+  --color-paper: #25362d;
+  --color-surface: #2e4137;
+  --color-ivory: #f3ead9;
+  --color-deep: #121c17;
+  --color-night: #f1e7d6;
+  --color-ink: #e2d6c2;
+  --color-muted: #bcb19c;
+  --color-line: #3f5348;
+  --color-forest: #3d6d56;
+  --color-forest-dark: #335d49;
+  --color-rail: #3d6d56;
+  --color-olive: #91a281;
+  --color-sage: #5d6b52;
+  --color-terracotta: #c98463;
+  --color-signal: #e6a888;
+  --color-earth: #d2c2ac;
+  --color-sand: #d3d8b8;
+  --color-alpine: #91a281;
+  --color-mint: #304a3c;
+  --color-forest-light: #a9cf9f;
+  --color-leaf: #b2cfa3;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.25), 0 10px 28px -16px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.3), 0 24px 50px -24px rgb(0 0 0 / 0.7);
+  --map-land: #24352c; --map-land-off: #2b3c32; --map-land-on: #3d6d56; --map-land-hover: #34493d; --map-border: #4a5e51;
+  --map-sea-a: #1d3134; --map-sea-b: #182a2c; --map-label: #f1e7d6; --map-label-bg: rgb(37 54 45 / 0.95); --map-label-line: #3f5348;
+  --chart-1: #8fb989; --chart-2: #c98463; --chart-3: #c7cca8; --chart-4: #5d7a6a; --chart-5: #d2c2ac; --chart-6: #6b7b70;
+  color-scheme: dark;
 }
 
 html { scroll-behavior: smooth; }
@@ -49,6 +90,7 @@ body {
 :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 ::selection { background: #b87559; color: #fff; }
 html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
 
 /* Small uppercase metadata, like a departure board / photo caption */
 .meta { font-family: var(--font-plexmono), monospace; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -66,8 +108,8 @@ html { color-scheme: light; }
 /* The label hangs beside the dot, so the dot itself sits exactly on the place. */
 .otr-stop em {
   position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%);
-  font: 500 12px/1 var(--font-plex); font-style: normal; color: #2b2620; background: rgb(246 241 232 / 0.94);
-  padding: 4px 8px; border-radius: 8px; white-space: nowrap; border: 1px solid #d8cbb5; transition: opacity .15s ease;
+  font: 500 12px/1 var(--font-plex); font-style: normal; color: var(--map-label); background: var(--map-label-bg);
+  padding: 4px 8px; border-radius: 8px; white-space: nowrap; border: 1px solid var(--map-label-line); transition: opacity .15s ease;
 }
 .otr-stop.otr-left em { left: auto; right: calc(100% + 6px); }
 .otr-stop.otr-nolabel em, .otr-pill.otr-hidden { opacity: 0; pointer-events: none; }
@@ -77,12 +119,12 @@ html { color-scheme: light; }
   background: #f6f1e8; color: #29483c; border: 2px solid #29483c; box-shadow: 0 2px 10px rgb(41 72 60 / 0.35);
 }
 .maplibregl-ctrl-attrib { font-size: 10px; }
-.maplibregl-ctrl-group { background: #f2ece2 !important; border: 1px solid #d8cbb5; border-radius: 10px !important; box-shadow: 0 2px 8px rgb(89 74 62 / 0.15) !important; }
-.maplibregl-ctrl-group button + button { border-top-color: #d8cbb5 !important; }
-.maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib { background: rgb(242 236 226 / 0.85) !important; color: #5f5346; }
-.maplibregl-ctrl-attrib a { color: #463b31 !important; }
-input[type="date"], input[type="time"] { color-scheme: light; }
-select option { background: #f2ece2; color: #2b2620; }
+.maplibregl-ctrl-group { background: var(--color-surface) !important; border: 1px solid var(--color-line); border-radius: 12px !important; box-shadow: var(--shadow-soft) !important; }
+.maplibregl-ctrl-group button + button { border-top-color: var(--color-line) !important; }
+:root[data-theme="dark"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(0.9); }
+.maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--color-surface) 85%, transparent) !important; color: var(--color-muted); }
+.maplibregl-ctrl-attrib a { color: var(--color-ink) !important; }
+select option, select optgroup { background: var(--color-surface); color: var(--color-night); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -93,13 +135,13 @@ select option { background: #f2ece2; color: #2b2620; }
 @keyframes slide-progress { from { width: 0; } to { width: 100%; } }
 .otr-stop em { display: flex; flex-direction: column; line-height: 1.15; padding: 4px 7px; box-shadow: 0 1px 4px rgb(20 32 26 / 0.15); }
 .otr-stop em b { font: 600 12px/1.15 var(--font-plex), sans-serif; }
-.otr-stop em small { font: 400 10px/1.2 var(--font-plexmono), monospace; color: #5f5346; }
+.otr-stop em small { font: 400 10px/1.2 var(--font-plexmono), monospace; color: var(--color-muted); }
 .otr-pill {
-  font: 500 11px/1 var(--font-plexmono), monospace; color: #2b2620; background: #e9e0d2; border: 1px solid #c6b69c;
+  font: 500 11px/1 var(--font-plexmono), monospace; color: var(--color-night); background: var(--color-paper); border: 1px solid var(--color-line);
   padding: 4px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 6px rgb(89 74 62 / 0.2); cursor: pointer;
 }
 .otr-pill[data-night="true"] { background: #29483c; color: #f6f1e8; border-color: #29483c; }
-.otr-pill[data-rough="true"] { color: #84462d; border-color: #b87559; border-style: dashed; }
+.otr-pill[data-rough="true"] { color: var(--color-signal); border-color: #b87559; border-style: dashed; }
 .otr-pill { transition: opacity .15s ease; }
 
 /* Selection pulse on the country map */
