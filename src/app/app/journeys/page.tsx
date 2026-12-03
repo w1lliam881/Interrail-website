@@ -26,7 +26,7 @@ export default function JourneysPage() {
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-8 md:pt-14">
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-sand">{j.kicker}</p>
       <h1 className="mt-2 max-w-3xl font-serif text-5xl leading-[1.02] text-night md:text-7xl">{j.title}</h1>
-      <p className="mt-5 max-w-2xl text-lg text-ink/80">{j.lead}</p>
+      <p className="mt-5 max-w-2xl text-lg text-ink">{j.lead}</p>
 
       <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label={j.filter}>
         <button onClick={() => setStyle(null)} aria-pressed={!style} className={cn("rounded-full border px-4 py-1.5 text-sm", !style ? "border-forest bg-forest text-ivory" : "border-line text-ink hover:border-sand")}>{j.all}</button>
@@ -43,7 +43,7 @@ export default function JourneysPage() {
           <div className="lg:col-span-4">
             <Meta f={lead.f} nightsLabel={j.nights(lead.f.nights)} />
             <h2 className="mt-3 font-serif text-4xl leading-tight text-night group-hover:text-signal md:text-5xl">{lead.x.title[locale]}</h2>
-            <p className="mt-3 text-ink/80">{lead.x.intro[locale]}</p>
+            <p className="mt-3 text-ink">{lead.x.intro[locale]}</p>
             <p className="mt-4 text-sm text-muted">{lead.x.stops.map((s) => s.id).length} {j.places} · {hours(lead.f.railMin[0], lead.f.railMin[1])} {j.onTrain}</p>
             <span className="mt-6 inline-flex items-center gap-2 font-medium text-night underline decoration-signal decoration-2 underline-offset-4">{j.open} <ArrowRight className="size-4" aria-hidden /></span>
           </div>
@@ -57,13 +57,13 @@ export default function JourneysPage() {
               <Photo id={x.cover} alt={x.title[locale]} className={cn("[&>div]:rounded-md", i % 5 === 3 ? "[&>div]:aspect-[16/9]" : "[&>div]:aspect-[4/3]")} imgClassName="transition-transform duration-700 group-hover:scale-[1.04]" sizes="(max-width: 640px) 100vw, 33vw" />
               <div className="mt-4"><Meta f={f} nightsLabel={j.nights(f.nights)} /></div>
               <h2 className="mt-2 font-serif text-3xl leading-tight text-night group-hover:text-signal">{x.title[locale]}</h2>
-              <p className="mt-2 line-clamp-3 text-ink/75">{x.intro[locale]}</p>
+              <p className="mt-2 line-clamp-3 text-ink">{x.intro[locale]}</p>
               <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">{x.style.map((s) => <span key={s}>#{j.styles[s]}</span>)}</p>
             </Link>
           </li>
         ))}
       </ul>
-      {!list.length && <p className="mt-12 text-ink/80">{j.none}</p>}
+      {!list.length && <p className="mt-12 text-ink">{j.none}</p>}
     </div>
   );
 

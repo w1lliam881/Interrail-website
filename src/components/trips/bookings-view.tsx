@@ -37,7 +37,7 @@ export function BookingsView({ trip }: { trip: Trip }) {
 
   return (
     <section className="mt-6" aria-label={bk.tab}>
-      <p className="text-ink/75">{bk.intro}</p>
+      <p className="text-ink">{bk.intro}</p>
       <div className="mt-6">
         <AnimatePresence initial={false} mode="wait">
           {adding ? (
@@ -74,7 +74,7 @@ export function BookingsView({ trip }: { trip: Trip }) {
                         {b.reference} <Copy className="size-3 text-muted" aria-hidden />
                       </button>
                     )}
-                    {b.notes && <p className="mt-2 whitespace-pre-line text-sm text-ink/80">{b.notes}</p>}
+                    {b.notes && <p className="mt-2 whitespace-pre-line text-sm text-ink">{b.notes}</p>}
                     {b.filePath && (
                       <button onClick={() => openDocument(b.filePath)} className="mt-2 inline-flex items-center gap-1.5 text-sm text-night underline decoration-line underline-offset-4 hover:decoration-signal">
                         <FileText className="size-4" aria-hidden /> {b.fileName || bk.open}

@@ -38,7 +38,7 @@ export default function SavedPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-8">
       <h1 className="font-serif text-5xl text-night">{sp.title}</h1>
-      <p className="mt-3 max-w-xl text-ink/80">{saved.length ? sp.body : sp.empty}</p>
+      <p className="mt-3 max-w-xl text-ink">{saved.length ? sp.body : sp.empty}</p>
       {!saved.length && (
         <>
           <Link href="/app/discover" className="mt-6 inline-flex rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-forest-dark">{t.nav.discover}</Link>

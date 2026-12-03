@@ -68,7 +68,7 @@ export function BudgetView({ trip }: { trip: Trip }) {
       ) : (
         <div>
           {paid + planned > 0 && <p className="mb-3 font-serif text-4xl text-night">{money(paid + planned)}</p>}
-          <p className="text-ink/75">{b.noBudgetInline}</p>
+          <p className="text-ink">{b.noBudgetInline}</p>
           <BudgetInline trip={trip} />
         </div>
       )}
@@ -77,7 +77,7 @@ export function BudgetView({ trip }: { trip: Trip }) {
         <ul className="mt-6 space-y-2">
           {byCat.map(({ c, sum }) => (
             <li key={c} className="grid grid-cols-[7rem_1fr_auto] items-center gap-3 text-sm">
-              <span className="text-ink/80">{b.categories[c]}</span>
+              <span className="text-ink">{b.categories[c]}</span>
               <span className="h-1.5 overflow-hidden rounded-full bg-line"><span className={cn("block h-full rounded-full", catColor[c])} style={{ width: `${(sum / (paid + planned)) * 100}%` }} /></span>
               <span className="tabular-nums text-ink">{money(sum)}</span>
             </li>
@@ -232,7 +232,7 @@ function ByPlace({ trip, money }: { trip: Trip; money: (n: number) => string }) 
       <ul className="mt-3 space-y-2.5">
         {data.places.map((p) => (
           <li key={p.stopId} className="grid grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-3 text-sm">
-            <span className="truncate text-ink/85">{dName(p.destination, locale)}</span>
+            <span className="truncate text-ink">{dName(p.destination, locale)}</span>
             <span className="h-1.5 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-sand" style={{ width: `${(p.total / max) * 100}%` }} /></span>
             <span className="text-right tabular-nums text-ink">{p.total ? money(p.total) : "–"}{p.total > 0 && <span className="block text-[11px] text-muted">{b.perNight(money(Math.round(p.perNight)))}</span>}</span>
           </li>
@@ -276,14 +276,15 @@ function Estimate({ trip, money }: { trip: Trip; money: (n: number) => string })
       <ul className="mt-5 divide-y divide-line border-y border-line text-sm">
         {e.places.map((p) => (
           <li key={p.stopId} className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 py-2">
-            <span className="min-w-0 truncate text-ink/90">{dName(p.destination, locale)} <span className="text-xs text-muted">· {t.story.nights(p.nights)} · {b.priceLevels[p.level]}</span></span>
+            <span className="min-w-0 truncate text-ink">{dName(p.destination, locale)} <span className="text-xs text-muted">· {t.story.nights(p.nights)} · {b.priceLevels[p.level]}</span></span>
             <span className="text-right tabular-nums text-night">{money(p.total)}<span className="block text-[11px] text-muted">{b.perPersonDay(money(p.perPersonDay))}</span></span>
           </li>
         ))}
         {e.reservations > 0 && (
-          <li className="grid grid-cols-[1fr_auto] gap-x-3 py-2"><span className="text-ink/90">{b.reservations(e.reservations, money(e.perReservation))}</span><span className="tabular-nums text-night">{money(e.reservationTotal)}</span></li>
+          <li className="grid grid-cols-[1fr_auto] gap-x-3 py-2"><span className="text-ink">{b.reservations(e.reservations, money(e.perReservation))}</span><span className="tabular-nums text-night">{money(e.reservationTotal)}</span></li>
         )}
-        {e.passTotal > 0 && <li className="grid grid-cols-[1fr_auto] gap-x-3 py-2"><span className="text-ink/90">{b.passLine}</span><span className="tabular-nums text-night">{money(e.passTotal)}</span></li>}
+        {e.passTotal > 0 && <li className="grid grid-cols-[1fr_auto] gap-x-3 py-2"><span className="text-ink">{b.passLine}</span><span className="tabular-nums text-night">{money(e.passTotal)}</span></li>}
+        {e.ticketTotal > 0 && <li className="grid grid-cols-[1fr_auto] gap-x-3 py-2"><span className="text-ink">{b.ticketLine}</span><span className="tabular-nums text-night">{money(e.ticketTotal)}</span></li>}
       </ul>
       <p className="mt-3 text-xs text-muted">{b.estNote}{e.approxFx && ` ${b.fxNote}`}{trip.pass && !pl.passPrice && !pl.passPurchased && ` ${b.passMissing}`}{pl.passPurchased && ` ${b.passBought}`}</p>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="mt-3 text-sm text-night underline decoration-line underline-offset-4 hover:decoration-signal">{b.adjust} {open ? "▴" : "▾"}</button>
@@ -305,6 +306,12 @@ function Estimate({ trip, money }: { trip: Trip; money: (n: number) => string })
             <input inputMode="decimal" defaultValue={pl.passPrice ?? ""}
               onBlur={(ev) => { const n = Number(ev.target.value.replace(",", ".")); setPlanning({ passPrice: ev.target.value.trim() === "" || !Number.isFinite(n) ? null : Math.max(0, n) }); }}
               className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-night outline-none focus:border-night" />
+          </label>
+          <label className="text-xs text-muted">{b.trainMode}
+            <select value={pl.travelMode} onChange={(ev) => setPlanning({ travelMode: ev.target.value as "pass" | "tickets" })} className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-night">
+              <option value="pass">{t.planner.modes.pass}</option>
+              <option value="tickets">{t.planner.modes.tickets}</option>
+            </select>
           </label>
           <label className="flex items-center gap-2 self-end pb-2 text-sm text-ink">
             <input type="checkbox" checked={pl.passPurchased} onChange={(ev) => setPlanning({ passPurchased: ev.target.checked })} className="size-4 accent-[#29483c]" />{b.passBoughtLabel}

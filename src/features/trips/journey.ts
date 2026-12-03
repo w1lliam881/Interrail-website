@@ -80,3 +80,17 @@ export function maxStopsForPass(pass: PassOption | null | undefined, roundTrip: 
   if (!pass || pass.kind === "continuous") return Infinity;
   return Math.max(1, pass.travelDays! - (roundTrip ? 1 : 0));
 }
+
+/**
+ * The place the trip is "at": during the trip, today's city; before or after it, the first place.
+ * `day` is the date the day plan should show (today during the trip, else the first full day there).
+ */
+export function tripFocus(trip: Trip, today = new Date().toISOString().slice(0, 10)) {
+  const route = buildRoute(trip).slice(1);
+  if (!route.length) return null;
+  const during = route.find((p) => p.nights > 0 && today >= p.arrival && today < addDays(p.arrival, p.nights));
+  const point = during ?? route.find((p) => p.nights > 0) ?? route[0];
+  const day = during ? today : point.nights > 1 ? addDays(point.arrival, 1) : point.arrival;
+  const next = route[route.indexOf(point) + (during ? 1 : 0)] ?? point;
+  return { point, day, during: !!during, next };
+}

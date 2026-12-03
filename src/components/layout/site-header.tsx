@@ -63,7 +63,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   }, []);
 
   const clear = overlay && !scrolled;
-  const util = cn("inline-flex items-center gap-1.5 text-xs transition-colors", clear ? "text-white/85 hover:text-white" : "text-ink/80 hover:text-night");
+  const util = cn("inline-flex items-center gap-1.5 text-xs transition-colors", clear ? "text-white/85 hover:text-white" : "text-ink hover:text-night");
 
   return (
     <>
@@ -102,7 +102,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   key={l.href}
                   href={l.href}
                   aria-current={active ? "page" : undefined}
-                  className={cn("relative px-3 py-2 text-[0.92rem] transition-colors", active ? (clear ? "text-white" : "text-night") : clear ? "text-white/80 hover:text-white" : "text-ink/75 hover:text-night")}
+                  className={cn("relative px-3 py-2 text-[0.92rem] transition-colors", active ? (clear ? "text-white" : "text-night") : clear ? "text-white/80 hover:text-white" : "text-ink hover:text-night")}
                 >
                   {l.label}
                   {active && <motion.span layoutId="nav-active" className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-rail" />}

@@ -84,7 +84,7 @@ export function EuropeMap({ selection, onToggle, focusCc }: { selection: GeoSele
     onToggle(cc);
   };
 
-  if (failed) return <p className="rounded-md border border-line p-6 text-ink/80">{t.where.mapFailed}</p>;
+  if (failed) return <p className="rounded-md border border-line p-6 text-ink">{t.where.mapFailed}</p>;
   const vb = data?.viewBox ?? [-332, -348, 658, 667];
 
   return (

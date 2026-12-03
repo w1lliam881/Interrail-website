@@ -110,9 +110,9 @@ export default function AssistantDemoPage() {
     <div className="mx-auto max-w-4xl px-4 pb-40 pt-10 sm:px-8 md:pt-14">
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-sand">{a.kicker}</p>
       <h1 className="mt-2 font-serif text-5xl leading-tight text-night md:text-6xl">{a.title}</h1>
-      <p className="mt-4 max-w-2xl text-lg text-ink/80">{a.lead}</p>
+      <p className="mt-4 max-w-2xl text-lg text-ink">{a.lead}</p>
 
-      <div role="note" className="mt-6 flex gap-3 rounded-md border border-sand/40 bg-paper p-4 text-sm text-ink/85">
+      <div role="note" className="mt-6 flex gap-3 rounded-md border border-sand/40 bg-paper p-4 text-sm text-ink">
         <Info className="mt-0.5 size-4 shrink-0 text-sand" aria-hidden />
         <p><strong className="font-medium text-night">{a.demoTitle}</strong> {a.demoBody}</p>
       </div>
@@ -121,7 +121,7 @@ export default function AssistantDemoPage() {
         {msgs.length === 0 && (
           <div className="flex gap-3">
             <Avatar />
-            <div className="rounded-md rounded-tl-none border border-line bg-paper px-5 py-4 text-ink/90">{a.hello}</div>
+            <div className="rounded-md rounded-tl-none border border-line bg-paper px-5 py-4 text-ink">{a.hello}</div>
           </div>
         )}
         {msgs.map((m) =>
@@ -160,7 +160,7 @@ export default function AssistantDemoPage() {
           <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
             {scenarios.map((sc) => (
               <button key={sc.id} onClick={() => ask(sc)} disabled={typing || used.has(sc.id)}
-                className="shrink-0 rounded-full border border-line px-4 py-2 text-left text-sm text-ink/90 hover:border-sand hover:text-night disabled:opacity-40">
+                className="shrink-0 rounded-full border border-line px-4 py-2 text-left text-sm text-ink hover:border-sand hover:text-night disabled:opacity-40">
                 {a.chips[sc.id as keyof typeof a.chips]}
               </button>
             ))}
@@ -206,7 +206,7 @@ function Answer({ msg, onCreate, onFollow }: { msg: Extract<Msg, { role: "assist
     <div className="min-w-0 flex-1 rounded-md rounded-tl-none border border-line bg-paper p-5">
       {msg.kind === "answer" ? (
         <>
-          <p className="text-ink/90">{a.intro}</p>
+          <p className="text-ink">{a.intro}</p>
           <dl className="mt-3 flex flex-wrap gap-2">
             {understood.map(([k, v]) => (
               <div key={k} className="rounded-full border border-line px-3 py-1 text-xs"><dt className="inline text-muted">{k}: </dt><dd className="inline text-night">{v}</dd></div>
@@ -214,7 +214,7 @@ function Answer({ msg, onCreate, onFollow }: { msg: Extract<Msg, { role: "assist
           </dl>
         </>
       ) : (
-        <p className="text-ink/90">{a.followIntro(t.planner.kinds[s.kind])}</p>
+        <p className="text-ink">{a.followIntro(t.planner.kinds[s.kind])}</p>
       )}
 
       <ol className="mt-5 border-l border-line pl-5">
@@ -245,7 +245,7 @@ function Answer({ msg, onCreate, onFollow }: { msg: Extract<Msg, { role: "assist
         })}
       </ol>
 
-      <ul className="mt-2 space-y-1 text-sm text-ink/80">
+      <ul className="mt-2 space-y-1 text-sm text-ink">
         {reasons(s).slice(0, 4).map((r) => <li key={r} className="flex gap-2"><span className="text-signal" aria-hidden>—</span>{r}</li>)}
         {reservations > 0 && <li className="flex gap-2"><span className="text-signal" aria-hidden>—</span>{t.engine.reservations(reservations)}</li>}
         {nights > 0 && <li className="flex gap-2"><span className="text-signal" aria-hidden>—</span>{a.nightNote(nights)}</li>}
@@ -264,8 +264,8 @@ function Answer({ msg, onCreate, onFollow }: { msg: Extract<Msg, { role: "assist
         </button>
         {onFollow && (
           <>
-            <button onClick={() => onFollow("slow", a.askSlower)} className="rounded-full border border-line px-4 py-2.5 text-sm text-ink/90 hover:border-sand">{a.askSlower}</button>
-            <button onClick={() => onFollow("morePlaces", a.askMore)} className="rounded-full border border-line px-4 py-2.5 text-sm text-ink/90 hover:border-sand">{a.askMore}</button>
+            <button onClick={() => onFollow("slow", a.askSlower)} className="rounded-full border border-line px-4 py-2.5 text-sm text-ink hover:border-sand">{a.askSlower}</button>
+            <button onClick={() => onFollow("morePlaces", a.askMore)} className="rounded-full border border-line px-4 py-2.5 text-sm text-ink hover:border-sand">{a.askMore}</button>
           </>
         )}
       </div>

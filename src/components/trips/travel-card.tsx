@@ -75,7 +75,7 @@ export function TravelCard({ trip, from, to, date, part }: { trip: Trip; from: s
             <span className="inline-flex items-center gap-1 text-signal"><TriangleAlert className="size-3.5" aria-hidden /> {e.rough}</span>
           ) : (
             <>
-              {viaText && <span className="rounded-full bg-bg px-2 py-1 text-ink/80">{e.via(viaText)}</span>}
+              {viaText && <span className="rounded-full bg-bg px-2 py-1 text-ink">{e.via(viaText)}</span>}
               {!detail && leg.reservation !== "no" && (
                 <span className="rounded-full bg-sand/25 px-2 py-1 text-sand">{leg.reservation === "required" ? e.reservation : e.reservationRec}</span>
               )}

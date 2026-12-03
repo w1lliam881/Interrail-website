@@ -22,7 +22,7 @@ export default function ProfilePage() {
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center">
         <h1 className="font-serif text-4xl text-night">{t.sync.guestTitle}</h1>
-        <p className="mt-3 text-ink/75">{enabled ? t.sync.guestBody : t.auth.notConfigured}</p>
+        <p className="mt-3 text-ink">{enabled ? t.sync.guestBody : t.auth.notConfigured}</p>
         {enabled && <LinkButton href="/signup" variant="signal" className="mt-6">{t.auth.signup}</LinkButton>}
       </div>
     );
@@ -61,7 +61,7 @@ export default function ProfilePage() {
       </dl>
       <section className="mt-12 border-t-2 border-signal/40 pt-6">
         <h2 className="font-serif text-2xl text-night">{p.deleteTitle}</h2>
-        <p className="mt-2 text-sm text-ink/75">{p.deleteBody}</p>
+        <p className="mt-2 text-sm text-ink">{p.deleteBody}</p>
         <label className="mt-4 block">
           <span className="meta text-muted">{p.deleteConfirm}</span>
           <input value={confirm} onChange={(e) => setConfirm(e.target.value)} className="mt-1.5 w-full max-w-xs rounded-lg border border-line bg-surface px-3.5 py-2.5 outline-none focus:border-signal" />

@@ -33,16 +33,16 @@ export function PassSection({ trip, travelDays, tripDays }: { trip: Trip; travel
       <h2 id="pass-h" className="font-serif text-3xl text-night">{p.title}</h2>
       <PassUsage trip={trip} />
       {mine ? null : !suggestions.length ? (
-        <p className="mt-2 text-ink/75">{p.none}</p>
+        <p className="mt-2 text-ink">{p.none}</p>
       ) : (
         <>
-          <p className="mt-2 text-ink/75">{p.body(tripDays, travelDays)}</p>
+          <p className="mt-2 text-ink">{p.body(tripDays, travelDays)}</p>
           <ul className="mt-5 grid gap-3 sm:grid-cols-3">
             {suggestions.map((s) => {
               const chosen = trip.pass?.type === s.option.id;
               return (
                 <li key={s.option.id} className={cn("relative flex flex-col rounded-md border p-4", chosen ? "border-signal bg-mint" : s.fit === "best" ? "border-night/30 bg-paper" : "border-line")}>
-                  <span className={cn("self-start rounded-full px-2 py-0.5 text-[11px] font-medium", s.fit === "best" ? "bg-rail text-white" : "bg-bg text-ink/80")}>{p.fits[s.fit]}</span>
+                  <span className={cn("self-start rounded-full px-2 py-0.5 text-[11px] font-medium", s.fit === "best" ? "bg-rail text-white" : "bg-bg text-ink")}>{p.fits[s.fit]}</span>
                   <p className="mt-3 text-xs text-muted">{p.globalPass}</p>
                   <p className="font-serif text-lg leading-snug text-night">{name(s.option)}</p>
                   <button
@@ -121,7 +121,7 @@ function PassUsage({ trip }: { trip: Trip }) {
       <ol className="mt-4 flex flex-wrap gap-1" aria-label={p.calendar}>
         {days.map((d) => (
           <li key={d.date} title={`${fd(d.date)} – ${d.travel ? p.travelDay : p.stayDay}${d.place ? ` · ${destinationById[d.place]?.name[locale] ?? ""}` : ""}`}
-            className={cn("grid h-11 w-9 place-items-center rounded-sm text-[10px] leading-tight", d.travel ? "bg-rail text-white" : "bg-paper text-ink/70")}>
+            className={cn("grid h-11 w-9 place-items-center rounded-sm text-[10px] leading-tight", d.travel ? "bg-rail text-white" : "bg-paper text-ink")}>
             <span className="text-center">{formatDate(d.date, locale, { day: "numeric" })}<br />{d.travel ? <TrainFront className="mx-auto size-3" aria-hidden /> : <span aria-hidden>·</span>}</span>
             <span className="sr-only">{fd(d.date)}: {d.travel ? p.travelDay : p.stayDay}</span>
           </li>

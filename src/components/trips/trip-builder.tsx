@@ -30,6 +30,7 @@ import { BookingsView } from "./bookings-view";
 import { SavedRoutes } from "./saved-routes";
 import { TripMenu } from "./trip-menu";
 import { TripChecklist } from "./trip-checklist";
+import { TripDashboard } from "./trip-dashboard";
 import { edges } from "@/features/rail/network";
 import { edgeLine } from "@/features/rail/geometry";
 import { validateRoute } from "@/features/route/candidates";
@@ -54,7 +55,7 @@ export function TripBuilder({ id }: { id: string }) {
   if (trip === null)
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center">
-        <p className="text-ink/80">{t.app.builder.notFound}</p>
+        <p className="text-ink">{t.app.builder.notFound}</p>
         <Link href="/app/trips" className="mt-6 inline-block underline decoration-signal underline-offset-4">{t.app.builder.back}</Link>
       </div>
     );
@@ -66,7 +67,8 @@ function Journey({ trip }: { trip: Trip }) {
   const j = t.journey;
   const router = useRouter();
   const [order, setOrder] = useState<Stop[]>(trip.stops);
-  const [mode, setMode] = useState<"route" | "days" | "budget" | "bookings">("route");
+  // The overview (dashboard) is the default for a trip with places; an empty trip opens on the route to start adding.
+  const [mode, setMode] = useState<"overview" | "route" | "days" | "budget" | "bookings">(trip.stops.length ? "overview" : "route");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -144,6 +146,27 @@ function Journey({ trip }: { trip: Trip }) {
     router.push("/app/trips");
     toast(j.tripDeleted, { actionLabel: j.undo, action: () => tripActions.restore(snapshot) });
   };
+
+  useEffect(() => { if (mode === "overview" && !order.length) setMode("route"); }, [mode, order.length]);
+  if (mode === "overview" && order.length) {
+    return (
+      <div className="mx-auto max-w-[96rem] px-4 pb-16 pt-6 sm:px-8">
+        <Link href="/app/trips" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-night">
+          <ArrowLeft className="size-4" aria-hidden /> {t.nav.trips}
+        </Link>
+        <div className="mb-6 mt-4 flex overflow-x-auto border-b border-line" role="tablist">
+          {(["overview", "route", "days", "budget", "bookings"] as const).map((m) => (
+            <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
+              className={cn("relative -mb-px mr-6 shrink-0 whitespace-nowrap px-1 pb-3 font-serif text-lg transition-colors sm:text-xl", mode === m ? "text-night" : "text-muted hover:text-night")}>
+              {m === "overview" ? j.modeOverview : m === "route" ? j.modeRoute : m === "days" ? j.modeDays : m === "budget" ? t.budget.tab : t.bookings.tab}
+              {mode === m && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-forest" />}
+            </button>
+          ))}
+        </div>
+        <TripDashboard trip={trip} onOpen={(tab) => { setMode(tab); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+      </div>
+    );
+  }
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(26rem,34rem)_1fr]">
@@ -240,7 +263,7 @@ function Journey({ trip }: { trip: Trip }) {
 
         {/* Mode switch */}
         <div ref={tabsRef} className="mt-8 flex scroll-mt-24 overflow-x-auto border-b border-line" role="tablist">
-          {(["route", "days", "budget", "bookings"] as const).map((m) => (
+          {(["overview", "route", "days", "budget", "bookings"] as const).map((m) => (
             <button
               key={m}
               role="tab"
@@ -248,7 +271,7 @@ function Journey({ trip }: { trip: Trip }) {
               onClick={() => setMode(m)}
               className={cn("relative -mb-px mr-5 shrink-0 whitespace-nowrap px-1 pb-3 font-serif text-lg transition-colors sm:text-xl", mode === m ? "text-night" : "text-muted hover:text-night")}
             >
-              {m === "route" ? j.modeRoute : m === "days" ? j.modeDays : m === "budget" ? t.budget.tab : t.bookings.tab}
+              {m === "overview" ? j.modeOverview : m === "route" ? j.modeRoute : m === "days" ? j.modeDays : m === "budget" ? t.budget.tab : t.bookings.tab}
               {mode === m && <motion.span layoutId="mode-underline" className="absolute inset-x-0 -bottom-px h-0.5 bg-rail" />}
             </button>
           ))}
@@ -281,7 +304,7 @@ function Journey({ trip }: { trip: Trip }) {
               sub={formatDate(trip.startDate, locale, { weekday: "long", day: "numeric", month: "long" })}
               dot="origin"
             />
-            {order.length === 0 && <p className="py-6 pl-10 text-ink/70">{t.app.builder.empty}</p>}
+            {order.length === 0 && <p className="py-6 pl-10 text-ink">{t.app.builder.empty}</p>}
             <p className="sr-only" aria-live="polite">{announce}</p>
             <Reorder.Group axis="y" values={order} onReorder={setOrder} as="ol">
               <AnimatePresence initial={false}>
@@ -330,7 +353,7 @@ function Journey({ trip }: { trip: Trip }) {
             {stale.length > 0 && (
               <div className="mt-8 rounded-md border border-sand/60 bg-sand/10 p-4">
                 <p className="font-medium text-night">{t.train.stale}</p>
-                <p className="mt-1 text-sm text-ink/75">{t.train.staleBody}</p>
+                <p className="mt-1 text-sm text-ink">{t.train.staleBody}</p>
                 <ul className="mt-3 space-y-1 text-sm">
                   {stale.map((d) => (
                     <li key={d.id} className="flex items-center justify-between gap-3">

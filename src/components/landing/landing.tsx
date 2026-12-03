@@ -25,7 +25,7 @@ import type { Trip } from "@/features/trips/schema";
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
 
 const sampleTrip: Trip = {
-  planning: { roundTrip: false, budgetLevel: "normal", costs: {}, reservationCost: null, passPrice: null, passPurchased: false },
+  planning: { roundTrip: false, budgetLevel: "normal", costs: {}, reservationCost: null, passPrice: null, passPurchased: false, travelMode: "pass" },
   id: "sample",
   name: "",
   startDate: "2027-06-28",
@@ -244,7 +244,7 @@ export function Landing() {
                   {String(i).padStart(2, "0")} · {i === 0 ? t.story.origin : `${formatDate(p.arrival, locale, { day: "numeric", month: "long" })} · ${t.story.nights(p.nights)}`}
                 </p>
                 <h3 className="mt-3 font-serif text-5xl text-night md:text-6xl">{dName(p.destination, locale)}</h3>
-                {dLine(p.destination, locale) && <p className="mt-3 max-w-md text-lg text-ink/85">{dLine(p.destination, locale)}</p>}
+                {dLine(p.destination, locale) && <p className="mt-3 max-w-md text-lg text-ink">{dLine(p.destination, locale)}</p>}
                 <Photo id={p.destination.id} alt={dName(p.destination, locale)} credit="below" creditLabel={t.photo.by} className="mt-8 [&>div]:aspect-[3/2] [&>div]:rounded-md" sizes="(max-width: 768px) 100vw, 45vw" />
               </article>
             ))}
@@ -258,7 +258,7 @@ export function Landing() {
           <Reveal className="lg:col-span-4">
             <Kicker>{h.filmKicker}</Kicker>
             <h2 className="font-serif text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[1.04] text-night">{h.filmTitle}</h2>
-            <p className="mt-5 text-ink/85">{h.filmBody}</p>
+            <p className="mt-5 text-ink">{h.filmBody}</p>
             <Link href="/app/journeys" className="mt-6 inline-flex items-center gap-1.5 text-signal hover:text-night">{h.filmCta} <ArrowRight className="size-4" aria-hidden /></Link>
           </Reveal>
           <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:col-span-8">
@@ -286,11 +286,11 @@ export function Landing() {
                 <li key={s.id} className="relative">
                   <span className={cn("relative grid size-[18px] place-items-center rounded-full border-2", i === 0 ? "border-rail bg-rail" : "border-night bg-paper")} aria-hidden />
                   <p className="mt-3 font-serif text-xl text-night">{s.title}</p>
-                  <p className="mt-1 text-sm text-ink/75">{s.body}</p>
+                  <p className="mt-1 text-sm text-ink">{s.body}</p>
                 </li>
               ))}
             </ol>
-            <p className="mt-10 border-l-2 border-rail pl-4 text-sm text-ink/80">{t.product.honest}</p>
+            <p className="mt-10 border-l-2 border-rail pl-4 text-sm text-ink">{t.product.honest}</p>
           </Reveal>
           <Reveal className="md:col-span-6 md:col-start-7" delay={0.1}>
             <div className="rounded-lg border border-line bg-bg p-6 shadow-lift sm:p-10">
@@ -312,7 +312,7 @@ export function Landing() {
                 return (
                   <li key={f.title} className="flex gap-4 py-5">
                     <Icon className="mt-0.5 size-5 shrink-0 text-signal" strokeWidth={1.6} aria-hidden />
-                    <div><p className="font-medium text-night">{f.title}</p><p className="mt-1 text-sm text-ink/75">{f.body}</p></div>
+                    <div><p className="font-medium text-night">{f.title}</p><p className="mt-1 text-sm text-ink">{f.body}</p></div>
                   </li>
                 );
               })}

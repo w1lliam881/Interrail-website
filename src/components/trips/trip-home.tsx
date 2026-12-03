@@ -110,7 +110,7 @@ function Collection({ lead, rest }: { lead: Trip; rest: Trip[] }) {
                       {c && <Photo id={c.id} alt="" className="[&>div]:aspect-[16/10] [&>div]:rounded-sm" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 50vw" />}
                       <p className="mt-4 flex items-center gap-2 text-sm text-muted">{dateRange(trip, locale)} {trip.isSample && <SampleBadge />}</p>
                       <h3 className="mt-1 font-serif text-3xl text-night transition-colors group-hover:text-signal">{trip.name}</h3>
-                      <p className="mt-1 truncate text-sm text-ink/65">{route.map((p) => dName(p.destination, locale)).join(" — ")}</p>
+                      <p className="mt-1 truncate text-sm text-ink">{route.map((p) => dName(p.destination, locale)).join(" — ")}</p>
                       <HealthLine trip={trip} />
                     </Link>
                   </li>
@@ -142,7 +142,7 @@ function ContinueStrip({ trip }: { trip: Trip }) {
     <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line pb-5">
       <div className="min-w-0">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-sand">{c.continueTitle} · {c.edited(ago(trip.updatedAt, locale))}</p>
-        <p className="mt-1 text-sm text-ink/85">
+        <p className="mt-1 text-sm text-ink">
           {!trip.stops.length ? c.noStops : h.items.length ? h.items.slice(0, 2).map((x) => c.items[x.kind](x.count)).join(" · ") : c.allGood}
         </p>
       </div>

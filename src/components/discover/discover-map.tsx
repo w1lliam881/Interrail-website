@@ -149,7 +149,7 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
               <div className="p-4">
                 <p className="text-xs text-muted">{d.country[locale]}</p>
                 <h3 className="font-serif text-2xl text-night">{d.name[locale]}</h3>
-                {d.line && <p className="mt-1 text-sm text-ink/80">{d.line[locale]}</p>}
+                {d.line && <p className="mt-1 text-sm text-ink">{d.line[locale]}</p>}
                 <p className="mt-2 flex flex-wrap gap-1.5">{d.tags.map((x) => <span key={x} className="text-xs text-muted">#{t.tags[x]}</span>)}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <Link href={`/app/discover/${d.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-sm font-medium text-ivory hover:bg-forest-dark">{t.discover.read} <ArrowRight className="size-3.5" aria-hidden /></Link>

@@ -109,7 +109,7 @@ export function JourneyDetail({ id }: { id: string }) {
               })}
             </ol>
             {journey.note && (
-              <p role="note" className="mt-2 flex gap-2 rounded-md border border-sand/40 bg-paper p-4 text-sm text-ink/85"><Info className="mt-0.5 size-4 shrink-0 text-sand" aria-hidden />{journey.note[locale]}</p>
+              <p role="note" className="mt-2 flex gap-2 rounded-md border border-sand/40 bg-paper p-4 text-sm text-ink"><Info className="mt-0.5 size-4 shrink-0 text-sand" aria-hidden />{journey.note[locale]}</p>
             )}
             {f.estimated > 0 && !journey.note && <p className="mt-2 text-sm text-signal">{j.estimated(f.estimated)}</p>}
             <p className="mt-4 text-xs text-muted">{t.engine.legend}</p>

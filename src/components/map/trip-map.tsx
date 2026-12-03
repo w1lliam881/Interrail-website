@@ -376,7 +376,7 @@ export function TripMap({
         </div>
       )}
       {legend && points.length > 1 && status === "ready" ? (
-        <ul ref={legendRef} className="pointer-events-none absolute left-2 top-2 space-y-1 rounded-md border border-line bg-paper/85 px-2.5 py-2 text-[11px] text-ink/85 backdrop-blur">
+        <ul ref={legendRef} className="pointer-events-none absolute left-2 top-2 space-y-1 rounded-md border border-line bg-paper/85 px-2.5 py-2 text-[11px] text-ink backdrop-blur">
           <li className="flex items-center gap-2"><span className="h-0.5 w-5 bg-night" aria-hidden />{legend.rail}</li>
           {kinds.has("estimated") && <li className="flex items-center gap-2"><span className="w-5 border-t-2 border-dashed border-signal" aria-hidden />{legend.estimated}</li>}
           {kinds.has("user") && <li className="flex items-center gap-2"><span className="h-[3px] w-5 bg-sage" aria-hidden />{legend.user}</li>}

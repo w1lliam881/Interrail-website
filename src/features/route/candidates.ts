@@ -34,6 +34,10 @@ export type PlanPrefs = {
   roundTrip?: boolean;
   /** Interrail pass id (see features/pass/catalog) – limits the number of travel days. */
   passId?: string;
+  /** One-way trips can end in a chosen city (it becomes the last stop). */
+  endId?: string;
+  /** Prefer smaller towns over big cities. */
+  smallTowns?: boolean;
 };
 
 export type Weights = { interest: number; detour: number; popularity: number; nature: number; cities: number };
@@ -68,6 +72,7 @@ function value(d: Destination, p: PlanPrefs, w: Weights) {
   const deg = degree.get(d.id) ?? 0;
   v += deg === 0 ? -1.2 : Math.min(deg, 6) * 0.08; // well-connected places make better stops
   if (photos[d.id]) v += 0.15;
+  if (p.smallTowns && d.population) v += d.population < 120_000 ? 0.9 : d.population > 800_000 ? -0.5 : 0;
   return v;
 }
 
@@ -146,13 +151,14 @@ export function buildSuggestion(p: PlanPrefs, kind: SuggestionKind, regionId?: s
   const w = weightsFor(p);
   const per = nightsPerStop(p) * factor[kind];
   const must = p.must.filter((id) => destinationById[id] && id !== p.originId);
-  const roundTrip = p.roundTrip !== false;
+  const endId = p.endId && destinationById[p.endId] && p.endId !== p.originId ? p.endId : undefined;
+  const roundTrip = p.roundTrip !== false && !endId;
   const pass = p.passId ? passById[p.passId] : null;
   // ≤ 10 stops keeps the exact (Held–Karp) ordering – larger routes backtrack more often. A flexi pass caps the
   // number of places: every place adds a travel day, and the way home needs one too.
   const byPass = maxStopsForPass(pass, roundTrip);
-  const target = Math.max(must.length, Math.min(10, byPass, Math.max(1, Math.round(p.nights / per))));
-  const pool = candidatePool(p, regionId).filter((d) => !must.includes(d.id));
+  const target = Math.max(must.length, Math.min(10, byPass, Math.max(1, Math.round(p.nights / per)))) - (endId ? 1 : 0);
+  const pool = candidatePool(p, regionId).filter((d) => !must.includes(d.id) && d.id !== endId);
   const s = regionId ? { countries: [], regions: [regionId] } : sel(p);
   const inside = (d: Destination) => inSelection(d, s);
   const route: Destination[] = must.map((id) => destinationById[id]);
@@ -193,7 +199,7 @@ export function buildSuggestion(p: PlanPrefs, kind: SuggestionKind, regionId?: s
 
   const scale = kind === "varied" ? 320 : kind === "scenic" ? 170 : 230; // km that "cost" one point of value
   const detour = kind === "slow" ? w.detour * 1.3 : w.detour;
-  while (route.length < target && pool.length) {
+  while (route.length < Math.max(0, target) && pool.length) {
     let best: Destination | null = null, bs = -Infinity;
     for (const d of pool) {
       const v = score(d) - (openInsert(route, d).cost / scale) * detour;
@@ -202,12 +208,12 @@ export function buildSuggestion(p: PlanPrefs, kind: SuggestionKind, regionId?: s
     if (!best) break;
     take(best);
   }
-  if (!route.length) return null;
+  if (!route.length && !endId) return null;
 
   // Order with the rail provider from the home station, then share the nights out (cities get a little more).
   const ids = route.map((d) => d.id);
-  const order = optimiseOrder(p.originId, ids, p.priorities.includes("lessTravel") ? "fastest" : p.pace === "slow" || kind === "slow" ? "relaxed" : "balanced", roundTrip);
-  const stops = distributeNights(order.map((i) => ids[i]), p.nights);
+  const order = optimiseOrder(p.originId, ids, p.priorities.includes("lessTravel") ? "fastest" : p.pace === "slow" || kind === "slow" ? "relaxed" : "balanced", roundTrip, endId);
+  const stops = distributeNights([...order.map((i) => ids[i]), ...(endId ? [endId] : [])], p.nights);
 
   const metrics = evaluate([p.originId, ...stops.map((x) => x.destinationId), ...(roundTrip ? [p.originId] : [])]);
   const f = facts(p, stops, metrics);
@@ -357,4 +363,26 @@ export function validateRoute(originId: string, stops: { destinationId: string; 
   if (stops.length && stops.every((s) => s.nights === 0)) issues.push("noNights");
   if (startDate && startDate < new Date().toISOString().slice(0, 10)) issues.push("pastDate");
   return issues;
+}
+
+
+/**
+ * The best place to add to an existing route: a well-connected place near the route that matches the trip's
+ * interests, inserted where it costs the least detour. Used by "adjust the trip" – a suggestion only.
+ */
+export function bestAddition(originId: string, stopIds: string[], interests: Tag[], roundTrip: boolean): { id: string; at: number } | null {
+  const p: PlanPrefs = { originId, nights: 7, pace: "balanced", interests, countries: [], must: [], avoid: [], priorities: [], roundTrip };
+  const w = weightsFor(p);
+  const path = [originId, ...stopIds, ...(roundTrip ? [originId] : [])].map((id) => destinationById[id]).filter(Boolean);
+  let best: { id: string; at: number; score: number } | null = null;
+  for (const d of destinations) {
+    if (d.custom || d.id === originId || stopIds.includes(d.id)) continue;
+    for (let i = 1; i < path.length + (roundTrip ? 0 : 1); i++) {
+      const a = path[i - 1], b = path[i];
+      const detour = b ? haversineKm(a, d) + haversineKm(d, b) - haversineKm(a, b) : haversineKm(a, d);
+      const score = value(d, p, w) - detour / 200;
+      if (!best || score > best.score) best = { id: d.id, at: i - 1, score };
+    }
+  }
+  return best && { id: best.id, at: best.at };
 }

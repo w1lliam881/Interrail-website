@@ -103,7 +103,7 @@ export function SuggestionCard({ s, originId, selected, onSelect, onChoose, titl
       {selected && (
         <div className="border-t border-line px-4 pb-4 pt-3">
           <p className="text-sm font-medium text-night">{p.why}</p>
-          <ul className="mt-2 space-y-1 text-sm text-ink/80">
+          <ul className="mt-2 space-y-1 text-sm text-ink">
             {reasons(s).map((r) => <li key={r}>— {r}</li>)}
           </ul>
           {limits.length > 0 && (

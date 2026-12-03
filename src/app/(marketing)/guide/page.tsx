@@ -24,7 +24,7 @@ export default function GuidePage() {
         <nav className="md:col-span-3" aria-label={g.kicker}>
           <ol className="sticky top-32 space-y-2 text-sm">
             {g.sections.map((s, i) => (
-              <li key={s.id}><a href={`#${s.id}`} className="flex gap-3 text-ink/80 hover:text-night"><span className="meta w-5 text-muted">0{i + 1}</span>{s.title}</a></li>
+              <li key={s.id}><a href={`#${s.id}`} className="flex gap-3 text-ink hover:text-night"><span className="meta w-5 text-muted">0{i + 1}</span>{s.title}</a></li>
             ))}
           </ol>
         </nav>
@@ -34,7 +34,7 @@ export default function GuidePage() {
             <section key={s.id} id={s.id} className="scroll-mt-32 border-t border-line pt-8 mt-12">
               <p className="meta text-signal">0{i + 1}</p>
               <h2 className="mt-2 font-serif text-3xl text-night">{s.title}</h2>
-              <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/85 md:text-xl md:leading-relaxed">{s.body}</p>
+              <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink md:text-xl md:leading-relaxed">{s.body}</p>
               {g.next[s.id as keyof typeof g.next] && (
                 <Link href={g.next[s.id as keyof typeof g.next].href} className="mt-4 inline-flex items-center gap-1.5 text-sm text-signal hover:text-night">
                   {g.next[s.id as keyof typeof g.next].label} <ArrowRight className="size-3.5" aria-hidden />

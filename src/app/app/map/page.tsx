@@ -21,7 +21,7 @@ export default function MapPage() {
           <p className="meta text-signal">{t.mapPage.kicker}</p>
           <h1 className="mt-2 max-w-3xl font-serif text-4xl leading-tight text-night md:text-5xl">{t.mapPage.title}</h1>
         </div>
-        <p className="max-w-md text-sm text-ink/80">{t.mapPage.body}</p>
+        <p className="max-w-md text-sm text-ink">{t.mapPage.body}</p>
       </div>
       <p className="meta mt-4 text-muted">{trips === null ? "" : trip ? t.mapPage.trip(trip.name) : t.mapPage.noTrip}</p>
       <DiscoverMap tall showTrip />

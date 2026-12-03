@@ -152,7 +152,7 @@ export function DestinationBrowser({
                 </h3>
                 <p className="meta text-muted">{dCountry(d, locale)}</p>
               </div>
-              {dLine(d, locale) && <p className={cn("mt-1 text-ink/75", extended ? "text-sm leading-relaxed" : "line-clamp-2 text-xs leading-snug")}>{dLine(d, locale)}</p>}
+              {dLine(d, locale) && <p className={cn("mt-1 text-ink", extended ? "text-sm leading-relaxed" : "line-clamp-2 text-xs leading-snug")}>{dLine(d, locale)}</p>}
             </li>
           );
         })}

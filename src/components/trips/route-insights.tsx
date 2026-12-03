@@ -61,7 +61,7 @@ export function MetricsLine({ m, className }: { m: RouteMetrics; className?: str
   const hours = useHours();
   if (!m.legs.length) return null;
   return (
-    <p className={cn("text-sm text-ink/80", className)}>
+    <p className={cn("text-sm text-ink", className)}>
       {t.engine.total(hours(m.total[0], m.total[1]))}
       {m.longest && <> · {t.engine.longest(hours(m.longest.minutes[0], m.longest.minutes[1]))}</>}
       {m.longDays > 0 && <span className="text-signal"> · {t.engine.longDays(m.longDays)}</span>}
@@ -121,9 +121,9 @@ export function ImprovePanel({
                 <X className="size-4" />
               </button>
             </div>
-            <p className="mt-2 text-sm text-ink/75">{e.panelBody}</p>
+            <p className="mt-2 text-sm text-ink">{e.panelBody}</p>
             {stops.length < 2 ? (
-              <p className="mt-8 text-ink/80">{e.needTwo}</p>
+              <p className="mt-8 text-ink">{e.needTwo}</p>
             ) : (
               <>
                 {list.length === 1 && <p className="mt-6 border-l-2 border-sage pl-3 text-ink">{e.already}</p>}
@@ -134,7 +134,7 @@ export function ImprovePanel({
                         <h3 className="font-serif text-xl text-night">{e.strategies[p.strategy]}</h3>
                         <span className="text-sm font-medium text-ink">{hours(p.metrics.total[0], p.metrics.total[1])}</span>
                       </div>
-                      <p className="mt-2 text-sm leading-relaxed text-ink/80">
+                      <p className="mt-2 text-sm leading-relaxed text-ink">
                         {[origin, ...p.order.map((i) => stops[i].destinationId)].map((id) => dName(destinationById[id], locale)).join(" → ")}
                       </p>
                       <ul className="mt-3 space-y-1 text-sm text-muted">

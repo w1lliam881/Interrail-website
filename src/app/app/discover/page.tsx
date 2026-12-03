@@ -109,7 +109,7 @@ export default function DiscoverPage() {
         <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] sm:px-8">
           {subLinks.map(([id, label], i) => (
             <li key={id} className="shrink-0">
-              <a href={`#${id}`} className="flex items-center gap-2 rounded-full px-3 py-2 text-ink/80 hover:bg-paper hover:text-night">
+              <a href={`#${id}`} className="flex items-center gap-2 rounded-full px-3 py-2 text-ink hover:bg-paper hover:text-night">
                 <span className="text-signal">{String(i + 1).padStart(2, "0")}</span>{label}
               </a>
             </li>
@@ -123,7 +123,7 @@ export default function DiscoverPage() {
 
         <section id="karta" aria-labelledby="map-h" className="scroll-mt-44">
           <h2 id="map-h" className="font-serif text-4xl text-night md:text-5xl">{dc.mapHeading}</h2>
-          <p className="mt-2 max-w-xl text-ink/75">{dc.mapBody}</p>
+          <p className="mt-2 max-w-xl text-ink">{dc.mapBody}</p>
           <div className="mt-6"><DiscoverMap /></div>
         </section>
 
@@ -147,7 +147,7 @@ export default function DiscoverPage() {
               <div className={cn("md:col-span-5", i % 2 && "md:order-1")}>
                 <p className="text-sm text-signal">{dc.places(th.destinations.length)}</p>
                 <h3 className="mt-2 font-serif text-4xl leading-tight text-night md:text-5xl">{th.title[locale]}</h3>
-                <p className="mt-4 text-lg leading-relaxed text-ink/80">{th.intro[locale]}</p>
+                <p className="mt-4 text-lg leading-relaxed text-ink">{th.intro[locale]}</p>
                 <ol className="mt-6 space-y-1.5">
                   {th.destinations.map((id, k) => (
                     <li key={id} className="flex items-baseline gap-3">
@@ -169,7 +169,7 @@ export default function DiscoverPage() {
         {/* Country index */}
         <section id="lander" className="mt-32 scroll-mt-44" aria-labelledby="land-h">
           <h2 id="land-h" className="font-serif text-4xl text-night md:text-5xl">{sub.countriesHeading}</h2>
-          <p className="mt-2 text-ink/75">{sub.countriesBody}</p>
+          <p className="mt-2 text-ink">{sub.countriesBody}</p>
           <ul className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {countries.map(([cc, n]) => (
               <li key={cc} className="border-b border-line">
@@ -185,7 +185,7 @@ export default function DiscoverPage() {
         {/* Everything */}
         <section id="alla" className="mt-32 scroll-mt-44 border-t border-night pt-10" aria-labelledby="all-h">
           <h2 id="all-h" className="font-serif text-4xl text-night md:text-5xl">{dc.all}</h2>
-          <p className="mt-2 text-ink/75">{trip ? t.app.discover.addTo(trip.name) : dc.allBody}</p>
+          <p className="mt-2 text-ink">{trip ? t.app.discover.addTo(trip.name) : dc.allBody}</p>
           <div className="mt-8">
             <DestinationBrowser
               linkToDetail

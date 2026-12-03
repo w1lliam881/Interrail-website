@@ -19,6 +19,10 @@ feeds or community now. Prefer technical choices that keep this possible (e.g. t
 with an owner, ids that are not user-scoped) without complicating today's product.
 
 ## Design
+"Warm Earth": sand page (#D8CBB5), natural-beige cards (#E9E0D2), forest-green actions (#29483C), olive/sage for
+secondary data, terracotta (#B87559) sparingly for accents. Tokens live in `src/app/globals.css` (`night` = strongest
+text, `ink` = body, `deep` = dark overlay on photos). Rounded cards (18–24px), soft shadows, Playfair headings, IBM Plex UI.
+Use full-strength text colours on sand – opacity variants fail contrast. The trip page opens on an overview dashboard.
 Modern, minimal SaaS clarity + warm travel-magazine aesthetics. Clear hierarchy, consistent spacing and components,
 responsive by design. Avoid overloaded views, unnecessary features and generic "AI" styling (sparkle icons, chat
 gimmicks). Every component needs a clear purpose.

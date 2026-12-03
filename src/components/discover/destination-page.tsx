@@ -130,7 +130,7 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
           {summary && (
             <section className="mt-12">
               <h2 className="font-serif text-3xl text-night">{g.about(name)}</h2>
-              <p className="mt-4 text-lg leading-relaxed text-ink/85">{summary}</p>
+              <p className="mt-4 text-lg leading-relaxed text-ink">{summary}</p>
               {summaryTitle && (
                 <p className="mt-3 text-xs text-muted">
                   {g.source}: <a href={wikiUrl(summaryLang, summaryTitle)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Wikipedia</a> · CC BY-SA 4.0
@@ -161,7 +161,7 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
                 <p className="mt-2 text-xs text-muted">{g.seeNote}</p>
               </>
             ) : (
-              <p className="mt-3 text-ink/75">{g.noSee}</p>
+              <p className="mt-3 text-ink">{g.noSee}</p>
             )}
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
               {(details?.wikivoyage[locale] || details?.wikivoyage.en) && (
@@ -203,7 +203,7 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
 
           <h2 className="mt-10 font-serif text-2xl text-night">{g.byTrain}</h2>
           {near.length === 0 ? (
-            <p className="mt-3 text-sm text-ink/75">
+            <p className="mt-3 text-sm text-ink">
               {g.noRail}{" "}
               {operators[d.cc] && <a href={operators[d.cc].url} target="_blank" rel="noopener noreferrer" className={linkCls}>{operators[d.cc].name}</a>}
             </p>
@@ -226,7 +226,7 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
                 ))}
               </ul>
               <p className="mt-2 flex items-center gap-2 text-xs text-muted"><StatusTag status="indicative" /> {t.engine.legend}</p>
-              <p className="mt-4 text-sm text-ink/80">
+              <p className="mt-4 text-sm text-ink">
                 {g.readGuide}{" "}
                 {near.some((x) => x.edge.reservation === "required") && <><Link href="/guide#reservations" className={linkCls}>{g.guideLinks.reservations}</Link>{" · "}</>}
                 {near.some((x) => x.edge.night) && <><Link href="/guide#night" className={linkCls}>{g.guideLinks.night}</Link>{" · "}</>}

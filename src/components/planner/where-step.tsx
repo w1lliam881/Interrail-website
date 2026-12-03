@@ -103,7 +103,7 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, on
                 {!none && <button type="button" onClick={() => { onChange({ countries: [], regions: [] }); setFocusCc(null); }} className="text-sm text-muted underline decoration-line underline-offset-4 hover:text-night">{w.clear}</button>}
               </div>
               {none ? (
-                <p className="mt-3 text-ink/75">{w.empty}</p>
+                <p className="mt-3 text-ink">{w.empty}</p>
               ) : (
                 <ul className="mt-3 flex flex-wrap gap-1.5">
                   <AnimatePresence initial={false}>
@@ -138,9 +138,9 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, on
                     <p className="absolute bottom-3 left-4 font-serif text-3xl text-night">{countryNames[focus][locale]}</p>
                   </div>
                   <div className="px-4 pb-4">
-                    <p className="text-sm text-ink/85">{countryInfo[focus][locale]}</p>
+                    <p className="text-sm text-ink">{countryInfo[focus][locale]}</p>
                     <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{w.places(focusPlaces.length)}</p>
-                    <p className="mt-1 text-sm text-ink/80">{focusPlaces.slice(0, 7).map((d) => d.name[locale]).join(" · ")}{focusPlaces.length > 7 ? " …" : ""}</p>
+                    <p className="mt-1 text-sm text-ink">{focusPlaces.slice(0, 7).map((d) => d.name[locale]).join(" · ")}{focusPlaces.length > 7 ? " …" : ""}</p>
                   </div>
                 </motion.section>
               )}
@@ -166,7 +166,7 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, on
     return (
       <>
         <h1 className="font-serif text-5xl leading-[1.02] text-night md:text-6xl">{w.title}</h1>
-        <p className="mt-3 max-w-md text-ink/80">{w.body}</p>
+        <p className="mt-3 max-w-md text-ink">{w.body}</p>
       </>
     );
   }

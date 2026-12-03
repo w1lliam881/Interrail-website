@@ -21,7 +21,7 @@ export function SavedRoutes({ trip }: { trip: Trip }) {
   return (
     <section className="mt-12 border-t border-line pt-8" aria-labelledby="alt-h">
       <h2 id="alt-h" className="font-serif text-3xl text-night">{a.title}</h2>
-      <p className="mt-2 text-sm text-ink/75">{a.body}</p>
+      <p className="mt-2 text-sm text-ink">{a.body}</p>
       {trip.savedRoutes.length > 0 && (
         <ul className="mt-5 divide-y divide-line border-y border-line">
           {trip.savedRoutes.map((r) => {
@@ -33,7 +33,7 @@ export function SavedRoutes({ trip }: { trip: Trip }) {
                   <p className="font-medium text-night">{r.name}</p>
                   <p className="text-sm text-muted">{a.summary(r.stops.length, nights)}{rail ? ` · ${rail}` : ""}</p>
                 </div>
-                <p className="mt-1 text-sm text-ink/75">{r.stops.map((s) => destinationById[s.destinationId]?.name[locale] ?? s.destinationId).join(" → ")}</p>
+                <p className="mt-1 text-sm text-ink">{r.stops.map((s) => destinationById[s.destinationId]?.name[locale] ?? s.destinationId).join(" → ")}</p>
                 <div className="mt-2 flex gap-4 text-sm">
                   <button
                     onClick={() => {

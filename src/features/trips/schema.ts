@@ -106,6 +106,8 @@ export const planningSchema = z.object({
   /** Pass price entered by the user; never looked up. */
   passPrice: z.number().min(0).max(100_000).nullable().default(null),
   passPurchased: z.boolean().default(false),
+  /** Interrail pass or ordinary tickets – decides how train costs are estimated. */
+  travelMode: z.enum(["pass", "tickets"]).default("pass"),
 });
 
 export const tripSchema = z.object({

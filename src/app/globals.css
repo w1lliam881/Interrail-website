@@ -20,10 +20,10 @@
   --color-terracotta: #b87559;  /* accent fills */
   --color-signal: #84462d;      /* terracotta, text-safe on sand */
   --color-earth: #594a3e;       /* jordbrun */
-  --color-sand: #4f5e44;        /* small kickers / labels (dark olive, text-safe) */
+  --color-sand: #44523a;        /* small kickers / labels (dark olive, text-safe) */
   --color-alpine: #66765a;
   --color-mint: #dde0cc;        /* quiet sage tint */
-  --color-forest-light: #3d6447;/* positive / confirmed text */
+  --color-forest-light: #33573c;/* positive / confirmed text */
   --color-charcoal: #2e2e2e;
 
   --font-serif: var(--font-playfair), Georgia, serif;

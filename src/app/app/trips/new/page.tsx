@@ -15,13 +15,20 @@ import { PlacePicker } from "@/components/planner/place-picker";
 import { WhereStep } from "@/components/planner/where-step";
 import { passById, passOptions } from "@/features/pass/catalog";
 import { maxStopsForPass } from "@/features/trips/journey";
+import { estimateTrip } from "@/features/trips/estimate";
 import { usePassName } from "@/components/trips/pass-section";
 import { effectiveCountries, regionById, type GeoSelection } from "@/features/geo/regions";
 import { CompareTable, SuggestionCard, SuggestionMap } from "@/components/planner/suggestion-view";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const TAGS: Tag[] = ["mountains", "coast", "nature", "scenic", "city", "culture", "food", "nightlife"];
+/** Interests in the traveller's words, mapped onto the destination tags we actually have. */
+const INTERESTS = [
+  { id: "nature", tags: ["nature", "mountains"] }, { id: "cities", tags: ["city"] }, { id: "culture", tags: ["culture"] },
+  { id: "food", tags: ["food"] }, { id: "beaches", tags: ["coast"] }, { id: "nightlife", tags: ["nightlife"] },
+  { id: "adventure", tags: ["mountains", "scenic"] }, { id: "smallTowns", tags: [] }, { id: "architecture", tags: ["culture", "city"] },
+  { id: "local", tags: ["food", "culture"] }, { id: "scenic", tags: ["scenic"] },
+] as const satisfies readonly { id: string; tags: readonly Tag[] }[];
 const PRIOS: Priority[] = ["lessTravel", "morePlaces", "fewerPlaces", "nature", "cities"];
 
 function defaultStart() {
@@ -69,6 +76,15 @@ function Planner() {
     roundTrip: true, passId: params.get("pass") && passById[params.get("pass")!] ? params.get("pass")! : undefined,
   });
   const [list, setList] = useState<Suggestion[]>([]);
+  const [travelMode, setTravelMode] = useState<"pass" | "tickets">("pass");
+  const [budget, setBudget] = useState(params.get("budget")?.replace(/\D/g, "") ?? "");
+  const [picks, setPicks] = useState<string[]>([]);
+  const pickInterest = (id: string) => {
+    const next = picks.includes(id) ? picks.filter((x) => x !== id) : [...picks, id];
+    setPicks(next);
+    const tags = [...new Set(next.flatMap((x) => INTERESTS.find((i) => i.id === x)?.tags ?? []))] as Tag[];
+    setPrefs((x) => ({ ...x, interests: tags, smallTowns: next.includes("smallTowns") }));
+  };
   const [selected, setSelected] = useState(0);
   const [picked, setPicked] = useState<string[]>(preset && destinationById[preset] ? [preset] : []);
   const set = <K extends keyof PlanPrefs>(k: K, v: PlanPrefs[K]) => setPrefs((x) => ({ ...x, [k]: v }));
@@ -85,10 +101,10 @@ function Planner() {
     const last = destinationById[stops[stops.length - 1]?.destinationId];
     const trip = tripActions.create({
       name: name.trim() || (last ? p.autoName(destinationById[prefs.originId].name[locale], last.name[locale]) : t.app.form.title),
-      startDate, originId: prefs.originId, budget: 0, currency: locale === "sv" ? "SEK" : "EUR",
+      startDate, originId: prefs.originId, budget: Number(budget) || 0, currency: locale === "sv" ? "SEK" : "EUR",
       preferences: prefs.interests.filter((x) => ["city", "coast", "mountains", "culture", "food", "nightlife"].includes(x)) as never,
       travellers,
-      planning: { roundTrip: prefs.roundTrip !== false },
+      planning: { roundTrip: prefs.roundTrip !== false && !prefs.endId, travelMode, budgetLevel: fitLevel(stops) },
     });
     tripActions.update(trip.id, {
       ...(prefs.passId ? { pass: { type: prefs.passId, validFrom: startDate, notes: "" } } : {}),
@@ -107,6 +123,18 @@ function Planner() {
       : prefs.nights + 1 > chosenPass.windowDays
         ? p.passTooShort(chosenPass.windowDays)
         : p.passFlexi(chosenPass.travelDays!, maxStopsForPass(chosenPass, prefs.roundTrip !== false));
+  /** With a budget, choose the most comfortable level whose estimate fits it (estimates only). */
+  const fitLevel = (stops: { destinationId: string; nights: number }[]) => {
+    const b = Number(budget);
+    if (!b) return "normal" as const;
+    const probe = (lv: "budget" | "normal" | "comfort") => estimateTrip({
+      id: "probe", name: "", startDate, originId: prefs.originId, budget: b, currency: locale === "sv" ? "SEK" : "EUR", preferences: [], isSample: false,
+      stops: stops.map((x, i) => ({ id: String(i), destinationId: x.destinationId, nights: x.nights, note: "" })), trainDetails: [], pass: null, expenses: [], travellers,
+      savedRoutes: [], stays: [], activities: [], customPlaces: [], bookings: [], createdAt: "", updatedAt: "",
+      planning: { roundTrip: prefs.roundTrip !== false, budgetLevel: lv, costs: {}, reservationCost: null, passPrice: null, passPurchased: false, travelMode },
+    }).total;
+    return (["comfort", "normal", "budget"] as const).find((lv) => probe(lv) <= b) ?? "budget";
+  };
   const label = (s: Suggestion) => (s.regionId ? regionById[s.regionId].name[locale] : p.kinds[s.kind]);
 
   const stepIndex = step === "manual" ? 0 : STEPS.indexOf(step);
@@ -145,7 +173,7 @@ function Planner() {
         <motion.div key="when" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="mx-auto max-w-3xl px-4 py-10 sm:px-8 md:py-14">
           <GeoSummary />
           <h1 className="mt-4 font-serif text-5xl text-night">{p.whenTitle}</h1>
-          <p className="mt-3 max-w-xl text-ink/75">{p.whenBody}</p>
+          <p className="mt-3 max-w-xl text-ink">{p.whenBody}</p>
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             <label className="block text-sm text-muted">{p.from}
               <select className={field} value={prefs.originId} onChange={(e) => set("originId", e.target.value)}>
@@ -170,17 +198,37 @@ function Planner() {
                 </label>
               </div>
             </fieldset>
-            <label className="block text-sm text-muted sm:col-span-2">{p.passLabel}
+            <fieldset className="sm:col-span-2">
+              <legend className="text-sm text-muted">{p.travelMode}</legend>
+              <div className="mt-2 inline-flex rounded-full border border-line bg-surface p-1" role="group">
+                {(["pass", "tickets"] as const).map((m) => (
+                  <button key={m} type="button" aria-pressed={travelMode === m} onClick={() => { setTravelMode(m); if (m === "tickets") set("passId", undefined); }}
+                    className={cn("rounded-full px-4 py-2 text-sm transition-colors", travelMode === m ? "bg-forest text-ivory" : "text-ink hover:text-night")}>{p.modes[m]}</button>
+                ))}
+              </div>
+            </fieldset>
+            {travelMode === "pass" && <label className="block text-sm text-muted sm:col-span-2">{p.passLabel}
               <select className={field} value={prefs.passId ?? ""} onChange={(e) => set("passId", e.target.value || undefined)}>
                 <option value="">{p.noPass}</option>
                 <optgroup label={t.pass.kinds.flexi}>{passOptions.filter((o) => o.kind === "flexi").map((o) => <option key={o.id} value={o.id}>{passName(o)}</option>)}</optgroup>
                 <optgroup label={t.pass.kinds.continuous}>{passOptions.filter((o) => o.kind === "continuous").map((o) => <option key={o.id} value={o.id}>{passName(o)}</option>)}</optgroup>
               </select>
               <span className="mt-1.5 block text-xs text-muted">{passHint}</span>
+            </label>}
+            <label className="block text-sm text-muted">{p.endsIn}
+              <select className={field} value={prefs.endId ?? ""} onChange={(e) => setPrefs((x) => ({ ...x, endId: e.target.value || undefined, roundTrip: !e.target.value }))}>
+                <option value="">{p.endsHome(destinationById[prefs.originId]?.name[locale] ?? "")}</option>
+                {ccs.map((cc) => (
+                  <optgroup key={cc} label={countryNames[cc][locale]}>
+                    {origins.filter((d) => d.cc === cc && d.id !== prefs.originId).map((d) => <option key={d.id} value={d.id}>{d.name[locale]}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+              <span className="mt-1.5 block text-xs text-muted">{prefs.endId ? p.endsHint : p.roundTripHint}</span>
             </label>
-            <label className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-4 sm:col-span-2">
-              <input type="checkbox" checked={prefs.roundTrip !== false} onChange={(e) => set("roundTrip", e.target.checked)} className="mt-1 size-4 accent-[#29483c]" />
-              <span><span className="block text-night">{p.roundTrip(destinationById[prefs.originId]?.name[locale] ?? "")}</span><span className="text-sm text-muted">{p.roundTripHint}</span></span>
+            <label className="block text-sm text-muted">{p.budgetLabel(locale === "sv" ? "SEK" : "EUR")}
+              <input inputMode="numeric" className={field} value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ""))} placeholder={p.budgetPh} />
+              <span className="mt-1.5 block text-xs text-muted">{p.budgetHint}</span>
             </label>
             <div className="text-sm text-muted">{p.travellers}
               <div className="mt-1.5 flex w-fit items-center rounded-md border border-line bg-surface">
@@ -201,7 +249,7 @@ function Planner() {
         <motion.div key="style" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="mx-auto max-w-3xl px-4 py-10 sm:px-8 md:py-14">
           <GeoSummary />
           <h1 className="mt-4 font-serif text-5xl text-night">{p.styleTitle}</h1>
-          <p className="mt-3 max-w-xl text-ink/75">{p.styleBody}</p>
+          <p className="mt-3 max-w-xl text-ink">{p.styleBody}</p>
           <fieldset className="mt-10">
             <legend className="font-serif text-2xl text-night">{p.pace}</legend>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -216,7 +264,10 @@ function Planner() {
           <fieldset className="mt-10">
             <legend className="font-serif text-2xl text-night">{p.interests}</legend>
             <div className="mt-3 flex flex-wrap gap-2">
-              {TAGS.map((tg) => <button key={tg} type="button" aria-pressed={prefs.interests.includes(tg)} onClick={() => set("interests", toggle(prefs.interests, tg))} className={chip(prefs.interests.includes(tg))}>{t.tags[tg]}</button>)}
+              {INTERESTS.map((it) => {
+                const on = picks.includes(it.id);
+                return <button key={it.id} type="button" aria-pressed={on} onClick={() => pickInterest(it.id)} className={chip(on)}>{p.interestLabels[it.id]}</button>;
+              })}
             </div>
           </fieldset>
           <fieldset className="mt-8">
@@ -243,12 +294,12 @@ function Planner() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <button type="button" disabled={!validDate} onClick={suggest} className="group rounded-md border border-rail/60 bg-paper p-5 text-left transition-colors hover:border-rail disabled:opacity-50">
                 <span className="block font-serif text-2xl text-night">{p.autoTitle}</span>
-                <span className="mt-1 block text-sm text-ink/75">{p.autoBody}</span>
+                <span className="mt-1 block text-sm text-ink">{p.autoBody}</span>
                 <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-rail px-4 py-2 text-sm font-medium text-white group-hover:bg-forest-dark">{p.suggest} <ArrowRight className="size-4" aria-hidden /></span>
               </button>
               <button type="button" disabled={!validDate} onClick={() => go("manual")} className="group rounded-md border border-line p-5 text-left transition-colors hover:border-sand disabled:opacity-50">
                 <span className="block font-serif text-2xl text-night">{p.manualTitle}</span>
-                <span className="mt-1 block text-sm text-ink/75">{p.manualBody}</span>
+                <span className="mt-1 block text-sm text-ink">{p.manualBody}</span>
                 <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium text-night group-hover:border-sand">{p.manualCta} <ArrowRight className="size-4" aria-hidden /></span>
               </button>
             </div>
@@ -266,9 +317,9 @@ function Planner() {
             <button onClick={() => go("style")} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-night"><ArrowLeft className="size-4" aria-hidden /> {p.back}</button>
             <div className="mt-5"><GeoSummary /></div>
             <h1 className="mt-3 font-serif text-4xl text-night">{p.s2Title}</h1>
-            <p className="mt-2 text-ink/75">{hasGeo ? p.s2BodyGeo(list.length) : p.s2BodyOpen(list.length)}</p>
+            <p className="mt-2 text-ink">{hasGeo ? p.s2BodyGeo(list.length) : p.s2BodyOpen(list.length)}</p>
             {list.length === 0 ? (
-              <p className="mt-8 text-ink/80">{p.none}</p>
+              <p className="mt-8 text-ink">{p.none}</p>
             ) : (
               <>
                 <div className="mt-6 space-y-3">
@@ -292,7 +343,7 @@ function Planner() {
         <motion.div key="manual" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="mx-auto max-w-6xl px-4 py-10 sm:px-8 md:py-14">
           <button onClick={() => go("where")} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-night"><ArrowLeft className="size-4" aria-hidden /> {t.wizard.back}</button>
           <h1 className="mt-4 font-serif text-5xl text-night">{t.wizard.step2Title}</h1>
-          <p className="mt-3 max-w-xl text-ink/75">{t.wizard.step2Body}</p>
+          <p className="mt-3 max-w-xl text-ink">{t.wizard.step2Body}</p>
           <div className="mt-8">
             <DestinationBrowser inRoute={new Set(picked)} onAdd={(id) => setPicked((x) => [...x, id])} onRemove={(id) => setPicked((x) => x.filter((y) => y !== id))} addedLabel={t.wizard.chosen} />
           </div>
@@ -305,10 +356,11 @@ function Planner() {
 
   /** Manual planning: we order the user's places into a sensible round trip and check them against the pass – never removing anything. */
   function ManualBar() {
-    const others = picked.filter((id) => id !== prefs.originId);
-    const roundTrip = prefs.roundTrip !== false;
-    const ordered = others.length ? optimiseOrder(prefs.originId, others, "balanced", roundTrip).map((i) => others[i]) : [];
-    const stops = distributeNights(ordered, prefs.nights);
+    const endId = prefs.endId && prefs.endId !== prefs.originId ? prefs.endId : undefined;
+    const others = picked.filter((id) => id !== prefs.originId && id !== endId);
+    const roundTrip = prefs.roundTrip !== false && !endId;
+    const ordered = others.length ? optimiseOrder(prefs.originId, others, "balanced", roundTrip, endId).map((i) => others[i]) : [];
+    const stops = distributeNights([...ordered, ...(endId && ordered.length ? [endId] : [])], prefs.nights);
     const travelDays = stops.length + (roundTrip && stops.length ? 1 : 0);
     const allowed = chosenPass?.kind === "flexi" ? chosenPass.travelDays! : Infinity;
     const over = travelDays > allowed;
@@ -347,7 +399,7 @@ function Planner() {
     return (
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-sand">{p.yourChoice}</span>
-        <span className="text-ink/85">{eff.length ? [...geo.regions.map((r) => regionById[r].name[locale]), ...geo.countries.map((c) => countryNames[c][locale])].join(" · ") : p.allEurope}</span>
+        <span className="text-ink">{eff.length ? [...geo.regions.map((r) => regionById[r].name[locale]), ...geo.countries.map((c) => countryNames[c][locale])].join(" · ") : p.allEurope}</span>
         <button type="button" onClick={() => go("where")} className="text-muted underline decoration-line underline-offset-4 hover:text-night">{p.change}</button>
       </p>
     );

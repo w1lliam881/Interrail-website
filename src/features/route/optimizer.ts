@@ -16,11 +16,13 @@ function legCost(from: string, to: string, s: Strategy) {
  * Best order of `stops` (ids) starting from `origin`. With `roundTrip`, the journey home to `origin` is part of
  * the cost (a closed tour); otherwise the route ends anywhere. Returns a permutation of stop indices.
  */
-export function optimiseOrder(origin: string, stops: string[], s: Strategy, roundTrip = false): number[] {
+export function optimiseOrder(origin: string, stops: string[], s: Strategy, roundTrip = false, endAt?: string): number[] {
   const n = stops.length;
   if (n <= 1) return stops.map((_, i) => i);
   const c = (a: number, b: number) => legCost(a < 0 ? origin : stops[a], stops[b], s);
-  const home = (j: number) => (roundTrip && stops[j] !== origin ? legCost(stops[j], origin, s) : 0);
+  // The route must finish at `endAt` (one-way to a chosen city) or back at the origin (round trip).
+  const finish = endAt ?? (roundTrip ? origin : null);
+  const home = (j: number) => (finish && stops[j] !== finish ? legCost(stops[j], finish, s) : 0);
   if (n <= 10) {
     const full = (1 << n) - 1;
     const dp = new Float64Array((1 << n) * n).fill(Infinity);
