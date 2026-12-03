@@ -17,7 +17,7 @@ export function StatusPage({ kind, onRetry }: { kind: "notFound" | "error"; onRe
         <p className="mt-4 max-w-lg text-lg text-white/80">{kind === "notFound" ? e.notFoundBody : e.errorBody}</p>
         <div className="mt-8 flex gap-4">
           {onRetry && (
-            <button onClick={onRetry} className="rounded-full bg-rail px-6 py-3 font-medium hover:bg-[#a93a25]">{e.retry}</button>
+            <button onClick={onRetry} className="rounded-full bg-rail px-6 py-3 font-medium hover:bg-forest-dark">{e.retry}</button>
           )}
           <Link href="/" className="rounded-full border border-white/40 px-6 py-3 font-medium hover:bg-white/10">{e.home}</Link>
         </div>

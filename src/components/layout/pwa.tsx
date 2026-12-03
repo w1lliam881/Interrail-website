@@ -34,7 +34,7 @@ export function Pwa() {
           exit={{ y: -40, opacity: 0 }}
           className="fixed inset-x-0 top-0 z-[70] flex justify-center p-2"
         >
-          <p className="inline-flex items-center gap-2 rounded-full bg-night px-4 py-2 text-sm text-deep shadow-lift">
+          <p className="inline-flex items-center gap-2 rounded-full bg-forest px-4 py-2 text-sm text-ivory shadow-lift">
             <WifiOff className="size-4 text-sand" aria-hidden /> {t.offline}
           </p>
         </motion.div>

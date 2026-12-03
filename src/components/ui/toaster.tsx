@@ -24,7 +24,7 @@ export function Toaster() {
                   t.action?.();
                   dismissToast();
                 }}
-                className="rounded-full bg-rail px-3.5 py-1.5 font-medium text-white hover:bg-[#a93a25]"
+                className="rounded-full bg-rail px-3.5 py-1.5 font-medium text-white hover:bg-forest-dark"
               >
                 {t.actionLabel}
               </button>

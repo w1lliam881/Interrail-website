@@ -146,7 +146,7 @@ function ContinueStrip({ trip }: { trip: Trip }) {
           {!trip.stops.length ? c.noStops : h.items.length ? h.items.slice(0, 2).map((x) => c.items[x.kind](x.count)).join(" · ") : c.allGood}
         </p>
       </div>
-      <Link href={`/app/trips/${trip.id}`} className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-[#a93a25]">{c.continue} →</Link>
+      <Link href={`/app/trips/${trip.id}`} className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-forest-dark">{c.continue} →</Link>
     </div>
   );
 }

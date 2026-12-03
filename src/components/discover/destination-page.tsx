@@ -73,12 +73,12 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
             <Link href="/app/discover" className="inline-flex items-center gap-1.5 rounded-full bg-deep/40 px-3.5 py-2 text-sm text-white backdrop-blur hover:bg-deep/60">
               <ArrowLeft className="size-4" aria-hidden /> {dc.back}
             </Link>
-            <button onClick={() => toggleSaved(id)} aria-pressed={isSaved} className="inline-flex items-center gap-1.5 rounded-full bg-deep/40 px-3.5 py-2 text-sm backdrop-blur hover:bg-deep/60">
-              {isSaved ? <BookmarkCheck className="size-4 text-sand" aria-hidden /> : <Bookmark className="size-4" aria-hidden />} {isSaved ? g.saved : g.save}
+            <button onClick={() => toggleSaved(id)} aria-pressed={isSaved} className="inline-flex items-center gap-1.5 rounded-full bg-deep/40 px-3.5 py-2 text-sm text-white backdrop-blur hover:bg-deep/60">
+              {isSaved ? <BookmarkCheck className="size-4 text-[#eadfcb]" aria-hidden /> : <Bookmark className="size-4" aria-hidden />} {isSaved ? g.saved : g.save}
             </button>
           </div>
           <div>
-            <p className="text-sand">{dCountry(d, locale)} · {g.regions[d.region]}</p>
+            <p className="text-[#eadfcb]">{dCountry(d, locale)} · {g.regions[d.region]}</p>
             <h1 className="mt-1 font-serif text-[clamp(3rem,9vw,7rem)] leading-[0.9]">{name}</h1>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
                     tripActions.addStop(trip.id, id);
                     toast(dc.added(name, trip.name), { actionLabel: dc.viewTrip, action: () => router.push(`/app/trips/${trip.id}`) });
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-3 text-sm font-medium text-white hover:bg-[#a93a25]"
+                  className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-3 text-sm font-medium text-white hover:bg-forest-dark"
                 >
                   <Plus className="size-4" aria-hidden /> {dc.addToTrip(trip.name)}
                 </button>

@@ -20,7 +20,7 @@ import dynamicImport from "next/dynamic";
 
 const DiscoverMap = dynamicImport(() => import("@/components/discover/discover-map").then((m) => m.DiscoverMap), {
   ssr: false,
-  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[#0E2433]" aria-busy="true" />,
+  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[#e6dcc9]" aria-busy="true" />,
 });
 
 /** A horizontal band of photos with varied heights – an editorial collection, not a grid of identical cards. */
@@ -94,18 +94,18 @@ export default function DiscoverPage() {
         <Photo id={lead.cover} alt={lead.title[locale]} priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} />
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/40 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-14 sm:px-8 md:pb-20">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-sand">{sub.themes} · {lead.destinations.length} {sub.placesWord}</p>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#eadfcb]">{sub.themes} · {lead.destinations.length} {sub.placesWord}</p>
           <h1 className="mt-2 max-w-4xl font-serif text-[clamp(2.2rem,7vw,5.75rem)] leading-[0.95] [overflow-wrap:break-word]">{lead.title[locale]}</h1>
           <p className="mt-5 max-w-xl text-lg text-white/80">{lead.intro[locale]}</p>
           <p className="mt-4 text-white/60">{lead.destinations.map((id) => dName(destinationById[id], locale)).join(" · ")}</p>
-          <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-rail px-6 py-3.5 font-medium hover:bg-[#a93a25]">
+          <button onClick={() => makeTrip(lead.id)} className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-rail px-6 py-3.5 font-medium hover:bg-forest-dark">
             {t.journeys.open} <ArrowRight className="size-4" aria-hidden />
           </button>
         </div>
       </section>
 
       {/* Section navigation – sticks under the site header */}
-      <nav aria-label={sub.label} className="sticky top-16 z-20 overflow-hidden md:top-[100px] border-b border-line bg-deep/90 backdrop-blur">
+      <nav aria-label={sub.label} className="sticky top-16 z-20 overflow-hidden md:top-[100px] border-b border-line bg-paper/90 backdrop-blur">
         <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] sm:px-8">
           {subLinks.map(([id, label], i) => (
             <li key={id} className="shrink-0">

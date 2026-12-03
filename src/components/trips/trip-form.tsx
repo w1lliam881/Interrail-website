@@ -108,7 +108,7 @@ export function TripForm({
                 key={p}
                 onClick={() => togglePref(p)}
                 aria-pressed={on}
-                className={cn("rounded-full border px-3.5 py-1.5 text-sm transition-colors", on ? "border-night bg-night text-deep" : "border-line bg-surface text-ink hover:border-night/40")}
+                className={cn("rounded-full border px-3.5 py-1.5 text-sm transition-colors", on ? "border-forest bg-forest text-ivory" : "border-line bg-surface text-ink hover:border-night/40")}
               >
                 {t.app.prefs[p]}
               </button>

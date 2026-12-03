@@ -29,9 +29,9 @@ export default function JourneysPage() {
       <p className="mt-5 max-w-2xl text-lg text-ink/80">{j.lead}</p>
 
       <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label={j.filter}>
-        <button onClick={() => setStyle(null)} aria-pressed={!style} className={cn("rounded-full border px-4 py-1.5 text-sm", !style ? "border-night bg-night text-deep" : "border-line text-ink hover:border-sand")}>{j.all}</button>
+        <button onClick={() => setStyle(null)} aria-pressed={!style} className={cn("rounded-full border px-4 py-1.5 text-sm", !style ? "border-forest bg-forest text-ivory" : "border-line text-ink hover:border-sand")}>{j.all}</button>
         {STYLES.map((s) => (
-          <button key={s} onClick={() => setStyle(style === s ? null : s)} aria-pressed={style === s} className={cn("rounded-full border px-4 py-1.5 text-sm", style === s ? "border-night bg-night text-deep" : "border-line text-ink hover:border-sand")}>{j.styles[s]}</button>
+          <button key={s} onClick={() => setStyle(style === s ? null : s)} aria-pressed={style === s} className={cn("rounded-full border px-4 py-1.5 text-sm", style === s ? "border-forest bg-forest text-ivory" : "border-line text-ink hover:border-sand")}>{j.styles[s]}</button>
         ))}
       </div>
 

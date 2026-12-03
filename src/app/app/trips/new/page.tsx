@@ -39,7 +39,7 @@ export default function NewTripPage() {
 }
 
 const chip = (on: boolean) =>
-  cn("rounded-full border px-3.5 py-1.5 text-sm transition-colors", on ? "border-night bg-night text-deep" : "border-line bg-surface text-ink hover:border-night/40");
+  cn("rounded-full border px-3.5 py-1.5 text-sm transition-colors", on ? "border-forest bg-forest text-ivory" : "border-line bg-surface text-ink hover:border-night/40");
 const field = "mt-1.5 w-full rounded-md border border-line bg-surface px-3 py-2.5 text-night outline-none focus:border-night";
 
 const STEPS = ["where", "when", "style", "suggest"] as const;
@@ -111,7 +111,7 @@ function Planner() {
 
   const stepIndex = step === "manual" ? 0 : STEPS.indexOf(step);
   const Stepper = () => (
-    <nav aria-label={p.stepsLabel} className="border-b border-line bg-deep/80">
+    <nav aria-label={p.stepsLabel} className="border-b border-line bg-paper/80">
       <ol className="mx-auto flex max-w-[96rem] items-center gap-1 overflow-x-auto px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] sm:px-8">
         {[...STEPS, "save" as const].map((s, i) => {
           const done = i < stepIndex, current = i === stepIndex;
@@ -179,7 +179,7 @@ function Planner() {
               <span className="mt-1.5 block text-xs text-muted">{passHint}</span>
             </label>
             <label className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-4 sm:col-span-2">
-              <input type="checkbox" checked={prefs.roundTrip !== false} onChange={(e) => set("roundTrip", e.target.checked)} className="mt-1 size-4 accent-[#C4452D]" />
+              <input type="checkbox" checked={prefs.roundTrip !== false} onChange={(e) => set("roundTrip", e.target.checked)} className="mt-1 size-4 accent-[#29483c]" />
               <span><span className="block text-night">{p.roundTrip(destinationById[prefs.originId]?.name[locale] ?? "")}</span><span className="text-sm text-muted">{p.roundTripHint}</span></span>
             </label>
             <div className="text-sm text-muted">{p.travellers}
@@ -227,7 +227,7 @@ function Planner() {
           </fieldset>
           {hasGeo && (
             <label className="mt-8 flex cursor-pointer items-start gap-3 rounded-md border border-line p-4">
-              <input type="checkbox" checked={!!prefs.allowNearby} onChange={(e) => set("allowNearby", e.target.checked)} className="mt-1 size-4 accent-[#C4452D]" />
+              <input type="checkbox" checked={!!prefs.allowNearby} onChange={(e) => set("allowNearby", e.target.checked)} className="mt-1 size-4 accent-[#29483c]" />
               <span><span className="block text-night">{p.nearby}</span><span className="text-sm text-muted">{p.nearbyHint}</span></span>
             </label>
           )}
@@ -244,7 +244,7 @@ function Planner() {
               <button type="button" disabled={!validDate} onClick={suggest} className="group rounded-md border border-rail/60 bg-paper p-5 text-left transition-colors hover:border-rail disabled:opacity-50">
                 <span className="block font-serif text-2xl text-night">{p.autoTitle}</span>
                 <span className="mt-1 block text-sm text-ink/75">{p.autoBody}</span>
-                <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-rail px-4 py-2 text-sm font-medium text-white group-hover:bg-[#a93a25]">{p.suggest} <ArrowRight className="size-4" aria-hidden /></span>
+                <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-rail px-4 py-2 text-sm font-medium text-white group-hover:bg-forest-dark">{p.suggest} <ArrowRight className="size-4" aria-hidden /></span>
               </button>
               <button type="button" disabled={!validDate} onClick={() => go("manual")} className="group rounded-md border border-line p-5 text-left transition-colors hover:border-sand disabled:opacity-50">
                 <span className="block font-serif text-2xl text-night">{p.manualTitle}</span>

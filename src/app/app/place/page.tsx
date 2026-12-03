@@ -65,7 +65,7 @@ function Place() {
                   tripActions.addCustomStop(trip.id, { id: p.id, name: p.name, country: p.country, cc: dest.cc, lat: p.lat, lon: p.lon });
                   toast(pp.added(p.name, trip.name), { actionLabel: t.discover.viewTrip, action: () => router.push(`/app/trips/${trip.id}`) });
                 }}
-                className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-3 text-sm font-medium text-white hover:bg-[#a93a25]"
+                className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-3 text-sm font-medium text-white hover:bg-forest-dark"
               >
                 <Plus className="size-4" aria-hidden /> {pp.add(trip.name)}
               </button>

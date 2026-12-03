@@ -27,7 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SiteHeader />
       <main id="main" className="pb-24 md:pb-16">{children}</main>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-deep/95 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-paper/95 backdrop-blur-md md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label={t.a11y.appNav}
       >

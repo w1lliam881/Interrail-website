@@ -177,7 +177,7 @@ function Journey({ trip }: { trip: Trip }) {
               key={k}
               onClick={() => setNet((n) => ({ ...n, [k]: !n[k] }))}
               aria-pressed={net[k]}
-              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors", net[k] ? "bg-night text-deep" : "text-ink hover:bg-surface")}
+              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors", net[k] ? "bg-forest text-ivory" : "text-ink hover:bg-surface")}
             >
               <span className={cn("h-0.5 w-4", k === "day" ? "bg-sand" : "border-t-2 border-dashed border-forest-light bg-transparent")} aria-hidden />
               {t.train.network[k]}
@@ -433,7 +433,7 @@ function StopRow({
       <span className="absolute bottom-0 left-[8px] top-0 w-0.5 bg-line" aria-hidden />
       <TravelCard trip={trip} from={prevId} to={stop.destinationId} date={point.arrival} part={index === 0 ? "outbound" : "between"} />
       <div className={cn("relative grid grid-cols-[18px_1fr] items-center gap-x-3 gap-y-2 rounded-sm py-3 pl-1 pr-1 transition-colors sm:flex sm:gap-4 lg:grid lg:gap-x-3", selected ? "bg-paper" : "hover:bg-paper/60")}>
-        <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold transition-colors", selected ? "bg-rail text-white" : "bg-night text-deep")} aria-hidden>
+        <span className={cn("relative z-10 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold transition-colors", selected ? "bg-rail text-white" : "bg-forest text-ivory")} aria-hidden>
           {index + 1}
         </span>
         <button onClick={onSelect} aria-pressed={selected} className="flex min-w-0 flex-1 items-center gap-3 text-left sm:gap-4">

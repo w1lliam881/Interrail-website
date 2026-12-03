@@ -63,19 +63,19 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   }, []);
 
   const clear = overlay && !scrolled;
-  const util = "inline-flex items-center gap-1.5 text-xs text-ink/80 transition-colors hover:text-night";
+  const util = cn("inline-flex items-center gap-1.5 text-xs transition-colors", clear ? "text-white/85 hover:text-white" : "text-ink/80 hover:text-night");
 
   return (
     <>
-      <a href="#main" className="sr-only z-[80] rounded-full bg-night px-4 py-2 text-deep focus:not-sr-only focus:fixed focus:left-4 focus:top-3">{t.a11y.skip}</a>
-      <header className={cn("inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-500", overlay ? "fixed" : "sticky", clear ? "border-b border-transparent bg-transparent" : "border-b border-line bg-deep/92 backdrop-blur-md")}>
+      <a href="#main" className="sr-only z-[80] rounded-full bg-forest px-4 py-2 text-ivory focus:not-sr-only focus:fixed focus:left-4 focus:top-3">{t.a11y.skip}</a>
+      <header className={cn("inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-500", overlay ? "fixed" : "sticky", clear ? "border-b border-transparent bg-transparent" : "border-b border-line/70 bg-bg/90 backdrop-blur-md")}>
         {/* Utility bar */}
         <div className={cn("hidden border-b transition-colors md:block", clear ? "border-white/10" : "border-line")}>
           <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-8">
-            <p className="meta text-muted">{t.nav.tagline}</p>
+            <p className={cn("meta", clear ? "text-white/70" : "text-muted")}>{t.nav.tagline}</p>
             <div className="flex items-center gap-5">
               <button onClick={() => setSearchOpen(true)} className={util}>
-                <Search className="size-3.5" aria-hidden /> {t.nav.search} <kbd className="ml-1 rounded border border-line px-1 font-mono text-[10px] text-muted">⌘K</kbd>
+                <Search className="size-3.5" aria-hidden /> {t.nav.search} <kbd className={cn("ml-1 rounded border px-1 font-mono text-[10px]", clear ? "border-white/30 text-white/70" : "border-line text-muted")}>⌘K</kbd>
               </button>
               <Link href="/app/saved" className={util}>
                 <Bookmark className="size-3.5" aria-hidden /> {t.nav.saved}
@@ -102,7 +102,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   key={l.href}
                   href={l.href}
                   aria-current={active ? "page" : undefined}
-                  className={cn("relative px-3 py-2 text-[0.92rem] transition-colors", active ? "text-night" : clear ? "text-white/80 hover:text-white" : "text-ink/75 hover:text-night")}
+                  className={cn("relative px-3 py-2 text-[0.92rem] transition-colors", active ? (clear ? "text-white" : "text-night") : clear ? "text-white/80 hover:text-white" : "text-ink/75 hover:text-night")}
                 >
                   {l.label}
                   {active && <motion.span layoutId="nav-active" className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-rail" />}
@@ -111,9 +111,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             })}
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/app/trips/new" className="hidden rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#a93a25] sm:inline-flex">{t.nav.start}</Link>
-            <button onClick={() => setSearchOpen(true)} className="grid size-10 place-items-center rounded-full text-night hover:bg-surface md:hidden" aria-label={t.nav.search}><Search className="size-5" aria-hidden /></button>
-            <button onClick={() => setMenuOpen(true)} className="grid size-10 place-items-center rounded-full text-night hover:bg-surface lg:hidden" aria-label={t.nav.menu} aria-expanded={menuOpen}><Menu className="size-5" aria-hidden /></button>
+            <Link href="/app/trips/new" className="hidden rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-forest-dark sm:inline-flex">{t.nav.start}</Link>
+            <button onClick={() => setSearchOpen(true)} className={cn("grid size-10 place-items-center rounded-full md:hidden", clear ? "text-white hover:bg-white/10" : "text-night hover:bg-surface")} aria-label={t.nav.search}><Search className="size-5" aria-hidden /></button>
+            <button onClick={() => setMenuOpen(true)} className={cn("grid size-10 place-items-center rounded-full lg:hidden", clear ? "text-white hover:bg-white/10" : "text-night hover:bg-surface")} aria-label={t.nav.menu} aria-expanded={menuOpen}><Menu className="size-5" aria-hidden /></button>
           </div>
         </div>
         <ImportBanner />
@@ -121,7 +121,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 
       <AnimatePresence>
         {menuOpen && (
-          <motion.div className="fixed inset-0 z-[60] bg-deep lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="fixed inset-0 z-[60] bg-bg lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="flex h-16 items-center justify-between px-4 sm:px-8">
               <Logo />
               <button onClick={() => setMenuOpen(false)} className="grid size-10 place-items-center rounded-full text-night hover:bg-surface" aria-label={t.a11y.close}><X className="size-5" aria-hidden /></button>

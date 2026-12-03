@@ -154,7 +154,7 @@ export default function AssistantDemoPage() {
       </div>
 
       {/* Composer: example prompts + a disabled free-text field (the real assistant would understand free text). */}
-      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-line bg-deep/95 backdrop-blur md:bottom-0">
+      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-line bg-paper/95 backdrop-blur md:bottom-0">
         <div className="mx-auto max-w-4xl px-4 py-3 sm:px-8">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{a.try}</p>
           <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
@@ -219,7 +219,7 @@ function Answer({ msg, onCreate, onFollow }: { msg: Extract<Msg, { role: "assist
 
       <ol className="mt-5 border-l border-line pl-5">
         <li className="relative pb-3">
-          <span className="absolute -left-[25px] top-1.5 size-2.5 rounded-full border-2 border-night bg-deep" aria-hidden />
+          <span className="absolute -left-[25px] top-1.5 size-2.5 rounded-full border-2 border-night bg-bg" aria-hidden />
           <p className="text-sm text-muted">{a.start} <span className="text-night">{dName(destinationById[p.originId], locale)}</span></p>
         </li>
         {s.stops.map((st, i) => {
@@ -259,7 +259,7 @@ function Answer({ msg, onCreate, onFollow }: { msg: Extract<Msg, { role: "assist
       )}
 
       <div className="mt-5 flex flex-wrap gap-2">
-        <button onClick={onCreate} className={cn("inline-flex items-center gap-2 rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-[#a93a25]")}>
+        <button onClick={onCreate} className={cn("inline-flex items-center gap-2 rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-forest-dark")}>
           {a.create} <ArrowRight className="size-4" aria-hidden />
         </button>
         {onFollow && (

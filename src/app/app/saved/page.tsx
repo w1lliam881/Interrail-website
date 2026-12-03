@@ -41,7 +41,7 @@ export default function SavedPage() {
       <p className="mt-3 max-w-xl text-ink/80">{saved.length ? sp.body : sp.empty}</p>
       {!saved.length && (
         <>
-          <Link href="/app/discover" className="mt-6 inline-flex rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-[#a93a25]">{t.nav.discover}</Link>
+          <Link href="/app/discover" className="mt-6 inline-flex rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-forest-dark">{t.nav.discover}</Link>
           {/* A useful empty state: a few well-connected places to start a shortlist with. */}
           <section className="mt-14" aria-labelledby="start-h">
             <h2 id="start-h" className="font-mono text-[11px] uppercase tracking-[0.16em] text-sand">{sp.startWith}</h2>
@@ -96,7 +96,7 @@ export default function SavedPage() {
             <li key={id} className="group">
               <div className="relative">
                 <Link href={`/app/discover/${id}`}><Photo id={id} alt={d.name[locale]} className="[&>div]:aspect-[4/3] [&>div]:rounded-md" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 640px) 100vw, 33vw" /></Link>
-                <button onClick={() => toggleSaved(id)} aria-label={`${sp.remove} – ${d.name[locale]}`} className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-deep/60 text-sand backdrop-blur hover:bg-deep/80"><Bookmark className="size-4 fill-current" aria-hidden /></button>
+                <button onClick={() => toggleSaved(id)} aria-label={`${sp.remove} – ${d.name[locale]}`} className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-paper/60 text-sand backdrop-blur hover:bg-paper/80"><Bookmark className="size-4 fill-current" aria-hidden /></button>
               </div>
               <div className="mt-3 flex items-baseline justify-between gap-3">
                 <Link href={`/app/discover/${id}`} className="font-serif text-2xl text-night hover:text-signal">{d.name[locale]}</Link>

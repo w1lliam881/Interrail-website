@@ -57,7 +57,7 @@ export function BudgetView({ trip }: { trip: Trip }) {
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">{b.of(money(paid + planned), money(trip.budget))} <BudgetInline trip={trip} compact /></p>
           <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-line" role="img" aria-label={b.of(money(paid + planned), money(trip.budget))}>
             <motion.span className="bg-night" initial={{ width: 0 }} animate={{ width: `${(paid / scale) * 100}%` }} transition={{ duration: 0.6 }} />
-            <motion.span className="bg-[repeating-linear-gradient(45deg,#6b8ca6_0_4px,#36576b_4px_8px)]" initial={{ width: 0 }} animate={{ width: `${(planned / scale) * 100}%` }} transition={{ duration: 0.6, delay: 0.1 }} />
+            <motion.span className="bg-[repeating-linear-gradient(45deg,#b6b99a_0_4px,#66765a_4px_8px)]" initial={{ width: 0 }} animate={{ width: `${(planned / scale) * 100}%` }} transition={{ duration: 0.6, delay: 0.1 }} />
           </div>
           <dl className="mt-3 grid grid-cols-3 gap-3 text-sm">
             <div><dt className="text-muted">{b.paid}</dt><dd className="font-medium text-night">{money(paid)}</dd></div>
@@ -174,7 +174,7 @@ function ExpenseForm({ trip, onDone }: { trip: Trip; onDone: () => void }) {
         <label className="col-span-2 text-xs text-muted sm:col-span-4">{b.description}<input className={field} maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
       </div>
       <label className="mt-3 flex items-center gap-2 text-sm text-ink">
-        <input type="checkbox" checked={isEstimate} onChange={(e) => setIsEstimate(e.target.checked)} className="size-4 accent-[#C4452D]" /> {b.estimate}
+        <input type="checkbox" checked={isEstimate} onChange={(e) => setIsEstimate(e.target.checked)} className="size-4 accent-[#29483c]" /> {b.estimate}
       </label>
       <div className="mt-4 flex gap-2">
         <Button type="submit" size="sm">{b.save}</Button>
@@ -269,7 +269,7 @@ function Estimate({ trip, money }: { trip: Trip; money: (n: number) => string })
         <div className="inline-flex rounded-full border border-line p-0.5" role="group" aria-label={b.levelLabel}>
           {budgetLevels.map((lv) => (
             <button key={lv} type="button" aria-pressed={pl.budgetLevel === lv} onClick={() => setPlanning({ budgetLevel: lv })}
-              className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", pl.budgetLevel === lv ? "bg-night text-deep" : "text-ink hover:text-night")}>{b.levels[lv]}</button>
+              className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", pl.budgetLevel === lv ? "bg-forest text-ivory" : "text-ink hover:text-night")}>{b.levels[lv]}</button>
           ))}
         </div>
       </div>
@@ -307,7 +307,7 @@ function Estimate({ trip, money }: { trip: Trip; money: (n: number) => string })
               className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-night outline-none focus:border-night" />
           </label>
           <label className="flex items-center gap-2 self-end pb-2 text-sm text-ink">
-            <input type="checkbox" checked={pl.passPurchased} onChange={(ev) => setPlanning({ passPurchased: ev.target.checked })} className="size-4 accent-[#C4452D]" />{b.passBoughtLabel}
+            <input type="checkbox" checked={pl.passPurchased} onChange={(ev) => setPlanning({ passPurchased: ev.target.checked })} className="size-4 accent-[#29483c]" />{b.passBoughtLabel}
           </label>
           <p className="text-xs text-muted sm:col-span-3">{b.adjustNote(trip.currency)}</p>
         </div>
