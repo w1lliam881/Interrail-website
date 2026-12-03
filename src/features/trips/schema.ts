@@ -93,6 +93,22 @@ export const activitySchema = z.object({
   refId: z.string().max(40).default(""),
 });
 
+export const homewardChoices = ["auto", "fastest", "balanced", "split", "custom"] as const;
+export const homewardSchema = z.object({
+  /** Longest acceptable train day on the way home, in hours. */
+  maxHours: z.number().min(2).max(30).default(8),
+  /** The journey home may be split over several days (with overnight stops). */
+  multiDay: z.boolean().default(true),
+  /** Stops along the way are possible at all. */
+  stopovers: z.boolean().default(true),
+  /** auto = follow the recommendation; custom = the user's own stops (never replaced automatically unless the route changes). */
+  choice: z.enum(homewardChoices).default("fastest"),
+  /** Ids of the trip stops that belong to the journey home – always the last stops of the trip. */
+  stopIds: z.array(z.string()).max(10).default([]),
+  /** What the current homeward stops were computed for (last city + settings + choice). */
+  key: z.string().max(300).default(""),
+});
+
 export const budgetLevels = ["budget", "normal", "comfort"] as const;
 export const estimateCategories = ["stay", "food", "local", "activities", "other"] as const;
 export const planningSchema = z.object({
@@ -108,6 +124,8 @@ export const planningSchema = z.object({
   passPurchased: z.boolean().default(false),
   /** Interrail pass or ordinary tickets – decides how train costs are estimated. */
   travelMode: z.enum(["pass", "tickets"]).default("pass"),
+  /** The journey home, planned as its own part of the trip (see features/trips/homeward). */
+  homeward: homewardSchema.prefault({}),
 });
 
 export const tripSchema = z.object({
@@ -153,6 +171,7 @@ export type Expense = z.infer<typeof expenseSchema>;
 export type SavedRoute = z.infer<typeof savedRouteSchema>;
 export type Stay = z.infer<typeof staySchema>;
 export type Planning = z.infer<typeof planningSchema>;
+export type Homeward = z.infer<typeof homewardSchema>;
 export type Activity = z.infer<typeof activitySchema>;
 export type Booking = z.infer<typeof bookingSchema>;
 export type ExpenseCategory = (typeof expenseCategories)[number];

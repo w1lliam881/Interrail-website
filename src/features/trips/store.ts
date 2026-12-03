@@ -9,6 +9,7 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase/client";
+import { splitStops, syncHomeward } from "./homeward";
 import { planningSchema, tripSchema, type Activity, type Booking, type Expense, type PassRecord, type SavedRoute, type Stay, type Stop, type TrainDetail, type Trip, type TripInput } from "./schema";
 import { deleteTrip, fetchTrips, saveTrip } from "./remote";
 import { registerPlaces, type CustomPlace } from "@/features/destinations/registry";
@@ -221,7 +222,7 @@ export const tripActions = {
   create(input: TripInput & { planning?: Partial<Trip["planning"]> }, opts: { isSample?: boolean } = {}): Trip {
     const t: Trip = {
       ...input, travellers: input.travellers ?? 1, id: uid(), stops: [], isSample: opts.isSample ?? false,
-      trainDetails: [], pass: null, expenses: [], bookings: [], savedRoutes: [], stays: [], activities: [], customPlaces: [], planning: planningSchema.parse(input.planning ?? {}), createdAt: now(), updatedAt: now(),
+      trainDetails: [], pass: null, expenses: [], bookings: [], savedRoutes: [], stays: [], activities: [], customPlaces: [], planning: planningSchema.parse({ ...input.planning, homeward: { choice: "auto", ...input.planning?.homeward } }), createdAt: now(), updatedAt: now(),
     };
     commit([t, ...all()], t.id);
     return t;
@@ -230,9 +231,19 @@ export const tripActions = {
     commit(
       all().map((t) => {
         if (t.id !== id) return t;
+        let merged = tripSchema.parse({ ...t, ...patch });
+        // Editing a stop on the way home by hand makes the journey home the user's own.
+        if (patch.stops && !patch.planning && merged.planning.homeward.choice !== "custom") {
+          const before = splitStops(t).home, after = splitStops(merged).home;
+          if (before.length && JSON.stringify(before) !== JSON.stringify(after)) merged = { ...merged, planning: { ...merged.planning, homeward: { ...merged.planning.homeward, choice: "custom" } } };
+        }
+        // The journey home follows the route (single place for this rule – see features/trips/homeward).
+        const synced = patch.stops || patch.planning || patch.originId ? syncHomeward(merged, uid) : null;
+        const stops = synced?.stops ?? merged.stops;
+        const changed = JSON.stringify(stops) !== JSON.stringify(t.stops);
         // Route edits carry the city's own plans along (single place for this rule – see features/trips/dates).
-        const carry = patch.stops && !patch.startDate && !patch.activities && !patch.stays ? realignToStops(t, patch.stops) : null;
-        return tripSchema.parse({ ...t, ...patch, ...(carry ?? {}), updatedAt: now() });
+        const carry = changed && !patch.startDate && !patch.activities && !patch.stays ? realignToStops(t, stops) : null;
+        return tripSchema.parse({ ...merged, ...(synced ?? {}), ...(carry ?? {}), updatedAt: now() });
       }),
       id,
     );
@@ -256,6 +267,22 @@ export const tripActions = {
   addStop(id: string, destinationId: string, nights = 2) {
     const t = all().find((x) => x.id === id);
     if (t) this.update(id, { stops: [...t.stops, { id: uid(), destinationId, nights, note: "" }] });
+  },
+  /** The user's own stop on the way home (a break or an overnight); the journey home becomes "custom". */
+  addHomewardStop(id: string, destinationId: string, nights = 1, at?: number) {
+    const t = all().find((x) => x.id === id);
+    if (!t) return;
+    const h = t.planning.homeward;
+    const homeIds = h.stopIds.filter((x) => t.stops.some((s) => s.id === x));
+    const stop = { id: uid(), destinationId, nights, note: "" };
+    const next = [...homeIds];
+    next.splice(at ?? next.length, 0, stop.id);
+    this.update(id, { stops: [...t.stops, stop], planning: { ...t.planning, homeward: { ...h, choice: "custom", stopIds: next } } });
+  },
+  /** Sets the journey home: an option kind, or the user's own stops. */
+  setHomeward(id: string, patch: Partial<Trip["planning"]["homeward"]>) {
+    const t = all().find((x) => x.id === id);
+    if (t) this.update(id, { planning: { ...t.planning, homeward: { ...t.planning.homeward, ...patch } } });
   },
   updateStop(id: string, stopId: string, patch: Partial<Omit<Stop, "id">>) {
     const t = all().find((x) => x.id === id);
@@ -311,7 +338,7 @@ export const tripActions = {
   saveRoute(id: string, name: string) {
     const t = all().find((x) => x.id === id);
     if (!t) return;
-    const r: SavedRoute = { id: uid(), name, createdAt: now(), stops: t.stops.map((s) => ({ destinationId: s.destinationId, nights: s.nights })) };
+    const r: SavedRoute = { id: uid(), name, createdAt: now(), stops: splitStops(t).main.map((s) => ({ destinationId: s.destinationId, nights: s.nights })) };
     this.update(id, { savedRoutes: [r, ...t.savedRoutes].slice(0, 10) });
   },
   removeSavedRoute(id: string, routeId: string) {
@@ -322,13 +349,14 @@ export const tripActions = {
   applyRoute(id: string, route: { destinationId: string; nights: number }[]) {
     const t = all().find((x) => x.id === id);
     if (!t) return;
-    const pool = [...t.stops];
+    const { main, home } = splitStops(t);
+    const pool = [...main];
     const stops = route.map((r) => {
       const i = pool.findIndex((s) => s.destinationId === r.destinationId);
       const kept = i >= 0 ? pool.splice(i, 1)[0] : null;
       return { id: kept?.id ?? uid(), destinationId: r.destinationId, nights: r.nights, note: kept?.note ?? "" };
     });
-    this.update(id, { stops });
+    this.update(id, { stops: [...stops, ...home] });
   },
   saveStay(id: string, stay: Omit<Stay, "id"> & { id?: string }) {
     const t = all().find((x) => x.id === id);

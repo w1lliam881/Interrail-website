@@ -21,8 +21,10 @@ import { cn } from "@/lib/utils";
 import { TripMenu } from "./trip-menu";
 import { useHours } from "./route-insights";
 import { AdjustTrip } from "./adjust-trip";
+import { HomewardPanel } from "./homeward-panel";
+import { splitStops } from "@/features/trips/homeward";
 
-const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false, loading: () => <div className="h-full w-full bg-[#e6dcc9]" /> });
+const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false, loading: () => <div className="h-full w-full bg-[var(--map-land)]" /> });
 
 const card = "rounded-lg bg-paper p-5 shadow-soft sm:p-6";
 const cardTitle = "flex items-center gap-2 font-serif text-xl text-night";
@@ -48,9 +50,11 @@ export function TripDashboard({ trip, onOpen }: { trip: Trip; onOpen: (tab: "rou
   const fd = (iso: string, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) => formatDate(iso, locale, o);
   const [adjust, setAdjust] = useState(false);
   const health = useMemo(() => tripHealth(trip), [trip]);
+  const homeIds = useMemo(() => splitStops(trip).ids, [trip]);
+  const places = stops.filter((p) => !homeIds.has(p.stopId ?? "")).length;
 
   if (!stops.length || !origin) return null;
-  const points = [...route.map((p, i) => ({ lat: p.destination.lat, lon: p.destination.lon, label: dName(p.destination, locale), sub: i === 0 ? fd(p.arrival) : t.story.nights(p.nights) })), ...(roundTrip ? [{ lat: origin.lat, lon: origin.lon, label: dName(origin, locale), ghost: true }] : [])];
+  const points = [...route.map((p, i) => ({ lat: p.destination.lat, lon: p.destination.lon, label: dName(p.destination, locale), sub: i === 0 ? fd(p.arrival) : homeIds.has(p.stopId ?? "") ? t.homeward.onTheWay : t.story.nights(p.nights) })), ...(roundTrip ? [{ lat: origin.lat, lon: origin.lon, label: dName(origin, locale), ghost: true }] : [])];
   const mapLegs = metrics.legs.map((l) => ({ label: l.status === "estimated" ? "?" : hours(l.minutes[0], l.minutes[1]).replace("≈ ", ""), night: l.night, rough: l.status === "estimated" }));
   const perPerson = est.total / Math.max(1, est.people);
   const used = trip.budget > 0 ? Math.round((est.total / trip.budget) * 100) : null;
@@ -69,12 +73,12 @@ export function TripDashboard({ trip, onOpen }: { trip: Trip; onOpen: (tab: "rou
             <p className="mt-3 text-white/85">{fd(trip.startDate, { day: "numeric", month: "long" })} – {fd(end, { day: "numeric", month: "long", year: "numeric" })}</p>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-white/90">
               <li className="inline-flex items-center gap-2"><CalendarDays className="size-4" aria-hidden />{d.days(nights + 1)}</li>
-              <li className="inline-flex items-center gap-2"><MapPin className="size-4" aria-hidden />{d.places(stops.length)}</li>
+              <li className="inline-flex items-center gap-2"><MapPin className="size-4" aria-hidden />{d.places(places)}</li>
               <li className="inline-flex items-center gap-2"><TrainFront className="size-4" aria-hidden />{d.travelDays(new Set(legs.map((l) => l.date)).size)}</li>
               <li className="inline-flex items-center gap-2"><Repeat className="size-4" aria-hidden />{roundTrip ? d.roundTrip : d.oneWay}</li>
             </ul>
             <div className="mt-6 flex flex-wrap gap-3">
-              <button onClick={() => onOpen("route")} className="inline-flex items-center gap-2 rounded-full bg-ivory px-5 py-3 text-sm font-medium text-night hover:bg-white">{d.fullPlan} <ArrowRight className="size-4" aria-hidden /></button>
+              <button onClick={() => onOpen("route")} className="inline-flex items-center gap-2 rounded-full bg-ivory px-5 py-3 text-sm font-medium text-deep hover:bg-white">{d.fullPlan} <ArrowRight className="size-4" aria-hidden /></button>
               <button onClick={() => setAdjust(true)} className="inline-flex items-center gap-2 rounded-full border border-white/50 px-5 py-3 text-sm font-medium text-white hover:bg-white/10"><Pencil className="size-4" aria-hidden /> {d.adjust}</button>
             </div>
           </div>
@@ -99,14 +103,14 @@ export function TripDashboard({ trip, onOpen }: { trip: Trip; onOpen: (tab: "rou
                 className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-night">
                 {budgetLevels.map((lv) => <option key={lv} value={lv}>{t.budget.levels[lv]}</option>)}
               </select>
-              <button onClick={() => onOpen("budget")} className="inline-flex items-center gap-1 text-sm font-medium text-forest hover:underline">{d.budgetDetails} <ArrowRight className="size-3.5" aria-hidden /></button>
+              <button onClick={() => onOpen("budget")} className="inline-flex items-center gap-1 text-sm font-medium text-leaf hover:underline">{d.budgetDetails} <ArrowRight className="size-3.5" aria-hidden /></button>
             </div>
           </section>
         </div>
       </header>
 
       {health.items.length > 0 && (
-        <button onClick={() => onOpen("route")} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-mint px-5 py-3 text-left text-sm text-forest lg:col-span-12">
+        <button onClick={() => onOpen("route")} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-mint px-5 py-3 text-left text-sm text-leaf lg:col-span-12">
           <span className="font-medium">{t.checklist.title(health.items.length)}</span>
           <span className="text-ink">{health.items.slice(0, 2).map((x) => t.checklist.items[x.kind](x.count)).join(" · ")}</span>
           <span className="ml-auto inline-flex items-center gap-1 font-medium">{t.checklist.go.route} <ArrowRight className="size-3.5" aria-hidden /></span>
@@ -116,14 +120,14 @@ export function TripDashboard({ trip, onOpen }: { trip: Trip; onOpen: (tab: "rou
       {/* Timeline */}
       <section className={cn(card, "lg:col-span-4")} aria-labelledby="dash-plan">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="dash-plan" className={cardTitle}><MapPin className="size-5 text-forest" aria-hidden /> {d.plan}</h2>
-          <button onClick={() => onOpen("route")} className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-xs font-medium text-forest hover:bg-sage/60"><Pencil className="size-3.5" aria-hidden /> {d.edit}</button>
+          <h2 id="dash-plan" className={cardTitle}><MapPin className="size-5 text-leaf" aria-hidden /> {d.plan}</h2>
+          <button onClick={() => onOpen("route")} className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-xs font-medium text-leaf hover:bg-sage/60"><Pencil className="size-3.5" aria-hidden /> {d.edit}</button>
         </div>
         <ol className="relative mt-5">
           <span className="absolute bottom-6 left-[7px] top-6 w-0.5 bg-line" aria-hidden />
           <TimelineRow id={origin.id} title={dName(origin, locale)} badge={d.start} sub={`${fd(trip.startDate)} · ${d.departure}`} />
           {stops.map((p, i) => (
-            <TimelineRow key={p.stopId ?? i} id={p.destination.id} title={dName(p.destination, locale)} href={`/app/discover/${p.destination.id}`}
+            <TimelineRow key={p.stopId ?? i} id={p.destination.id} title={dName(p.destination, locale)} href={`/app/discover/${p.destination.id}`} badge={homeIds.has(p.stopId ?? "") ? t.homeward.onTheWay : undefined}
               sub={p.nights > 0 ? `${fd(p.arrival)}–${fd(addDays(p.arrival, p.nights))} · ${t.story.nights(p.nights)}` : `${fd(p.arrival)} · ${d.passThrough}`}
               onRemove={() => p.stopId && tripActions.removeStop(trip.id, p.stopId)} removeLabel={`${t.app.builder.remove} – ${dName(p.destination, locale)}`} />
           ))}
@@ -133,7 +137,7 @@ export function TripDashboard({ trip, onOpen }: { trip: Trip; onOpen: (tab: "rou
             <li className="relative flex items-center gap-3 py-3 pl-7 text-sm">
               <span className="absolute left-0 top-1/2 size-4 -translate-y-1/2 rounded-full border-2 border-terracotta bg-paper" aria-hidden />
               <span className="text-muted">{d.noReturn}</span>
-              <button onClick={() => tripActions.update(trip.id, { planning: { ...trip.planning, roundTrip: true } })} className="font-medium text-forest underline underline-offset-4">{t.journey.addReturn}</button>
+              <button onClick={() => tripActions.update(trip.id, { planning: { ...trip.planning, roundTrip: true } })} className="font-medium text-leaf underline underline-offset-4">{t.journey.addReturn}</button>
             </li>
           )}
         </ol>
@@ -142,7 +146,7 @@ export function TripDashboard({ trip, onOpen }: { trip: Trip; onOpen: (tab: "rou
       {/* Map */}
       <div className="relative min-h-[22rem] overflow-hidden rounded-lg shadow-soft lg:col-span-5">
         <TripMap locale={locale} points={points} legs={mapLegs} legGeometry={metrics.legs.map((l) => ({ coords: l.geometry, kind: l.status }))} ariaLabel={d.map} legend={t.mapUi.legend} fitLabel={t.mapUi.fit} messages={t.mapUi} className="absolute inset-0" />
-        <button onClick={() => onOpen("route")} className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-paper/95 px-3.5 py-2 text-xs font-medium text-night shadow-soft"><Expand className="size-3.5" aria-hidden /> {d.places(stops.length)} · {d.openMap}</button>
+        <button onClick={() => onOpen("route")} className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-paper/95 px-3.5 py-2 text-xs font-medium text-night shadow-soft"><Expand className="size-3.5" aria-hidden /> {d.places(places)} · {d.openMap}</button>
       </div>
 
       {/* Next activity + budget split */}
@@ -155,15 +159,18 @@ export function TripDashboard({ trip, onOpen }: { trip: Trip; onOpen: (tab: "rou
       {focus && <DayPlan trip={trip} placeId={focus.point.destination.id} day={focus.day} className="lg:col-span-5" />}
 
       {/* Stays at the next place */}
-      {focus && <Stays trip={trip} placeId={focus.next.destination.id} arrival={focus.next.arrival} nights={focus.next.nights} className="lg:col-span-4" />}
+      {focus && <Stays trip={trip} placeId={focus.next.destination.id} arrival={focus.next.arrival} nights={focus.next.nights} className={roundTrip ? "lg:col-span-3" : "lg:col-span-4"} />}
+
+      {/* The journey home – same data as the route tab */}
+      {roundTrip && <HomewardPanel trip={trip} compact onEdit={() => onOpen("route")} className="lg:col-span-4" />}
 
       {/* Inspiration */}
-      <Link href="/app/journeys" className="group relative min-h-[12rem] overflow-hidden rounded-lg text-white shadow-soft lg:col-span-3">
+      <Link href="/app/journeys" className={cn("group relative min-h-[12rem] overflow-hidden rounded-lg text-white shadow-soft", roundTrip ? "lg:col-span-12 lg:min-h-[10rem]" : "lg:col-span-3")}>
         <Photo id="hero-lagobianco" alt="" sizes="(max-width: 1024px) 100vw, 25vw" className="absolute inset-0" imgClassName="transition-transform duration-700 group-hover:scale-105" />
         <span className="absolute inset-0 bg-gradient-to-t from-deep/85 to-deep/10" aria-hidden />
         <span className="absolute inset-x-5 bottom-5">
           <span className="block font-serif text-2xl leading-tight">{d.nextAdventure}</span>
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ivory px-4 py-2 text-sm font-medium text-night">{d.moreJourneys} <ArrowRight className="size-4" aria-hidden /></span>
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ivory px-4 py-2 text-sm font-medium text-deep">{d.moreJourneys} <ArrowRight className="size-4" aria-hidden /></span>
         </span>
       </Link>
 
@@ -178,7 +185,7 @@ export function TripDashboard({ trip, onOpen }: { trip: Trip; onOpen: (tab: "rou
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2 font-serif text-lg leading-tight text-night">
             {title}
-            {badge && <span className="rounded-full bg-mint px-2 py-0.5 font-sans text-[11px] font-medium text-forest">{badge}</span>}
+            {badge && <span className="rounded-full bg-mint px-2 py-0.5 font-sans text-[11px] font-medium text-leaf">{badge}</span>}
           </span>
           <span className="block text-sm text-muted">{sub}</span>
         </span>
@@ -187,7 +194,7 @@ export function TripDashboard({ trip, onOpen }: { trip: Trip; onOpen: (tab: "rou
     return (
       <li className="group relative flex items-center gap-3 border-b border-line/60 py-3 pl-7 last:border-0">
         <span className={cn("absolute left-0 top-1/2 size-4 -translate-y-1/2 rounded-full border-2", home ? "border-forest bg-forest" : "border-forest bg-paper")} aria-hidden />
-        {href ? <Link href={href} className="flex min-w-0 flex-1 items-center gap-3 hover:[&_span.font-serif]:text-forest">{inner}<ChevronRight className="size-4 shrink-0 text-muted" aria-hidden /></Link> : <div className="flex min-w-0 flex-1 items-center gap-3">{inner}</div>}
+        {href ? <Link href={href} className="flex min-w-0 flex-1 items-center gap-3 hover:[&_span.font-serif]:text-leaf">{inner}<ChevronRight className="size-4 shrink-0 text-muted" aria-hidden /></Link> : <div className="flex min-w-0 flex-1 items-center gap-3">{inner}</div>}
         {onRemove && <button onClick={onRemove} aria-label={removeLabel} className="grid size-8 place-items-center rounded-full text-muted opacity-100 hover:bg-surface hover:text-signal [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus:opacity-100"><X className="size-4" aria-hidden /></button>}
       </li>
     );
@@ -222,7 +229,7 @@ function NextActivity({ trip, placeId, day, onMore }: { trip: Trip; placeId: str
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button onClick={() => tripActions.saveActivity(trip.id, { destinationId: placeId, date: day, title: label, time: "", notes: "", url: wiki ?? "", source: "wikidata", refId: next.qid })}
                 className="inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-sm font-medium text-ivory hover:bg-forest-dark"><Plus className="size-4" aria-hidden /> {d.addToDay}</button>
-              {wiki && <a href={wiki} target="_blank" rel="noopener noreferrer" className="text-sm text-forest underline underline-offset-4">{d.readMore}</a>}
+              {wiki && <a href={wiki} target="_blank" rel="noopener noreferrer" className="text-sm text-leaf underline underline-offset-4">{d.readMore}</a>}
             </div>
           </>
         ) : (
@@ -244,7 +251,7 @@ function DayPlan({ trip, placeId, day, className }: { trip: Trip; placeId: strin
   const place = destinationById[placeId];
   return (
     <section className={cn(card, className)} aria-labelledby="dash-day">
-      <h2 id="dash-day" className={cardTitle}><CalendarDays className="size-5 text-forest" aria-hidden /> {d.dayPlan(dName(place, locale))} <span className="font-sans text-sm font-normal text-muted">{formatDate(day, locale, { weekday: "short", day: "numeric", month: "short" })}</span></h2>
+      <h2 id="dash-day" className={cardTitle}><CalendarDays className="size-5 text-leaf" aria-hidden /> {d.dayPlan(dName(place, locale))} <span className="font-sans text-sm font-normal text-muted">{formatDate(day, locale, { weekday: "short", day: "numeric", month: "short" })}</span></h2>
       {items.length === 0 ? <p className="mt-3 text-sm text-muted">{d.emptyDay}</p> : (
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {items.map((a) => (
@@ -276,7 +283,7 @@ function Stays({ trip, placeId, arrival, nights, className }: { trip: Trip; plac
   const money = (n: number) => formatCurrency(n, trip.currency, locale);
   return (
     <section className={cn(card, className)} aria-labelledby="dash-stays">
-      <h2 id="dash-stays" className={cardTitle}><BedDouble className="size-5 text-forest" aria-hidden /> {d.stays(dName(place, locale))}</h2>
+      <h2 id="dash-stays" className={cardTitle}><BedDouble className="size-5 text-leaf" aria-hidden /> {d.stays(dName(place, locale))}</h2>
       {saved.length > 0 ? (
         <ul className="mt-3 space-y-1 text-sm">{saved.map((s) => <li key={s.id} className="text-night">{s.name} <span className="text-muted">· {t.itinerary.statuses[s.bookingStatus]}</span></li>)}</ul>
       ) : (
@@ -297,8 +304,8 @@ function BudgetSplit({ est, money, onOpen }: { est: ReturnType<typeof estimateTr
   const { t } = useI18n();
   const d = t.dash;
   const cats = [
-    { k: "train", c: "#29483c" }, { k: "stay", c: "#b87559" }, { k: "food", c: "#66765a" },
-    { k: "activities", c: "#b6b99a" }, { k: "local", c: "#594a3e" }, { k: "other", c: "#c6b69c" },
+    { k: "train", c: "var(--chart-1)" }, { k: "stay", c: "var(--chart-2)" }, { k: "food", c: "var(--chart-3)" },
+    { k: "activities", c: "var(--chart-4)" }, { k: "local", c: "var(--chart-5)" }, { k: "other", c: "var(--chart-6)" },
   ] as const;
   const total = Object.values(est.byCategory).reduce((a, b) => a + b, 0) || 1;
   let acc = 0;

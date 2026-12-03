@@ -7,7 +7,7 @@ import { latestTrip } from "@/features/trips/select";
 
 const DiscoverMap = dynamic(() => import("@/components/discover/discover-map").then((m) => m.DiscoverMap), {
   ssr: false,
-  loading: () => <div className="mt-4 h-[calc(100svh-14rem)] min-h-[460px] rounded-sm border border-line bg-[#e6dcc9]" aria-busy="true" />,
+  loading: () => <div className="mt-4 h-[calc(100svh-14rem)] min-h-[460px] rounded-sm border border-line bg-[var(--map-land)]" aria-busy="true" />,
 });
 
 export default function MapPage() {

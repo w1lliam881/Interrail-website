@@ -20,7 +20,7 @@ import { useJourneyFacts } from "./use-journey";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), {
   ssr: false,
-  loading: () => <div className="h-full w-full bg-[#e6dcc9]" aria-busy="true" />,
+  loading: () => <div className="h-full w-full bg-[var(--map-land)]" aria-busy="true" />,
 });
 
 export function JourneyDetail({ id }: { id: string }) {

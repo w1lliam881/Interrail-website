@@ -76,7 +76,7 @@ export function PassSection({ trip, travelDays, tripDays }: { trip: Trip; travel
             <Button size="sm" variant="ghost" onClick={() => tripActions.setPass(trip.id, null)}>{p.remove}</Button>
           </div>
           <label className="mt-3 flex items-center gap-2 text-sm text-ink">
-            <input type="checkbox" checked={trip.planning.passPurchased} onChange={(e) => tripActions.update(trip.id, { planning: { ...trip.planning, passPurchased: e.target.checked } })} className="size-4 accent-[#29483c]" />
+            <input type="checkbox" checked={trip.planning.passPurchased} onChange={(e) => tripActions.update(trip.id, { planning: { ...trip.planning, passPurchased: e.target.checked } })} className="size-4 accent-forest" />
             {p.purchased}
           </label>
           <p className="mt-3 text-xs text-muted">{p.railPlanner}</p>

@@ -23,8 +23,9 @@ function midpoint(c: [number, number][]): [number, number] {
   return pathSampler(c).at(0.5);
 }
 
-import { applyMapTheme, MAP_STYLE as STYLE, mapColors } from "./theme";
-const C = { line: mapColors.route, glow: mapColors.routeGlow, sand: "#a8997f" };
+import { applyMapTheme, MAP_STYLE as STYLE, mapPalette } from "./theme";
+import { useTheme } from "@/features/theme/store";
+const C = () => { const m = mapPalette(); return { line: m.route, glow: m.routeGlow, sand: m.network }; };
 
 /** Adds points along long segments so the train glides smoothly. */
 function densify(c: [number, number][]) {
@@ -58,7 +59,13 @@ function pathSampler(coords: [number, number][]) {
   };
 }
 
-export function TripMap({
+/** Re-created when the theme changes, so the cartography always matches. */
+export function TripMap(props: React.ComponentProps<typeof TripMapInner>) {
+  const theme = useTheme();
+  return <TripMapInner key={theme} {...props} />;
+}
+
+function TripMapInner({
   points,
   focus,
   className,
@@ -168,14 +175,14 @@ export function TripMap({
               features: network.map((n) => ({ type: "Feature", properties: { night: n.night }, geometry: { type: "LineString", coordinates: n.coords } })),
             },
           });
-          map.addLayer({ id: "network-day", type: "line", source: "network", filter: ["==", ["get", "night"], false], paint: { "line-color": C.sand, "line-width": 1.4, "line-opacity": 0.55 } });
+          map.addLayer({ id: "network-day", type: "line", source: "network", filter: ["==", ["get", "night"], false], paint: { "line-color": C().sand, "line-width": 1.4, "line-opacity": 0.55 } });
           map.addLayer({ id: "network-night", type: "line", source: "network", filter: ["==", ["get", "night"], true], paint: { "line-color": "#8fb0c9", "line-width": 1.6, "line-dasharray": [2, 1.5], "line-opacity": 0.8 } });
         }
         map.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": C.glow, "line-width": 10, "line-opacity": 0.22, "line-blur": 4 }, layout: { "line-cap": "round", "line-join": "round" } });
-        map.addLayer({ id: "route-line", type: "line", source: "route", filter: ["all", ["!=", ["get", "kind"], "estimated"], ["!=", ["get", "kind"], "user"]], paint: { "line-color": C.line, "line-width": 2.6 }, layout: { "line-cap": "round", "line-join": "round" } });
+        map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": C().glow, "line-width": 10, "line-opacity": 0.22, "line-blur": 4 }, layout: { "line-cap": "round", "line-join": "round" } });
+        map.addLayer({ id: "route-line", type: "line", source: "route", filter: ["all", ["!=", ["get", "kind"], "estimated"], ["!=", ["get", "kind"], "user"]], paint: { "line-color": C().line, "line-width": 2.6 }, layout: { "line-cap": "round", "line-join": "round" } });
         map.addLayer({ id: "route-user", type: "line", source: "route", filter: ["==", ["get", "kind"], "user"], paint: { "line-color": "#a7b99a", "line-width": 3 }, layout: { "line-cap": "round", "line-join": "round" } });
-        map.addLayer({ id: "route-estimated", type: "line", source: "route", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": C.glow, "line-width": 2.2, "line-dasharray": [1.5, 1.5] }, layout: { "line-cap": "round" } });
+        map.addLayer({ id: "route-estimated", type: "line", source: "route", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": C().glow, "line-width": 2.2, "line-dasharray": [1.5, 1.5] }, layout: { "line-cap": "round" } });
         readyRef.current = true;
       });
     })();
@@ -368,10 +375,10 @@ export function TripMap({
 
   const kinds = new Set((legGeometry ?? []).map((g) => g.kind));
   return (
-    <div className={cn("relative overflow-hidden bg-[#e6dcc9]", className)}>
+    <div className={cn("relative overflow-hidden bg-[var(--map-land)]", className)}>
       <div ref={el} className="h-full w-full" role="region" aria-label={ariaLabel} />
       {status !== "ready" && (
-        <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#e6dcc9]", status === "loading" && "animate-pulse")} aria-live="polite">
+        <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[var(--map-land)]", status === "loading" && "animate-pulse")} aria-live="polite">
           <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{status === "failed" ? messages?.failed ?? "" : messages?.loading ?? ""}</p>
         </div>
       )}

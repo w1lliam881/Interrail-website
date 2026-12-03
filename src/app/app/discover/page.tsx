@@ -20,7 +20,7 @@ import dynamicImport from "next/dynamic";
 
 const DiscoverMap = dynamicImport(() => import("@/components/discover/discover-map").then((m) => m.DiscoverMap), {
   ssr: false,
-  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[#e6dcc9]" aria-busy="true" />,
+  loading: () => <div className="mt-4 h-[70svh] min-h-[420px] rounded-sm border border-line bg-[var(--map-land)]" aria-busy="true" />,
 });
 
 /** A horizontal band of photos with varied heights – an editorial collection, not a grid of identical cards. */

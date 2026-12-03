@@ -69,7 +69,7 @@ export function AdjustTrip({ trip, onClose }: { trip: Trip; onClose: () => void 
                 return (
                   <label key={o.id} className={cn("block cursor-pointer rounded-md border p-4 transition-colors", pick === o.id ? "border-forest bg-surface" : "border-line hover:border-olive")}>
                     <span className="flex items-start gap-3">
-                      <input type="radio" name="adjust" checked={pick === o.id} onChange={() => setPick(o.id)} className="mt-1 accent-[#29483c]" />
+                      <input type="radio" name="adjust" checked={pick === o.id} onChange={() => setPick(o.id)} className="mt-1 accent-forest" />
                       <span className="flex-1">
                         <span className="block font-medium text-night">{a.options[o.id](o.added ? name(o.added) : o.removed ? name(o.removed) : o.planning?.budgetLevel ? t.budget.levels[o.planning.budgetLevel] : "")}</span>
                         <span className="mt-1 block text-xs text-muted">
@@ -85,7 +85,7 @@ export function AdjustTrip({ trip, onClose }: { trip: Trip; onClose: () => void 
                           const old = trip.stops.find((x) => x.destinationId === s.destinationId);
                           return (
                             <li key={s.id} className="flex justify-between gap-3">
-                              <span className={cn(!old && "font-medium text-forest")}>{!old && "+ "}{name(s.destinationId)}</span>
+                              <span className={cn(!old && "font-medium text-leaf")}>{!old && "+ "}{name(s.destinationId)}</span>
                               <span className="tabular-nums text-muted">{old && old.nights !== s.nights ? `${t.story.nights(old.nights)} → ` : ""}<span className="text-night">{t.story.nights(s.nights)}</span></span>
                             </li>
                           );

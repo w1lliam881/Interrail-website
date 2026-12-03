@@ -15,12 +15,19 @@ import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/utils";
 
-import { applyMapTheme, MAP_STYLE as STYLE } from "@/components/map/theme";
+import { applyMapTheme, MAP_STYLE as STYLE, mapPalette } from "@/components/map/theme";
+import { useTheme } from "@/features/theme/store";
 import { evaluate } from "@/features/rail/engine";
 const TAGS: Tag[] = ["mountains", "coast", "nature", "scenic", "city", "culture", "food", "nightlife"];
 
 /** Explore every destination on a calm map. Saved places and places in your trip are highlighted. */
-export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean; showTrip?: boolean } = {}) {
+/** Re-created when the theme changes, so the cartography always matches. */
+export function DiscoverMap(props: { tall?: boolean; showTrip?: boolean } = {}) {
+  const theme = useTheme();
+  return <DiscoverMapInner key={theme} {...props} />;
+}
+
+function DiscoverMapInner({ tall = false, showTrip = false }: { tall?: boolean; showTrip?: boolean } = {}) {
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const { t, locale } = useI18n();
   const el = useRef<HTMLDivElement>(null);
@@ -66,21 +73,21 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
         applyMapTheme(map, locale, { corridors: true });
         map.addSource("trip", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({ id: "trip-glow", type: "line", source: "trip", paint: { "line-color": "#b87559", "line-width": 9, "line-opacity": 0.25, "line-blur": 3 } });
-        map.addLayer({ id: "trip-line", type: "line", source: "trip", filter: ["!=", ["get", "kind"], "estimated"], paint: { "line-color": "#f1e8da", "line-width": 2.4 }, layout: { "line-cap": "round", "line-join": "round" } });
+        map.addLayer({ id: "trip-line", type: "line", source: "trip", filter: ["!=", ["get", "kind"], "estimated"], paint: { "line-color": mapPalette().route, "line-width": 2.4 }, layout: { "line-cap": "round", "line-join": "round" } });
         map.addLayer({ id: "trip-est", type: "line", source: "trip", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": "#b87559", "line-width": 2, "line-dasharray": [1.5, 1.5] } });
         map.addSource("places", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({
           id: "places", type: "circle", source: "places",
           paint: {
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 4.5, 7, 8],
-            "circle-color": ["match", ["get", "state"], "trip", "#b87559", "saved", "#66765a", "#29483c"],
-            "circle-stroke-color": "#f6f1e8", "circle-stroke-width": 1.5,
+            "circle-color": ["match", ["get", "state"], "trip", "#b87559", "saved", "#91a281", mapPalette().dot],
+            "circle-stroke-color": mapPalette().labelHalo, "circle-stroke-width": 1.5,
           },
         });
         map.addLayer({
           id: "labels", type: "symbol", source: "places", minzoom: 4.6,
           layout: { "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-font": ["Noto Sans Regular"] },
-          paint: { "text-color": "#2b2620", "text-halo-color": "#f2ece2", "text-halo-width": 1.5 },
+          paint: { "text-color": mapPalette().text, "text-halo-color": mapPalette().labelHalo, "text-halo-width": 1.5 },
         });
         map.on("click", "places", (e) => {
           const id = e.features?.[0]?.properties?.id as string | undefined;
@@ -125,10 +132,10 @@ export function DiscoverMap({ tall = false, showTrip = false }: { tall?: boolean
           </button>
         ))}
       </div>
-      <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[#e6dcc9]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
+      <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[var(--map-land)]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
         <div ref={el} className="h-full w-full" role="region" aria-label={t.discover.mapTitle} />
         {status !== "ready" && (
-          <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[#e6dcc9]", status === "loading" && "animate-pulse")} aria-live="polite">
+          <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[var(--map-land)]", status === "loading" && "animate-pulse")} aria-live="polite">
             <p className="max-w-xs px-6 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{status === "failed" ? t.mapUi.failedDiscover : t.mapUi.loading}</p>
           </div>
         )}
@@ -184,7 +191,7 @@ export function MapLegend({ showTrip }: { showTrip?: boolean }) {
       <div className="mt-2">
       <ul className="space-y-1.5">
         <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-terracotta" aria-hidden /> {l.corridors}</li>
-        <li className="flex items-center gap-2"><span className="h-px w-6 bg-[#a8997f]" aria-hidden /> {l.network}</li>
+        <li className="flex items-center gap-2"><span className="h-px w-6 bg-[var(--color-line)]" aria-hidden /> {l.network}</li>
         <li className="flex items-center gap-2"><span className="h-px w-6 bg-rail" aria-hidden /> {l.rail}</li>
         {showTrip && <li className="flex items-center gap-2"><span className="h-0.5 w-6 bg-night" aria-hidden /> {l.route}</li>}
         {showTrip && <li className="flex items-center gap-2"><span className="w-6 border-t-2 border-dashed border-signal" aria-hidden /> {l.estimated}</li>}

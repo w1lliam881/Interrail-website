@@ -20,12 +20,12 @@ import { themes } from "@/features/destinations/themes";
 import { passOptions } from "@/features/pass/catalog";
 import { usePassName } from "@/components/trips/pass-section";
 import { evaluate } from "@/features/rail/engine";
-import type { Trip } from "@/features/trips/schema";
+import { planningSchema, type Trip } from "@/features/trips/schema";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
 
 const sampleTrip: Trip = {
-  planning: { roundTrip: false, budgetLevel: "normal", costs: {}, reservationCost: null, passPrice: null, passPurchased: false, travelMode: "pass" },
+  planning: planningSchema.parse({ roundTrip: false }),
   id: "sample",
   name: "",
   startDate: "2027-06-28",

@@ -5,7 +5,7 @@ import { edgeLine } from "@/features/rail/geometry";
 /** Shared cartography for every On The Rail map (Warm Earth): sand land, sage water, forest-green routes. */
 export const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 
-export const mapColors = {
+const light = {
   land: "#e6dcc9",
   water: "#b9c8c0",
   wood: "#d9d6bc",
@@ -16,7 +16,27 @@ export const mapColors = {
   network: "#a8997f",
   route: "#29483c",
   routeGlow: "#b87559",
+  dot: "#29483c",
+  text: "#2b2620",
 };
+/** Warm Earth Dark: deep forest land, dark teal water, sage routes, terracotta glow. */
+const dark: typeof light = {
+  land: "#24352c",
+  water: "#1a2e30",
+  wood: "#28392f",
+  boundary: "#4a5e51",
+  label: "#c9bea9",
+  labelHalo: "#1b2922",
+  rail: "#c98463",
+  network: "#5f7064",
+  route: "#b2cfa3",
+  routeGlow: "#c98463",
+  dot: "#b2cfa3",
+  text: "#f1e7d6",
+};
+/** The palette for the theme in use when a map is created (maps are re-created when the theme changes). */
+export const mapPalette = () => (typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark" ? dark : light);
+export const mapColors = light;
 
 /** Our curated connections, drawn along the real rail network where known – shown at overview zooms. */
 function corridorFeatures() {
@@ -34,6 +54,7 @@ function corridorFeatures() {
 export const RAIL_NETWORK_URL = "/data/rail-europe.geojson";
 
 export function applyMapTheme(map: MLMap, locale: string, opts: { corridors?: boolean } = {}) {
+  const mapColors = mapPalette();
   for (const layer of map.getStyle().layers ?? []) {
     try {
       const id = layer.id;

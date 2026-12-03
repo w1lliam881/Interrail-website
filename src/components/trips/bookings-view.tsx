@@ -61,7 +61,7 @@ export function BookingsView({ trip }: { trip: Trip }) {
             return (
               <li key={b.id} className="group relative rounded-md border border-line bg-paper p-4">
                 <div className="flex items-start gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-forest"><Icon className="size-4" aria-hidden /></span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-leaf"><Icon className="size-4" aria-hidden /></span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-muted">{bk.kinds[b.kind]}{b.date && ` · ${formatDate(b.date, locale, { weekday: "short", day: "numeric", month: "short" })}`}</p>
                     <p className="font-serif text-xl leading-snug text-night">{b.title}</p>

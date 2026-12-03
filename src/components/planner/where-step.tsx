@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { countryNames, destinations } from "@/features/destinations/data";
 import { countryInfo } from "@/features/geo/countries";
@@ -13,14 +13,11 @@ import { cn } from "@/lib/utils";
 import { EuropeMap } from "./europe-map";
 
 /** Step 1 – the signature map: choose countries and whole regions, see what that opens up. */
-export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, onSkip, onSuggestNow }: {
+export function WhereStep({ selection, onChange, focusCc, setFocusCc }: {
   selection: GeoSelection;
   onChange: (s: GeoSelection) => void;
   focusCc: string | null;
   setFocusCc: (cc: string | null) => void;
-  onNext: () => void;
-  onSkip: () => void;
-  onSuggestNow: () => void;
 }) {
   const { t, locale } = useI18n();
   const w = t.where;
@@ -46,7 +43,7 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, on
           <div className="lg:hidden">
             <Heading />
           </div>
-          <div className="relative mt-6 overflow-hidden rounded-lg border border-line bg-[#c4d1c9] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)] lg:mt-0">
+          <div className="relative mt-6 overflow-hidden rounded-lg border border-line bg-[var(--map-sea-b)] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)] lg:mt-0">
             <EuropeMap selection={selection} onToggle={toggle} focusCc={focus} />
             <p className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.16em] text-earth/70">{w.source}</p>
             {eff.length > 0 && (
@@ -146,15 +143,8 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc, onNext, on
               )}
             </AnimatePresence>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={onNext} className="inline-flex items-center gap-2 rounded-full bg-rail px-6 py-3.5 font-medium text-white hover:bg-forest-dark">
-                {none ? w.nextAll : w.next} <ArrowRight className="size-4" aria-hidden />
-              </button>
-              <button type="button" onClick={onSuggestNow} className="text-sm text-night underline decoration-line underline-offset-4 hover:decoration-signal">{w.suggestNow}</button>
-            </div>
-            <p className="mt-5 text-sm text-muted">
+            <p className="mt-8 text-sm text-muted">
               {w.or} <Link href="/app/journeys" className="text-night underline decoration-line underline-offset-4 hover:decoration-signal">{w.journeys}</Link>
-              {" · "}<button type="button" onClick={onSkip} className="text-night underline decoration-line underline-offset-4 hover:decoration-signal">{w.manual}</button>
             </p>
           </div>
         </aside>
