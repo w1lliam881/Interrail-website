@@ -1,9 +1,10 @@
 /* On The Rail service worker – hand-written, no dependencies.
- * - Static assets (Next.js chunks, icons, self-hosted photos, fonts): cache-first.
+ * - Hashed Next.js chunks: cache-first. Files that keep their name when replaced (photos, data, icons):
+ *   stale-while-revalidate, so a new deploy reaches returning visitors on their next visit.
  * - Page navigations within the app: network-first, falling back to the last cached copy (offline).
  * - Never caches API calls, auth, Supabase or other cross-origin requests (private data stays out of the SW cache).
  */
-const VERSION = "otr-v2";
+const VERSION = "otr-v3"; // bump whenever non-hashed files (/images, /data) change in place
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const OFFLINE_URLS = ["/app/trips", "/"];
@@ -18,8 +19,9 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+const isHashed = (url) => url.pathname.startsWith("/_next/static/");
 const isStatic = (url) =>
-  url.pathname.startsWith("/_next/static/") ||
+  isHashed(url) ||
   url.pathname.startsWith("/icons/") ||
   url.pathname.startsWith("/images/") ||
   url.pathname.startsWith("/maplibre/") ||
@@ -37,10 +39,14 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       caches.open(STATIC).then(async (cache) => {
         const hit = await cache.match(req);
-        if (hit) return hit;
-        const res = await fetch(req);
-        if (res.ok) cache.put(req, res.clone());
-        return res;
+        const refresh = () =>
+          fetch(req).then((res) => {
+            if (res.ok) cache.put(req, res.clone());
+            return res;
+          });
+        if (!hit) return refresh();
+        if (!isHashed(url)) event.waitUntil(refresh().catch(() => {}));
+        return hit;
       }),
     );
     return;
