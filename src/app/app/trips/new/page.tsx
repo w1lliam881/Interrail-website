@@ -68,7 +68,7 @@ export default function NewTripPage() {
 const chip = (on: boolean) =>
   cn("inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors", on ? "border-forest bg-forest text-ivory" : "border-line bg-surface text-ink hover:border-forest/60");
 const field = "mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-night outline-none focus:border-forest";
-const card = "rounded-[22px] bg-paper p-5 shadow-soft sm:p-6";
+const card = "rounded-lg bg-paper p-5 shadow-soft sm:p-6";
 
 const STEPS = ["where", "when", "style", "review"] as const;
 type Step = (typeof STEPS)[number];
@@ -286,7 +286,7 @@ function Planner() {
                   const on = level === lv;
                   return (
                     <button key={lv} type="button" role="radio" aria-checked={on} onClick={() => setLevel(lv)}
-                      className={cn("relative rounded-[20px] border-2 p-4 text-left transition-colors", on ? "border-forest bg-paper shadow-soft" : "border-transparent bg-paper/70 hover:border-forest/40")}>
+                      className={cn("relative rounded-lg border-2 p-4 text-left transition-colors", on ? "border-forest bg-paper shadow-soft" : "border-transparent bg-paper/70 hover:border-forest/40")}>
                       {on && <Check className="absolute right-3 top-3 size-4 text-leaf" aria-hidden />}
                       <span className={cn("grid size-10 place-items-center rounded-full", on ? "bg-forest text-ivory" : "bg-mint text-leaf")}><Icon className="size-5" aria-hidden /></span>
                       <span className="mt-3 block font-medium text-night">{t.budget.levels[lv]}</span>
@@ -307,7 +307,7 @@ function Planner() {
                   const on = prefs.pace === k;
                   return (
                     <button key={k} type="button" role="radio" aria-checked={on} onClick={() => set("pace", k)}
-                      className={cn("flex items-center gap-3 rounded-[20px] border-2 p-4 text-left transition-colors", on ? "border-forest bg-paper shadow-soft" : "border-transparent bg-paper/70 hover:border-forest/40")}>
+                      className={cn("flex items-center gap-3 rounded-lg border-2 p-4 text-left transition-colors", on ? "border-forest bg-paper shadow-soft" : "border-transparent bg-paper/70 hover:border-forest/40")}>
                       <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", on ? "bg-forest text-ivory" : "bg-mint text-leaf")}><Icon className="size-5" aria-hidden /></span>
                       <span><span className="block font-medium text-night">{p.paces[k]}</span><span className="text-sm text-muted">{p.paceHint[k]}</span></span>
                     </button>
@@ -335,7 +335,7 @@ function Planner() {
                   const on = method === m;
                   return (
                     <button key={m} type="button" role="radio" aria-checked={on} onClick={() => setMethod(m)}
-                      className={cn("flex items-center gap-3 rounded-[20px] border-2 p-4 text-left transition-colors", on ? "border-forest bg-paper shadow-soft" : "border-transparent bg-paper/70 hover:border-forest/40")}>
+                      className={cn("flex items-center gap-3 rounded-lg border-2 p-4 text-left transition-colors", on ? "border-forest bg-paper shadow-soft" : "border-transparent bg-paper/70 hover:border-forest/40")}>
                       <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", on ? "bg-forest text-ivory" : "bg-mint text-leaf")}><Icon className="size-5" aria-hidden /></span>
                       <span><span className="block font-medium text-night">{f.methods[m]}</span><span className="text-sm text-muted">{f.methodHints[m]}</span></span>
                     </button>
@@ -385,7 +385,7 @@ function Planner() {
                           <SuggestionCard key={s.id} s={s} originId={prefs.originId} selected={i === selected} onSelect={() => setSelected(i)} onChoose={() => document.getElementById("plan-summary")?.scrollIntoView({ behavior: "smooth", block: "start" })} title={label(s)} />
                         ))}
                       </div>
-                      <div className="h-[22rem] overflow-hidden rounded-[22px] shadow-soft xl:sticky xl:top-24 xl:h-[32rem]">
+                      <div className="h-[22rem] overflow-hidden rounded-lg shadow-soft xl:sticky xl:top-24 xl:h-[32rem]">
                         {list[selected] && <SuggestionMap key={list[selected].id} originId={prefs.originId} s={list[selected]} />}
                       </div>
                     </div>

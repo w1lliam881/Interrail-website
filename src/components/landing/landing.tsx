@@ -11,6 +11,8 @@ import { formatDate, useI18n } from "@/i18n/provider";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/utils";
 import { HeroSlideshow } from "./hero-slideshow";
+import { Kicker } from "@/components/ui/kicker";
+import { Reveal } from "@/components/ui/reveal";
 import { LineDiagram } from "@/components/trips/line-diagram";
 
 import { dCountry, dLine, dName } from "@/features/destinations/util";
@@ -48,31 +50,10 @@ const sampleTrip: Trip = {
   updatedAt: "",
 };
 
-function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-const Kicker = ({ children, light }: { children: React.ReactNode; light?: boolean }) => (
-  <p className={`meta mb-4 flex items-center gap-3 ${light ? "text-[#eadfcb]" : "text-signal"}`}>
-    <span className="h-px w-8 bg-current" aria-hidden />
-    {children}
-  </p>
-);
-
 export function Landing() {
   const { t, locale } = useI18n();
   const h = t.home2;
+  const reduce = useReducedMotion();
   const router = useRouter();
   const route = useMemo(() => buildRoute(sampleTrip), []);
   const mapPoints = useMemo(() => route.map((p) => ({ lat: p.destination.lat, lon: p.destination.lon, label: dName(p.destination, locale) })), [route, locale]);
@@ -97,20 +78,20 @@ export function Landing() {
   }, []);
 
   const words = t.hero.title.split(" ");
-  const field = "w-full rounded-md border border-[#d8c6aa] bg-transparent px-3 py-2.5 text-[#0b1f2d] outline-none focus:border-[#0b1f2d]";
+  const field = "w-full rounded-md border border-line bg-surface px-3 py-2.5 text-night outline-none focus:border-forest";
 
   return (
     <>
       {/* 1 · Cover */}
       <section className="relative h-[100svh] min-h-[620px] overflow-hidden bg-deep text-white">
         <HeroSlideshow slides={t.slides.items} labels={{ pause: t.slides.pause, play: t.slides.play, show: t.slides.show, credit: t.photo.by, prev: t.slides.prev, next: t.slides.next }} />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(11_31_45/0.88)_0%,rgb(11_31_45/0.45)_45%,rgb(11_31_45/0)_75%)]" aria-hidden />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-deep/85 via-deep/40 to-transparent" aria-hidden />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-deep to-transparent" aria-hidden />
         <div className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-28 pt-24 sm:px-8 md:justify-center md:pb-0 [&_a]:pointer-events-auto">
           <Reveal>
-            <p className="meta mb-6 text-[#eadfcb]">{t.hero.kicker}</p>
+            <p className="meta mb-6 text-cream">{t.hero.kicker}</p>
             <h1 className="max-w-3xl font-serif text-[clamp(2.6rem,7.5vw,6.25rem)] font-medium leading-[0.98] tracking-[-0.015em]">
-              {words.slice(0, -1).join(" ")} <span className="text-[#e6a283]">{words[words.length - 1]}</span>
+              {words.slice(0, -1).join(" ")} <span className="text-clay">{words[words.length - 1]}</span>
             </h1>
             <p className="mt-6 font-serif text-2xl text-white/90 sm:text-3xl">{t.hero.sub}</p>
             <p className="mt-4 hidden max-w-lg text-base leading-relaxed text-white/75 min-[380px]:block">{t.hero.body}</p>
@@ -164,9 +145,9 @@ export function Landing() {
               <Link href="/app/map" className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-sm font-medium text-ivory hover:bg-forest-dark">{h.mapCta}</Link>
             </div>
           </div>
-          <div className="bg-ivory p-6 text-[#0b1f2d] sm:p-8 lg:col-span-3">
+          <div className="bg-paper p-6 text-night sm:p-8 lg:col-span-3">
             <h2 className="font-serif text-3xl">{h.planTitle}</h2>
-            <p className="mt-1 text-sm text-[#4a5560]">{h.planSub}</p>
+            <p className="mt-1 text-sm text-muted">{h.planSub}</p>
             <form
               className="mt-5 space-y-3"
               onSubmit={(e) => {
@@ -174,24 +155,24 @@ export function Landing() {
                 router.push(`/app/trips/new?${new URLSearchParams({ from, nights: String(days - 1), travellers: String(travellers), ...(pass ? { pass } : {}) })}`);
               }}
             >
-              <label className="block text-xs text-[#4a5560]">{h.from}
-                <select value={from} onChange={(e) => setFrom(e.target.value)} className={`${field} mt-1 [&>option]:bg-white [&>option]:text-[#0b1f2d]`}>
+              <label className="block text-xs text-muted">{h.from}
+                <select value={from} onChange={(e) => setFrom(e.target.value)} className={`${field} mt-1`}>
                   {origins.map((d) => <option key={d.id} value={d.id}>{d.name[locale]}</option>)}
                 </select>
               </label>
               <div className="grid grid-cols-2 gap-3">
-                <label className="block text-xs text-[#4a5560]">{h.days}<input type="number" min={4} max={31} value={days} onChange={(e) => setDays(Math.min(31, Math.max(4, Number(e.target.value) || 4)))} className={`${field} mt-1 [color-scheme:light]`} /></label>
-                <label className="block text-xs text-[#4a5560]">{h.travellers}<input type="number" min={1} max={20} value={travellers} onChange={(e) => setTravellers(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} className={`${field} mt-1 [color-scheme:light]`} /></label>
+                <label className="block text-xs text-muted">{h.days}<input type="number" min={4} max={31} value={days} onChange={(e) => setDays(Math.min(31, Math.max(4, Number(e.target.value) || 4)))} className={`${field} mt-1`} /></label>
+                <label className="block text-xs text-muted">{h.travellers}<input type="number" min={1} max={20} value={travellers} onChange={(e) => setTravellers(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} className={`${field} mt-1`} /></label>
               </div>
-              <label className="block text-xs text-[#4a5560]">{h.pass}
-                <select value={pass} onChange={(e) => setPass(e.target.value)} className={`${field} mt-1 [&>option]:bg-white [&>option]:text-[#0b1f2d]`}>
+              <label className="block text-xs text-muted">{h.pass}
+                <select value={pass} onChange={(e) => setPass(e.target.value)} className={`${field} mt-1`}>
                   <option value="">{h.noPass}</option>
                   {passOptions.map((o) => <option key={o.id} value={o.id}>{passName(o)}</option>)}
                 </select>
               </label>
               <button type="submit" className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-rail py-3 font-medium text-white hover:bg-forest-dark">{h.find} <ArrowRight className="size-4" aria-hidden /></button>
             </form>
-            <p className="mt-5 text-xs text-[#4a5560]">{h.popular}</p>
+            <p className="mt-5 text-xs text-muted">{h.popular}</p>
             <ul className="mt-2 grid grid-cols-3 gap-2">
               {themes.slice(0, 3).map((th) => (
                 <li key={th.id}><Link href={`/app/journeys/${th.id}`} aria-label={th.title[locale]} className="block overflow-hidden rounded"><Photo id={th.cover} alt="" className="[&>div]:aspect-[4/3]" sizes="90px" /></Link></li>
@@ -204,7 +185,7 @@ export function Landing() {
       {/* 3 · Departure board */}
       <section className="bg-deep text-white" aria-label={t.board.title}>
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8">
-          <p className="meta mb-4 text-[#eadfcb]">{t.board.title}</p>
+          <p className="meta mb-4 text-cream">{t.board.title}</p>
           <div className="meta grid grid-cols-[5rem_1fr_4rem] gap-4 border-t border-white/15 pb-3 pt-4 text-white/65 sm:grid-cols-[8rem_1fr_6rem]">
             <span>{t.board.depart}</span><span>{t.board.stop}</span><span className="text-right">{t.board.nights}</span>
           </div>
@@ -212,13 +193,13 @@ export function Landing() {
             {route.slice(1).map((p, i) => (
               <motion.li
                 key={p.destination.id}
-                initial={{ opacity: 0, y: 12 }}
+                initial={reduce ? false : { opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: i * 0.06 }}
                 className="grid grid-cols-[5rem_1fr_4rem] items-baseline gap-4 border-t border-white/10 py-3 font-mono text-sm sm:grid-cols-[8rem_1fr_6rem] sm:text-base"
               >
-                <span className="text-[#eadfcb]">{formatDate(p.arrival, locale, { day: "2-digit", month: "short" })}</span>
+                <span className="text-cream">{formatDate(p.arrival, locale, { day: "2-digit", month: "short" })}</span>
                 <span className="truncate uppercase tracking-wider">{dName(p.destination, locale)} <span className="text-white/60">· {dCountry(p.destination, locale)}</span></span>
                 <span className="text-right text-white/80">{String(p.nights).padStart(2, "0")}</span>
               </motion.li>
@@ -253,7 +234,7 @@ export function Landing() {
       </section>
 
       {/* 5 · Filmstrip of journeys */}
-      <section className="border-t border-line bg-bg">
+      <section className="border-t border-line bg-band">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-24 sm:px-8 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
             <Kicker>{h.filmKicker}</Kicker>
@@ -319,17 +300,17 @@ export function Landing() {
             </ul>
           </div>
           <Reveal className="lg:col-span-5 lg:col-start-8">
-            <div className="relative grid overflow-hidden rounded-lg bg-ivory text-[#0b1f2d] shadow-lift sm:grid-cols-[1fr_auto]">
+            <div className="relative grid overflow-hidden rounded-lg border border-line bg-surface text-night shadow-soft sm:grid-cols-[1fr_auto]">
               <div className="p-8">
-                <p className="meta text-[#a93a25]">{t.pricing.kicker}</p>
+                <p className="meta text-signal">{t.pricing.kicker}</p>
                 <h3 className="mt-3 font-serif text-2xl leading-tight sm:text-3xl">{t.pricing.title}</h3>
-                <p className="mt-4 text-sm text-[#4a5560]">{t.pricing.note}</p>
+                <p className="mt-4 text-sm text-muted">{t.pricing.note}</p>
               </div>
-              <div className="relative flex flex-col justify-center border-t-2 border-dashed border-[#d8c6aa] p-8 sm:border-l-2 sm:border-t-0">
+              <div className="relative flex flex-col justify-center border-t-2 border-dashed border-line-strong p-8 sm:border-l-2 sm:border-t-0">
                 <span className="absolute -left-3 -top-3 hidden size-6 rounded-full bg-bg sm:block" aria-hidden />
                 <span className="absolute -bottom-3 -left-3 hidden size-6 rounded-full bg-bg sm:block" aria-hidden />
                 <p className="font-serif text-5xl">{t.pricing.price}</p>
-                <p className="meta mt-2 text-[#4a5560]">{t.pricing.per}</p>
+                <p className="meta mt-2 text-muted">{t.pricing.per}</p>
               </div>
             </div>
           </Reveal>

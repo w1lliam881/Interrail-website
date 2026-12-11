@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh">
       <SiteHeader app />
-      <aside className="fixed inset-y-4 left-4 z-40 hidden w-60 flex-col overflow-y-auto rounded-[28px] bg-paper p-4 shadow-soft lg:flex" aria-label={t.a11y.appNav}>
+      <aside className="fixed inset-y-4 left-4 z-40 hidden w-60 flex-col overflow-y-auto rounded-lg bg-paper p-4 shadow-soft lg:flex" aria-label={t.a11y.appNav}>
         <div className="px-2 pb-6 pt-2"><Logo /></div>
         <nav className="space-y-1">
           {side.map((l) => <SideLink key={l.label} {...l} />)}
@@ -57,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav className="space-y-1" aria-label={s.settings}>
           {account.map((l) => <SideLink key={l.label} {...l} />)}
         </nav>
-        <Link href="/app/journeys" className="group relative mt-auto block min-h-56 shrink-0 overflow-hidden rounded-[22px] text-white">
+        <Link href="/app/journeys" className="group relative mt-auto block min-h-56 shrink-0 overflow-hidden rounded-lg text-white">
           <Photo id="hero-landwasser" alt="" sizes="240px" className="absolute inset-0" imgClassName="transition-transform duration-700 group-hover:scale-105" />
           <span className="absolute inset-0 bg-gradient-to-t from-deep/90 via-deep/30 to-transparent" aria-hidden />
           <span className="absolute inset-x-4 bottom-4">
@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main id="main" className="pb-28 md:pb-16">{children}</main>
       </div>
       <nav
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-[22px] border border-line bg-paper/95 shadow-lift backdrop-blur-md md:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-lg border border-line bg-paper/95 shadow-lift backdrop-blur-md md:hidden"
         style={{ marginBottom: "env(safe-area-inset-bottom)" }}
         aria-label={t.a11y.appNav}
       >

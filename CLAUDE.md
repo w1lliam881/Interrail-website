@@ -19,13 +19,23 @@ feeds or community now. Prefer technical choices that keep this possible (e.g. t
 with an owner, ids that are not user-scoped) without complicating today's product.
 
 ## Design
-"Warm Earth": sand page (#D8CBB5), natural-beige cards (#E9E0D2), forest-green actions (#29483C), olive/sage for
-secondary data, terracotta (#B87559) sparingly for accents. Tokens live in `src/app/globals.css` (`night` = strongest
-text, `ink` = body, `deep` = dark overlay on photos). Rounded cards (18–24px), soft shadows, Playfair headings, IBM Plex UI.
+"Warm Earth", editorial edition (Dec 2026 redesign): warm off-white page (`bg` #F5F0E7), sand (`band` #D8CBB5) as a
+section tone for whole bands, natural-beige panels (`paper` #EBE3D5), near-black headings (`night` #1F1C18), charcoal
+body (`ink`), forest-green actions (#29483C), olive/sage for secondary data, terracotta (#B87559) sparingly for accents
+(`cream`/`clay` = small text/accents on photos and dark panels). Tokens live in `src/app/globals.css` (`deep` = dark
+overlay on photos); every text token passes WCAG AA on bg, paper, band and surface in both themes.
+Restrained corners: photos and cards 6–10px (`rounded-sm/md/lg`; larger Tailwind radii are capped at 10px), pills only
+for buttons, chips and dots. Flat, printed feel: hairlines structure the page, shadows only on what floats. No decorative
+gradients – a scrim on a photo is the only allowed one, and only to keep text legible. Playfair headings, IBM Plex UI,
+IBM Plex Mono for times, distances and route data.
+Rail details, used sparingly and with a purpose: station-sign kickers with a platform number (`components/ui/kicker.tsx`),
+line diagrams, departure-board lists, ticket edges. Shared building blocks: `ui/button.tsx` (the one button system),
+`ui/kicker.tsx`, `ui/reveal.tsx` (scroll reveal that respects reduced motion), `ui/photo.tsx`.
 Use full-strength text colours on sand – opacity variants fail contrast. The trip page opens on an overview dashboard.
-Modern, minimal SaaS clarity + warm travel-magazine aesthetics. Clear hierarchy, consistent spacing and components,
-responsive by design. Avoid overloaded views, unnecessary features and generic "AI" styling (sparkle icons, chat
-gimmicks). Every component needs a clear purpose.
+Inspiring travel magazine + clear planning tool. Clear hierarchy, consistent spacing and components, responsive by
+design (designed for mobile, not scaled down). Avoid overloaded views, sections that each look like a separate dashboard,
+unnecessary features and generic "AI" styling (sparkle icons, chat gimmicks). Every component needs a clear purpose.
+Motion: subtle and purposeful, always disabled with `prefers-reduced-motion`.
 Themes: light (Warm Earth) and dark ("Warm Earth Dark") are the same tokens redefined under `:root[data-theme="dark"]` –
 never hard-code hex colours in components; use tokens (`leaf` = green text that works in both themes) and the
 `--map-*` / `--chart-*` variables for maps and charts. Preference: `src/features/theme/store.ts` (light / dark / auto,

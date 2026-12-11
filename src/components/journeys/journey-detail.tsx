@@ -56,7 +56,7 @@ export function JourneyDetail({ id }: { id: string }) {
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/45 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-12 sm:px-8 md:pb-16">
           <Link href="/app/journeys" className="mb-auto mt-6 inline-flex items-center gap-1.5 self-start rounded-full bg-deep/40 px-3.5 py-2 text-sm text-white backdrop-blur hover:bg-deep/60"><ArrowLeft className="size-4" aria-hidden /> {j.back}</Link>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#eadfcb]">{f.countries.map((c) => countryNames[c][locale]).join(" · ")}</p>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-cream">{f.countries.map((c) => countryNames[c][locale]).join(" · ")}</p>
           <h1 className="mt-3 max-w-4xl font-serif text-[clamp(2.2rem,7vw,5.5rem)] leading-[0.95] [overflow-wrap:break-word]">{journey.title[locale]}</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/85">{journey.intro[locale]}</p>
         </div>
@@ -122,17 +122,17 @@ export function JourneyDetail({ id }: { id: string }) {
           </div>
         </div>
 
-        <section className="mt-16 rounded-md bg-ivory p-6 text-[#1f2a33] md:p-10" aria-labelledby="use-h">
+        <section className="mt-16 rounded-lg border border-line bg-paper p-6 text-night md:p-10" aria-labelledby="use-h">
           <h2 id="use-h" className="font-serif text-3xl md:text-4xl">{j.useTitle}</h2>
-          <p className="mt-2 max-w-2xl text-[#3d4852]">{j.useBody}</p>
+          <p className="mt-2 max-w-2xl text-ink">{j.useBody}</p>
           <div className="mt-6 flex flex-wrap items-end gap-4">
-            <label className="block text-sm text-[#4a5560]">{j.from}
-              <select value={from} onChange={(e) => setOrigin(e.target.value)} className="mt-1.5 block w-64 rounded-md border border-[#c9bba4] bg-white px-3 py-2.5 text-[#1f2a33] [color-scheme:light]">
+            <label className="block text-sm text-muted">{j.from}
+              <select value={from} onChange={(e) => setOrigin(e.target.value)} className="mt-1.5 block w-64 rounded-md border border-line bg-surface px-3 py-2.5 text-night">
                 {origins.map((d) => <option key={d.id} value={d.id}>{d.name[locale]} – {d.country[locale]}</option>)}
               </select>
             </label>
             <button onClick={use} className="inline-flex items-center gap-2 rounded-full bg-rail px-6 py-3 font-medium text-white hover:bg-forest-dark">{j.use} <ArrowRight className="size-4" aria-hidden /></button>
-            <Link href={customise} className="inline-flex items-center gap-2 rounded-full border border-[#1f2a33]/30 px-5 py-3 text-sm font-medium hover:border-[#1f2a33]"><SlidersHorizontal className="size-4" aria-hidden /> {j.customise}</Link>
+            <Link href={customise} className="inline-flex items-center gap-2 rounded-full border border-night/25 px-5 py-3 text-sm font-medium hover:border-night"><SlidersHorizontal className="size-4" aria-hidden /> {j.customise}</Link>
           </div>
         </section>
 

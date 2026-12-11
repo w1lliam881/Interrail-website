@@ -16,7 +16,7 @@ export default function GuidePage() {
         <Photo id="hero-lagobianco" alt="Lago Bianco, Bernina" priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} />
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/50 to-deep/20" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-14 sm:px-8">
-          <p className="meta text-[#eadfcb]">{g.kicker}</p>
+          <p className="meta text-cream">{g.kicker}</p>
           <h1 className="mt-3 max-w-3xl font-serif text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.02] text-white">{g.title}</h1>
         </div>
       </header>
@@ -43,12 +43,12 @@ export default function GuidePage() {
             </section>
           ))}
           {/* From reading to planning */}
-          <section className="mt-16 rounded-md bg-ivory p-6 text-[#1f2a33] md:p-8">
+          <section className="mt-16 rounded-lg border border-line bg-paper p-6 text-night md:p-8">
             <h2 className="font-serif text-3xl">{g.ctaTitle}</h2>
-            <p className="mt-2 max-w-xl text-[#3d4852]">{g.ctaBody}</p>
+            <p className="mt-2 max-w-xl text-ink">{g.ctaBody}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/app/trips/new" className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-white hover:bg-forest-dark">{g.ctaPlan} <ArrowRight className="size-4" aria-hidden /></Link>
-              <Link href="/app/journeys" className="inline-flex items-center gap-2 rounded-full border border-[#1f2a33]/30 px-5 py-2.5 text-sm font-medium hover:border-[#1f2a33]">{g.ctaJourneys}</Link>
+              <Link href="/app/journeys" className="inline-flex items-center gap-2 rounded-full border border-night/25 px-5 py-2.5 text-sm font-medium hover:border-night">{g.ctaJourneys}</Link>
             </div>
           </section>
           <section className="mt-12">

@@ -135,7 +135,7 @@ export function EuropeMap({ selection, onToggle, focusCc }: { selection: GeoSele
           );
         })}
         {/* Our places inside the selection – real data, so the map shows what the planner will work with. */}
-        {dots.map((d) => <circle key={d.id} cx={d.p[0]} cy={d.p[1]} r={1.7} className="pointer-events-none fill-[#e9b99f]" opacity={0.85} />)}
+        {dots.map((d) => <circle key={d.id} cx={d.p[0]} cy={d.p[1]} r={1.7} className="pointer-events-none fill-[var(--color-clay)]" opacity={0.85} />)}
         {pulse && anchors[pulse.cc] && (
           <circle key={pulse.k} cx={anchors[pulse.cc][0]} cy={anchors[pulse.cc][1]} r={6} className="otr-pulse pointer-events-none fill-none stroke-[var(--color-leaf)]" strokeWidth={1.2} />
         )}
@@ -145,8 +145,8 @@ export function EuropeMap({ selection, onToggle, focusCc }: { selection: GeoSele
             x={x}
             y={y - 6}
             textAnchor="middle"
-            className="pointer-events-none fill-[#f6f1e8] font-serif text-[13px] [paint-order:stroke] [stroke-linejoin:round]"
-            stroke="#1e382e"
+            className="pointer-events-none fill-[var(--color-ivory)] font-serif text-[13px] [paint-order:stroke] [stroke-linejoin:round]"
+            stroke="var(--color-deep)"
             strokeWidth={3}
             strokeOpacity={0.55}
           >

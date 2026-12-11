@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  /* On The Rail – "Warm Earth". Sand page, natural-beige cards, forest-green actions, terracotta accents.
-     Token names are roles: night = strongest text, ink = body, deep = dark overlay for photos/dark panels. */
-  --color-bg: #d8cbb5;          /* sandbeige – page */
-  --color-paper: #e9e0d2;       /* ljus naturbeige – cards and panels */
-  --color-surface: #f2ece2;     /* inputs, raised controls */
-  --color-ivory: #f6f1e8;       /* lightest – text on dark/green */
+  /* On The Rail – "Warm Earth", editorial edition. Warm off-white page, sand as a section tone, natural-beige
+     panels, near-black type, forest-green actions, terracotta used sparingly.
+     Token names are roles: night = strongest text, ink = body, deep = dark overlay for photos/dark panels.
+     Every text colour below passes WCAG AA on bg, paper, band and surface (checked in both themes). */
+  --color-bg: #f5f0e7;          /* varm off-white – page */
+  --color-band: #d8cbb5;        /* sandbeige – section tone, used for whole bands, not for every card */
+  --color-paper: #ebe3d5;       /* ljus naturbeige – panels and cards */
+  --color-surface: #fbf8f2;     /* inputs, raised controls */
+  --color-ivory: #fbf8f2;       /* lightest – text on dark/green */
+  --color-cream: #ece2cf;       /* small text on photos and dark panels (same in both themes) */
+  --color-clay: #e6a283;        /* terracotta that reads on photos and dark panels (same in both themes) */
   --color-deep: #22342c;        /* dark forest – photo overlays, dark panels */
-  --color-night: #2b2620;       /* headings, strongest text */
-  --color-ink: #463b31;         /* body text */
-  --color-muted: #5f5346;       /* secondary text (AA on sand and beige) */
-  --color-line: #c6b69c;        /* soft hairlines */
+  --color-night: #1f1c18;       /* headings, strongest text – nästan svart */
+  --color-ink: #38322b;         /* body text – mörk kolgrå */
+  --color-muted: #5f5346;       /* secondary text (AA on every background, incl. band) */
+  --color-line: #d3c6af;        /* soft hairlines */
+  --color-line-strong: #b5a58b; /* rules that structure a page (timetable lines, section dividers) */
   --color-forest: #29483c;      /* skogsgrön – primary buttons */
   --color-forest-dark: #1e382e;
   --color-rail: #29483c;        /* primary action (was railway red) */
@@ -31,11 +37,17 @@
   --font-sans: var(--font-plex), system-ui, sans-serif;
   --font-mono: var(--font-plexmono), ui-monospace, monospace;
 
-  --radius-sm: 0.75rem;
-  --radius-md: 1.125rem;        /* cards ≈ 18px */
-  --radius-lg: 1.5rem;          /* panels ≈ 24px */
-  --shadow-soft: 0 1px 2px rgb(89 74 62 / 0.08), 0 10px 28px -16px rgb(89 74 62 / 0.35);
-  --shadow-lift: 0 2px 6px rgb(89 74 62 / 0.12), 0 24px 50px -24px rgb(89 74 62 / 0.45);
+  /* Restrained corners: photos and cards 6–10px, never pillowy. Pills (rounded-full) are for buttons, chips and dots. */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.375rem;        /* photos in lists, small tiles ≈ 6px */
+  --radius-md: 0.5rem;          /* cards, inputs in panels ≈ 8px */
+  --radius-lg: 0.625rem;        /* panels, maps ≈ 10px */
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.625rem;
+  /* Flat, printed feel: hairlines do the structuring, shadows only lift what floats (menus, sticky bars, dialogs). */
+  --shadow-soft: 0 1px 2px rgb(60 48 36 / 0.06), 0 6px 18px -12px rgb(60 48 36 / 0.22);
+  --shadow-lift: 0 1px 3px rgb(60 48 36 / 0.08), 0 16px 36px -22px rgb(60 48 36 / 0.35);
 }
 
 /* Map + illustration colours (also themed) */
@@ -49,6 +61,7 @@
    Same token names, so every component follows. Chosen in Settings → Appearance (light / dark / automatic). */
 :root[data-theme="dark"] {
   --color-bg: #1b2922;
+  --color-band: #21312a;
   --color-paper: #25362d;
   --color-surface: #2e4137;
   --color-ivory: #f3ead9;
@@ -57,6 +70,7 @@
   --color-ink: #e2d6c2;
   --color-muted: #bcb19c;
   --color-line: #3f5348;
+  --color-line-strong: #5a6e61;
   --color-forest: #3d6d56;
   --color-forest-dark: #335d49;
   --color-rail: #3d6d56;
@@ -88,7 +102,7 @@ body {
 }
 
 :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-::selection { background: #b87559; color: #fff; }
+::selection { background: var(--color-terracotta); color: #fff; }
 html { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
 
@@ -101,10 +115,10 @@ html[data-theme="dark"] { color-scheme: dark; }
 .otr-stop.otr-ghost { display: none; }
 .otr-stop span {
   display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
-  background: #29483c; color: #f6f1e8; font: 600 11px/1 var(--font-plexmono); border: 2px solid #f6f1e8;
-  box-shadow: 0 0 0 4px rgb(41 72 60 / 0.18), 0 2px 8px rgb(89 74 62 / 0.35); transition: transform .25s ease;
+  background: var(--color-forest); color: var(--color-ivory); font: 600 11px/1 var(--font-plexmono); border: 2px solid var(--color-ivory);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-forest) 18%, transparent), 0 2px 8px rgb(60 48 36 / 0.3); transition: transform .25s ease;
 }
-.otr-stop[data-origin="true"] span { width: 16px; height: 16px; background: #b87559; border: 3px solid #f6f1e8; box-shadow: 0 1px 4px rgb(89 74 62 / 0.4); }
+.otr-stop[data-origin="true"] span { width: 16px; height: 16px; background: var(--color-terracotta); border: 3px solid var(--color-ivory); box-shadow: 0 1px 4px rgb(60 48 36 / 0.4); }
 /* The label hangs beside the dot, so the dot itself sits exactly on the place. */
 .otr-stop em {
   position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%);
@@ -113,10 +127,10 @@ html[data-theme="dark"] { color-scheme: dark; }
 }
 .otr-stop.otr-left em { left: auto; right: calc(100% + 6px); }
 .otr-stop.otr-nolabel em, .otr-pill.otr-hidden { opacity: 0; pointer-events: none; }
-.otr-stop.is-active span { background: #b87559; color: #fff; transform: scale(1.25); }
+.otr-stop.is-active span { background: var(--color-terracotta); color: #fff; transform: scale(1.25); }
 .otr-train {
   display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px;
-  background: #f6f1e8; color: #29483c; border: 2px solid #29483c; box-shadow: 0 2px 10px rgb(41 72 60 / 0.35);
+  background: var(--color-ivory); color: var(--color-forest); border: 2px solid var(--color-forest); box-shadow: 0 2px 10px rgb(60 48 36 / 0.3);
 }
 .maplibregl-ctrl-attrib { font-size: 10px; }
 .maplibregl-ctrl-group { background: var(--color-surface) !important; border: 1px solid var(--color-line); border-radius: 12px !important; box-shadow: var(--shadow-soft) !important; }
@@ -138,10 +152,10 @@ select option, select optgroup { background: var(--color-surface); color: var(--
 .otr-stop em small { font: 400 10px/1.2 var(--font-plexmono), monospace; color: var(--color-muted); }
 .otr-pill {
   font: 500 11px/1 var(--font-plexmono), monospace; color: var(--color-night); background: var(--color-paper); border: 1px solid var(--color-line);
-  padding: 4px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 6px rgb(89 74 62 / 0.2); cursor: pointer;
+  padding: 4px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 1px 4px rgb(60 48 36 / 0.18); cursor: pointer;
 }
-.otr-pill[data-night="true"] { background: #29483c; color: #f6f1e8; border-color: #29483c; }
-.otr-pill[data-rough="true"] { color: var(--color-signal); border-color: #b87559; border-style: dashed; }
+.otr-pill[data-night="true"] { background: var(--color-forest); color: var(--color-ivory); border-color: var(--color-forest); }
+.otr-pill[data-rough="true"] { color: var(--color-signal); border-color: var(--color-terracotta); border-style: dashed; }
 .otr-pill { transition: opacity .15s ease; }
 
 /* Selection pulse on the country map */

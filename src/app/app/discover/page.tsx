@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { destinationById } from "@/features/destinations/data";
@@ -45,15 +44,7 @@ function Collection({ title, items }: { title: string; items: Destination[] }) {
   );
 }
 import { cn } from "@/lib/utils";
-
-function Reveal({ children, className }: { children: React.ReactNode; className?: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div className={className} initial={reduce ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>
-      {children}
-    </motion.div>
-  );
-}
+import { Reveal } from "@/components/ui/reveal";
 
 export default function DiscoverPage() {
   const { t, locale } = useI18n();
@@ -94,7 +85,7 @@ export default function DiscoverPage() {
         <Photo id={lead.cover} alt={lead.title[locale]} priority sizes="100vw" className="absolute inset-0" credit="overlay" creditLabel={t.photo.by} />
         <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/40 to-deep/10" aria-hidden />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-14 sm:px-8 md:pb-20">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#eadfcb]">{sub.themes} · {lead.destinations.length} {sub.placesWord}</p>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-cream">{sub.themes} · {lead.destinations.length} {sub.placesWord}</p>
           <h1 className="mt-2 max-w-4xl font-serif text-[clamp(2.2rem,7vw,5.75rem)] leading-[0.95] [overflow-wrap:break-word]">{lead.title[locale]}</h1>
           <p className="mt-5 max-w-xl text-lg text-white/80">{lead.intro[locale]}</p>
           <p className="mt-4 text-white/60">{lead.destinations.map((id) => dName(destinationById[id], locale)).join(" · ")}</p>

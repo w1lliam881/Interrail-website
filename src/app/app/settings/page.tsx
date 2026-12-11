@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 /** Fixed colours for the previews – each card always shows its own theme, whatever is active. */
 const preview: Record<"light" | "dark", { page: string; card: string; text: string; accent: string; line: string }> = {
-  light: { page: "#d8cbb5", card: "#e9e0d2", text: "#2b2620", accent: "#29483c", line: "#c6b69c" },
+  light: { page: "#f5f0e7", card: "#ebe3d5", text: "#1f1c18", accent: "#29483c", line: "#d3c6af" },
   dark: { page: "#1b2922", card: "#25362d", text: "#f1e7d6", accent: "#3d6d56", line: "#3f5348" },
 };
 
@@ -19,7 +19,7 @@ function Mock({ mode }: { mode: "light" | "dark" }) {
     <span className="flex h-full w-full gap-1.5 p-2.5" style={{ background: c.page }} aria-hidden>
       <span className="w-1/4 rounded-lg" style={{ background: c.card }} />
       <span className="flex flex-1 flex-col gap-1.5">
-        <span className="h-1/3 rounded-lg" style={{ background: `linear-gradient(120deg, ${c.accent}, #b87559)` }} />
+        <span className="h-1/3 rounded-lg" style={{ background: c.accent }} />
         <span className="flex flex-1 gap-1.5">
           <span className="flex flex-1 flex-col gap-1 rounded-lg p-1.5" style={{ background: c.card }}>
             <span className="h-1 w-3/4 rounded-full" style={{ background: c.text }} />
@@ -37,7 +37,7 @@ export default function SettingsPage() {
   const s = t.settings;
   const pref = useThemePref();
   const { user } = useAuth();
-  const card = "rounded-[24px] bg-paper p-5 shadow-soft sm:p-7";
+  const card = "rounded-lg bg-paper p-5 shadow-soft sm:p-7";
   const choose = (p: ThemePref) => setThemePref(p);
 
   return (
@@ -61,7 +61,7 @@ export default function SettingsPage() {
                 const on = pref === p;
                 return (
                   <button key={p} type="button" role="radio" aria-checked={on} onClick={() => choose(p)}
-                    className={cn("group relative overflow-hidden rounded-[20px] border-2 bg-surface text-left transition-colors", on ? "border-forest shadow-soft" : "border-transparent hover:border-forest/50")}>
+                    className={cn("group relative overflow-hidden rounded-lg border-2 bg-surface text-left transition-colors", on ? "border-forest shadow-soft" : "border-transparent hover:border-forest/50")}>
                     <span className="block aspect-[16/10] overflow-hidden">
                       {p === "auto" ? (
                         <span className="flex h-full"><span className="w-1/2 overflow-hidden"><Mock mode="light" /></span><span className="w-1/2 overflow-hidden"><Mock mode="dark" /></span></span>

@@ -176,12 +176,12 @@ function TripMapInner({
             },
           });
           map.addLayer({ id: "network-day", type: "line", source: "network", filter: ["==", ["get", "night"], false], paint: { "line-color": C().sand, "line-width": 1.4, "line-opacity": 0.55 } });
-          map.addLayer({ id: "network-night", type: "line", source: "network", filter: ["==", ["get", "night"], true], paint: { "line-color": "#8fb0c9", "line-width": 1.6, "line-dasharray": [2, 1.5], "line-opacity": 0.8 } });
+          map.addLayer({ id: "network-night", type: "line", source: "network", filter: ["==", ["get", "night"], true], paint: { "line-color": mapPalette().nightLine, "line-width": 1.6, "line-dasharray": [2, 1.5], "line-opacity": 0.8 } });
         }
         map.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": C().glow, "line-width": 10, "line-opacity": 0.22, "line-blur": 4 }, layout: { "line-cap": "round", "line-join": "round" } });
         map.addLayer({ id: "route-line", type: "line", source: "route", filter: ["all", ["!=", ["get", "kind"], "estimated"], ["!=", ["get", "kind"], "user"]], paint: { "line-color": C().line, "line-width": 2.6 }, layout: { "line-cap": "round", "line-join": "round" } });
-        map.addLayer({ id: "route-user", type: "line", source: "route", filter: ["==", ["get", "kind"], "user"], paint: { "line-color": "#a7b99a", "line-width": 3 }, layout: { "line-cap": "round", "line-join": "round" } });
+        map.addLayer({ id: "route-user", type: "line", source: "route", filter: ["==", ["get", "kind"], "user"], paint: { "line-color": mapPalette().userLine, "line-width": 3 }, layout: { "line-cap": "round", "line-join": "round" } });
         map.addLayer({ id: "route-estimated", type: "line", source: "route", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": C().glow, "line-width": 2.2, "line-dasharray": [1.5, 1.5] }, layout: { "line-cap": "round" } });
         readyRef.current = true;
       });

@@ -17,7 +17,11 @@ const light = {
   route: "#29483c",
   routeGlow: "#b87559",
   dot: "#29483c",
-  text: "#2b2620",
+  text: "#1f1c18",
+  accent: "#b87559",   // the trip itself on overview maps, estimated legs
+  saved: "#66765a",    // saved places
+  nightLine: "#6f8fa8",// night-train connections
+  userLine: "#8fa37f", // legs the traveller confirmed
 };
 /** Warm Earth Dark: deep forest land, dark teal water, sage routes, terracotta glow. */
 const dark: typeof light = {
@@ -33,6 +37,10 @@ const dark: typeof light = {
   routeGlow: "#c98463",
   dot: "#b2cfa3",
   text: "#f1e7d6",
+  accent: "#c98463",
+  saved: "#91a281",
+  nightLine: "#8fb0c9",
+  userLine: "#a7b99a",
 };
 /** The palette for the theme in use when a map is created (maps are re-created when the theme changes). */
 export const mapPalette = () => (typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark" ? dark : light);

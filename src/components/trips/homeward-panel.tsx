@@ -39,7 +39,7 @@ export function HomewardPanel({ trip, compact, onEdit, className }: { trip: Trip
   const set = (patch: Partial<Trip["planning"]["homeward"]>) => tripActions.setHomeward(trip.id, { ...patch, ...(h.choice === "custom" ? {} : { choice: "auto" }) });
 
   return (
-    <section className={cn("rounded-[22px] bg-paper p-5 shadow-soft sm:p-6", className)} aria-labelledby={compact ? "hw-c" : "hw-f"}>
+    <section className={cn("rounded-lg bg-paper p-5 shadow-soft sm:p-6", className)} aria-labelledby={compact ? "hw-c" : "hw-f"}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id={compact ? "hw-c" : "hw-f"} className="flex items-center gap-2 font-serif text-xl text-night"><House className="size-5 text-leaf" aria-hidden /> {compact ? w.suggestions : w.title}</h2>

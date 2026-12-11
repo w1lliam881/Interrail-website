@@ -72,15 +72,15 @@ function DiscoverMapInner({ tall = false, showTrip = false }: { tall?: boolean; 
         el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
         applyMapTheme(map, locale, { corridors: true });
         map.addSource("trip", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({ id: "trip-glow", type: "line", source: "trip", paint: { "line-color": "#b87559", "line-width": 9, "line-opacity": 0.25, "line-blur": 3 } });
+        map.addLayer({ id: "trip-glow", type: "line", source: "trip", paint: { "line-color": mapPalette().accent, "line-width": 9, "line-opacity": 0.25, "line-blur": 3 } });
         map.addLayer({ id: "trip-line", type: "line", source: "trip", filter: ["!=", ["get", "kind"], "estimated"], paint: { "line-color": mapPalette().route, "line-width": 2.4 }, layout: { "line-cap": "round", "line-join": "round" } });
-        map.addLayer({ id: "trip-est", type: "line", source: "trip", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": "#b87559", "line-width": 2, "line-dasharray": [1.5, 1.5] } });
+        map.addLayer({ id: "trip-est", type: "line", source: "trip", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": mapPalette().accent, "line-width": 2, "line-dasharray": [1.5, 1.5] } });
         map.addSource("places", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({
           id: "places", type: "circle", source: "places",
           paint: {
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 4.5, 7, 8],
-            "circle-color": ["match", ["get", "state"], "trip", "#b87559", "saved", "#91a281", mapPalette().dot],
+            "circle-color": ["match", ["get", "state"], "trip", mapPalette().accent, "saved", mapPalette().saved, mapPalette().dot],
             "circle-stroke-color": mapPalette().labelHalo, "circle-stroke-width": 1.5,
           },
         });

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "On The Rail", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#D8CBB5", colorScheme: "light dark" };
+export const viewport: Viewport = { themeColor: "#F5F0E7", colorScheme: "light dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
