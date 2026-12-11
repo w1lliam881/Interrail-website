@@ -93,3 +93,9 @@ export function stopsEstimate(stops: { cc: string; nights: number }[], level: Tr
 
 /** The default assumption for one seat reservation, in a currency (same as the trip estimate). */
 export const reservationEstimate = (currency: string) => round(RESERVATION_EUR * (eurTo[currency] ?? 1));
+
+/** Rough per-person daily cost at a price level (1–4) and budget level – the same model, for filters and legends. */
+export function levelDaily(level: PriceLevel, budget: Trip["planning"]["budgetLevel"], currency: string) {
+  const fx = eurTo[currency] ?? 1;
+  return round(estimateCategories.reduce((a, c) => a + base[budget][c], 0) * levelFactor[level] * fx);
+}

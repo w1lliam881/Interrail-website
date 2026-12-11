@@ -20,6 +20,8 @@ import { mapLink, operators, stayLinks, wikiUrl, wikivoyageUrl } from "@/feature
 import { toast } from "@/features/ui/toast";
 import { Photo } from "@/components/ui/photo";
 import { StatusTag } from "@/components/ui/status-tag";
+import { Kicker } from "@/components/ui/kicker";
+import { buttonClass, LinkButton } from "@/components/ui/button";
 import { useHours } from "@/components/trips/route-insights";
 
 const TripMap = dynamic(() => import("@/components/map/trip-map").then((m) => m.TripMap), { ssr: false });
@@ -78,8 +80,8 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
             </button>
           </div>
           <div>
-            <p className="text-cream">{dCountry(d, locale)} · {g.regions[d.region]}</p>
-            <h1 className="mt-1 font-serif text-[clamp(3rem,9vw,7rem)] leading-[0.9]">{name}</h1>
+            <Kicker tone="light">{dCountry(d, locale)} · {g.regions[d.region]}</Kicker>
+            <h1 className="mt-3 font-serif text-[clamp(3rem,9vw,7rem)] leading-[0.9] [overflow-wrap:break-word]">{name}</h1>
           </div>
         </div>
       </header>
@@ -92,29 +94,32 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
           <div className="mt-8 flex flex-wrap gap-3">
             {trip ? (
               inTrip ? (
-                <Link href={`/app/trips/${trip.id}`} className="inline-flex items-center gap-2 rounded-full border border-night/20 px-5 py-3 text-sm font-medium text-night hover:border-night">
-                  <Check className="size-4 text-sage" aria-hidden /> {dc.inTrip(trip.name)}
-                </Link>
+                <LinkButton href={`/app/trips/${trip.id}`} variant="secondary">
+                  <Check className="size-4 text-leaf" aria-hidden /> {dc.inTrip(trip.name)}
+                </LinkButton>
               ) : (
                 <button
                   onClick={() => {
                     tripActions.addStop(trip.id, id);
                     toast(dc.added(name, trip.name), { actionLabel: dc.viewTrip, action: () => router.push(`/app/trips/${trip.id}`) });
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-rail px-5 py-3 text-sm font-medium text-white hover:bg-forest-dark"
+                  className={buttonClass("primary")}
                 >
                   <Plus className="size-4" aria-hidden /> {dc.addToTrip(trip.name)}
                 </button>
               )
             ) : null}
-            <Link href={`/app/trips/new?add=${id}`} className="inline-flex items-center gap-2 rounded-full border border-night/20 px-5 py-3 text-sm font-medium text-night hover:border-night">
+            <LinkButton href={`/app/trips/new?add=${id}`} variant={trip ? "secondary" : "primary"}>
               {dc.startTrip} <ArrowRight className="size-4" aria-hidden />
-            </Link>
+            </LinkButton>
           </div>
 
           {/* Facts */}
           <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-5 text-sm sm:grid-cols-4">
-            <div><dt className="text-muted">{g.facts.region}</dt><dd className="mt-0.5 text-night">{g.regions[d.region]}</dd></div>
+            <div>
+              <dt className="text-muted">{g.facts.rail}</dt>
+              <dd className="mt-0.5 text-night">{near.length}<span className="block text-xs text-muted">{g.railSub}</span></dd>
+            </div>
             <div><dt className="text-muted">{g.facts.population}</dt><dd className="mt-0.5 text-night">{d.population ? nf(d.population) : g.unknown}</dd></div>
             <div><dt className="text-muted">{g.facts.stay}</dt><dd className="mt-0.5 text-night" title={g.stayRuleNote}>{g.stayRule(...stayRule)}</dd></div>
             <div>
@@ -125,6 +130,19 @@ export function DestinationPage({ id, details }: { id: string; details: Destinat
               </dd>
             </div>
           </dl>
+
+          {/* Experiences: each opens Discover filtered on the same character */}
+          {d.tags.length > 0 && (
+            <div className="mt-6">
+              <p className="meta text-muted">{g.experiences}</p>
+              <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                {d.tags.map((tg) => (
+                  <li key={tg}><Link href={`/app/discover?tag=${tg}#hitta`} className="inline-flex rounded-full border border-line px-3 py-1 text-sm text-night transition-colors hover:border-forest">{t.tags[tg]}</Link></li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-muted">{g.experiencesNote}</p>
+            </div>
+          )}
 
           {/* About */}
           {summary && (

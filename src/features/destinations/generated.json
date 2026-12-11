@@ -14124,6 +14124,949 @@
     "sv": null
    },
    "attractions": []
+  },
+  "haarlem": {
+   "qid": "Q9920",
+   "lat": 52.38138889,
+   "lon": 4.63555556,
+   "image": "HaarlemGroteMarkt1.JPG",
+   "enTitle": "Haarlem",
+   "svTitle": "Haarlem",
+   "summary": {
+    "en": "Haarlem (Dutch: [ˈɦaːrlɛm] ) is a city and municipality in the Netherlands. It is the capital of the province of North Holland. Haarlem is situated at the northern edge of the Randstad, one of the most populated metropolitan areas in Europe; it is also part of the Amsterdam metropolitan area.",
+    "sv": "Haarlem är en kommun och huvudort i den nederländska provinsen Nordholland. Staden har en yta på 32,11 km² och en befolkning på 155 105 invånare (2014).\nStaden är belägen vid floden Spaarne i regionen Kennemerland och är en av de medelstora städerna i Randstad, den mer eller mindre nästan sammanvuxna storstadsregionen i den centrala delen av landet."
+   },
+   "website": "https://haarlem.nl/",
+   "population": 162543,
+   "wikivoyage": {
+    "en": "Haarlem",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q574961",
+     "type": "Q33506",
+     "label": {
+      "en": "Frans Hals Museum",
+      "sv": "Frans Hals Museum"
+     },
+     "lat": 52.376609,
+     "lon": 4.633598,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Frans_Hals_Museum",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q474563",
+     "type": "Q33506",
+     "label": {
+      "en": "Teylers Museum",
+      "sv": "Teylers Museum"
+     },
+     "lat": 52.380556,
+     "lon": 4.640278,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Teylers_Museum",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q1545193",
+     "type": "Q16970",
+     "label": {
+      "en": "Grote Kerk",
+      "sv": "Sankt Bavo-kyrkan"
+     },
+     "lat": 52.380833333333,
+     "lon": 4.6363888888889,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Grote_Kerk%2C_Haarlem",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q962195",
+     "type": "Q2977",
+     "label": {
+      "en": "Cathedral of Saint Bavo",
+      "sv": "Cathedral of Saint Bavo"
+     },
+     "lat": 52.376389,
+     "lon": 4.622222,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Cathedral_of_St_Bavo%2C_Haarlem",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "durham": {
+   "qid": "Q179815",
+   "lat": 54.7761,
+   "lon": -1.5733,
+   "image": "Durham_-_Castle_-_15.jpg",
+   "enTitle": "Durham, England",
+   "svTitle": "Durham",
+   "summary": {
+    "en": "Durham ( DURR-əm, locally  ) is a cathedral city and civil parish in County Durham, England. It is the county town and contains the headquarters of Durham County Council, the unitary authority which governs the district of County Durham. The built-up area had a population of 50,510 at the 2021 Census.",
+    "sv": "Durham är en stad och civil parish i enhetskommunen Durham i grevskapet Durham i nordöstra England. Staden är huvudort för kommunen Durham och ligger vid floden Wear, cirka 22 kilometer söder om Newcastle upon Tyne. Tätorten (built-up area) hade 47 785 invånare vid folkräkningen år 2011."
+   },
+   "website": "https://durham.gov.uk/",
+   "population": 48069,
+   "wikivoyage": {
+    "en": "Durham (England)",
+    "sv": null
+   },
+   "attractions": []
+  },
+  "canterbury": {
+   "qid": "Q29303",
+   "lat": 51.28,
+   "lon": 1.08,
+   "image": "Canterbury-cathedral-wyrdlight.jpg",
+   "enTitle": "Canterbury",
+   "svTitle": "Canterbury",
+   "summary": {
+    "en": "Canterbury (  KAN-tər-bər-ee or  -⁠berr-ee) is a city and UNESCO World Heritage Site in the Canterbury district, county of Kent, England; it was a county borough until 1974. Lying on the River Stour not far from its mouth on the Strait of Dover, the city has a mild oceanic climate.\nCanterbury is a popular tourist destination, with the city's economy heavily reliant upon tourism, alongside higher education and retail.",
+    "sv": "Canterbury (engelskt uttal: [ˈkæntərbəri] ) är en stad i grevskapet Kent i sydöstra England. Staden är huvudort i distriktet med samma namn och ligger vid floden Stour, cirka 88 kilometer sydost om centrala London. Tätorten (built-up area) hade 55 087 invånare vid folkräkningen år 2021."
+   },
+   "website": "https://www.canterbury.gov.uk/",
+   "population": 54880,
+   "wikivoyage": {
+    "en": "Canterbury (England)",
+    "sv": "Canterbury"
+   },
+   "attractions": []
+  },
+  "penzance": {
+   "qid": "Q208209",
+   "lat": 50.119,
+   "lon": -5.537,
+   "image": "PZHARBOURPANORAMA.jpg",
+   "enTitle": "Penzance",
+   "svTitle": "Penzance",
+   "summary": {
+    "en": "Penzance ( pen-ZANSS; Cornish: Pennsans [pɛnːsanz] , meaning holy head) is a town, civil parish and port in Cornwall, England. It lies 64 miles (103 km) west-southwest of Plymouth, 255 miles (410 km) west-southwest of London, and 9 miles (14 km) east of Land's End. Penzance railway station is the terminus of the Cornish Main Line and is both the southernmost and westernmost station in England.",
+    "sv": "Penzance (korniska: Pennsans) är en stad och civil parish i Cornwall. Folkmängden uppgår till lite mer än 16 000 invånare. \nPenzance är en hamnstad och Englands västligaste stad."
+   },
+   "website": "http://www.penzance.co.uk/",
+   "population": 21045,
+   "wikivoyage": {
+    "en": "Penzance",
+    "sv": null
+   },
+   "attractions": []
+  },
+  "belfast": {
+   "qid": "Q10686",
+   "lat": 54.5967,
+   "lon": -5.93,
+   "image": "Belfast_Skyline_City_Quays.png",
+   "enTitle": "Belfast",
+   "svTitle": "Belfast",
+   "summary": {
+    "en": "Belfast (  BEL-fast, , -⁠fahst; from Irish: Béal Feirste [bʲeːlˠ ˈfʲɛɾˠ(ə)ʃtʲə]) is the capital, largest city and main port of Northern Ireland. It stands on the banks of the River Lagan, and is connected to the open sea through Belfast Lough and the North Channel. The city is the most populous in Northern Ireland and the second-largest, after Dublin, on the island of Ireland, with a recorded population in 2021 of 345,418 and of 704,406 for the greater metropolitan area.",
+    "sv": "Belfast (iriska: Béal Feirste) är huvudstad och största stad i Nordirland. Sedan 1973 har staden varit ett administrativt distrikt City of Belfast och omfattar det närliggande området. Vid distriktreformen 2015 tillkom områden från närliggande distrikt."
+   },
+   "website": "https://www.belfastcity.gov.uk/",
+   "population": 345006,
+   "wikivoyage": {
+    "en": "Belfast",
+    "sv": null
+   },
+   "attractions": []
+  },
+  "killarney": {
+   "qid": "Q623382",
+   "lat": 52.0588,
+   "lon": -9.5072,
+   "image": "Saint_Mary's_Cathedral,_Killarney_-_geograph.org.uk_-_7872794.jpg",
+   "enTitle": "Killarney",
+   "svTitle": "Killarney",
+   "summary": {
+    "en": "Killarney ( kil-AR-nee; Irish: Cill Airne [ˌciːl̠ʲ ˈaːɾˠn̠ʲə], meaning 'church of sloes') is a town in County Kerry, Ireland. It is on the northeastern shore of Lough Leane, part of Killarney National Park, and is home to St Mary's Cathedral, Ross Castle, Muckross House and Abbey, the Lakes of Killarney, MacGillycuddy's Reeks, Purple Mountain, Mangerton Mountain, Paps Mountain, the Gap of Dunloe and Torc Waterfall. Its natural heritage, history and location on the Ring of Kerry make Killarney a popular tourist destination.",
+    "sv": "Killarney (iriska: Cill Airne) är en stad i grevskapet Kerry i södra Irland. Staden ligger i en djup dal vid Macgillycuddybergen bredvid Killarneysjöarna, en del av Killarney nationalpark. Staden är känd för sin historia och framför allt för den stora katedralen som finns där."
+   },
+   "website": "https://killarney.ie/",
+   "population": 14412,
+   "wikivoyage": {
+    "en": "Killarney",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q1573866",
+     "type": "Q46169",
+     "label": {
+      "en": "Killarney National Park",
+      "sv": "Killarney National Park"
+     },
+     "lat": 52.02099,
+     "lon": -9.50664,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Killarney_National_Park",
+      "sv": "https://sv.wikipedia.org/wiki/Killarney_National_Park"
+     }
+    },
+    {
+     "qid": "Q1855987",
+     "type": "Q23413",
+     "label": {
+      "en": "Ross Castle",
+      "sv": "Ross Castle"
+     },
+     "lat": 52.041,
+     "lon": -9.531,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Ross_Castle",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q1764399",
+     "type": "Q8502",
+     "label": {
+      "en": "Mangerton Mountain",
+      "sv": "Mangerton Mountain"
+     },
+     "lat": 51.970308333333,
+     "lon": -9.4843944444444,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Mangerton_Mountain",
+      "sv": "https://sv.wikipedia.org/wiki/Mangerton_Mountain"
+     }
+    },
+    {
+     "qid": "Q1748792",
+     "type": "Q34038",
+     "label": {
+      "en": "Torc Waterfall",
+      "sv": "Torc Waterfall"
+     },
+     "lat": 52,
+     "lon": -9.506,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Torc_Waterfall",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "reims": {
+   "qid": "Q41876",
+   "lat": 49.2628,
+   "lon": 4.0347,
+   "image": "Subé_Fountain,_Reims,_France.jpg",
+   "enTitle": "Reims",
+   "svTitle": "Reims",
+   "summary": {
+    "en": "Reims ( REEMZ; French: [ʁɛ̃s] ; also spelled Rheims in English) is the most populous city in the French department of Marne, and the 12th most populous city in France. The city lies 129 km (80 mi) northeast of Paris on the Vesle river, a tributary of the Aisne.\nFounded by the Gauls, Reims became a major city in the Roman Empire.",
+    "sv": "Reims (Franska:  [ʁɛ̃s]) är en stad och kommun i nordöstra Frankrike, 160 kilometer från Paris. Reims var den största staden i regionen Champagne-Ardenne, som sedan 2016 ingår i den då nyskapade regionen Grand Est. År 2023 hade Reims 177 674 invånare."
+   },
+   "website": "https://www.reims.fr/",
+   "population": 177674,
+   "wikivoyage": {
+    "en": "Reims",
+    "sv": null
+   },
+   "attractions": []
+  },
+  "bremen": {
+   "qid": "Q24879",
+   "lat": 53.07583333,
+   "lon": 8.80722222,
+   "image": "Bremen_Rathaus,_Roland_und_Dom-blaue-Stunde-2024-msu-8259-.jpg",
+   "enTitle": "Bremen",
+   "svTitle": "Bremen",
+   "summary": {
+    "en": "Bremen (German: [ˈbʁeːmən] ), officially the City Municipality of Bremen, is the capital and most populous city of the German state of the Free Hanseatic City of Bremen (Freie Hansestadt Bremen), a two-city-state consisting of the city of Bremen itself, and Bremerhaven. An important port city with about 586,000 inhabitants, this Hanseatic city is the 11th-largest city of Germany and the second-largest city in Northern Germany after Hamburg.\nBremen is the largest city on the River Weser, the longest river flowing entirely in Germany, lying some 60 km (37 mi) upstream from its mouth into the North Sea at Bremerhaven, and is completely surrounded by the state of Lower Saxony.",
+    "sv": "Bremen är en stad i norra Tyskland belägen i förbundslandet Bremen. Staden är mer än 1 200 år gammal, och en av de främsta hansestäderna i historien. Den är belägen nära floden Wesers utlopp, cirka 12 mil sydväst om Hamburg och hade cirka 544 000 invånare 2011."
+   },
+   "website": "https://www.bremen.de/",
+   "population": 588413,
+   "wikivoyage": {
+    "en": "Bremen",
+    "sv": "Bremen"
+   },
+   "attractions": [
+    {
+     "qid": "Q693591",
+     "type": "Q207694",
+     "label": {
+      "en": "Kunsthalle Bremen",
+      "sv": "Kunsthalle Bremen"
+     },
+     "lat": 53.072778,
+     "lon": 8.813611,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Kunsthalle_Bremen",
+      "sv": "https://sv.wikipedia.org/wiki/Kunsthalle_Bremen"
+     }
+    }
+   ]
+  },
+  "aachen": {
+   "qid": "Q1017",
+   "lat": 50.77555556,
+   "lon": 6.08361111,
+   "image": "Blick_auf_das_Rathaus_und_den_Dom_Aachens_aufgenommen_von_St_Jakob.jpg",
+   "enTitle": "Aachen",
+   "svTitle": "Aachen",
+   "summary": {
+    "en": "Aachen is the 13th-largest city in North Rhine-Westphalia and the 27th-largest city of Germany, with around 264,000 inhabitants. It is the western-most major city in Germany, lying approximately 61 km (38 mi) west of Cologne and Bonn, directly bordering Belgium in the southwest, and the Netherlands in the northwest. The city lies in the Meuse–Rhine Euroregion and is the seat of the district of Aachen (Städteregion Aachen).",
+    "sv": "Aachen (franska Aix-la-Chapelle, nederländska Aken, på den lokala dialekten Öcher Platt Oche) är en stad i det tyska förbundslandet Nordrhein-Westfalen med cirka 260 000 invånare. Katedralen i Aachen utmärktes 1978 till första tyska kulturminnesmärke, och upptogs som andra kulturminnesmärke i Unescos världsarvslista.\nAachen är den västligaste tyska storstaden, och är känd för sin långa historia, sitt arkitektoniska och kulturella arv samt viktiga händelser som till exempel den årliga utdelningen av priset Karlspreis."
+   },
+   "website": "https://www.aachen.de/",
+   "population": 263703,
+   "wikivoyage": {
+    "en": "Aachen",
+    "sv": "Aachen"
+   },
+   "attractions": [
+    {
+     "qid": "Q5908",
+     "type": "Q16970",
+     "label": {
+      "en": "Aachen Cathedral",
+      "sv": "Aachens domkyrka"
+     },
+     "lat": 50.77475,
+     "lon": 6.0839222222222,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Aachen_Cathedral",
+      "sv": "https://sv.wikipedia.org/wiki/Aachens_domkyrka"
+     }
+    },
+    {
+     "qid": "Q300739",
+     "type": "Q16560",
+     "label": {
+      "en": "Palace of Aachen",
+      "sv": "Palace of Aachen"
+     },
+     "lat": 50.775556,
+     "lon": 6.083889,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Palace_of_Aachen",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "passau": {
+   "qid": "Q4190",
+   "lat": 48.57444444,
+   "lon": 13.46472222,
+   "image": "PassauCollection2025.jpg",
+   "enTitle": "Passau",
+   "svTitle": "Passau",
+   "summary": {
+    "en": "Passau is a city in Lower Bavaria, Germany. It is also known as the Dreiflüssestadt (lit. 'City of Three Rivers'), as the river Danube is joined by the Inn from the south and the Ilz from the north.\nPassau's population is about 50,000, of whom about 12,000 are students at the University of Passau, renowned in Germany for its institutes of economics, law, theology, computer science and cultural studies.",
+    "sv": "Passau är en kreisfri stad i Niederbayern i östra Bayern i Tyskland, och är även känd som Dreiflüssestadt, treflodsstaden. Folkmängden uppgår till cirka 54 000 invånare.\nGenom Passau flyter Bayerns huvudflod Donau med högerbifloden Inn, som kommer från Österrike och Schweiz, och vänsterbifloden Ilz, som kommer från skogslandet i närheten av gränsen mot Tjeckien."
+   },
+   "website": "https://www.passau.de/",
+   "population": 53523,
+   "wikivoyage": {
+    "en": "Passau",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q267182",
+     "type": "Q2977",
+     "label": {
+      "en": "St. Stephan's Cathedral, Passau",
+      "sv": "St. Stephan's Cathedral, Passau"
+     },
+     "lat": 48.5741795073507,
+     "lon": 13.4654998317116,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/St._Stephen's_Cathedral%2C_Passau",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "modena": {
+   "qid": "Q279",
+   "lat": 44.64694444,
+   "lon": 10.92555556,
+   "image": "Modena_Motor_Valley_Fest.jpg",
+   "enTitle": "Modena",
+   "svTitle": "Modena",
+   "summary": {
+    "en": "Modena (UK: , US: ; Italian: [ˈmɔːdena] ; Modenese: Mòdna [ˈmɔdnɐ]; Etruscan: Mutna; Latin: Mutina) is a city and comune (municipality) on the south side of the Po Valley, in the Province of Modena, in the region of Emilia-Romagna in northern Italy. With a population of 184,361 as of 2026, it is the 20th-largest city in Italy.\nA town, and seat of an archbishop, it is known for its car industry since the factories of the famous Italian upper-class sports car makers Ferrari, De Tomaso, Lamborghini, Pagani and Maserati are, or were, located there and all, except Lamborghini, (having their factory in Sant'Agata Bolognese), have headquarters in the city or nearby.",
+    "sv": "Modena är en stad och kommun i provinsen Modena i regionen Emilia-Romagna i norra Italien, på södra delen av Poslätten.  Kommunen hade 186 307 invånare (2018).\nModenas universitet grundades 1175."
+   },
+   "website": "https://www.comune.modena.it/",
+   "population": 184553,
+   "wikivoyage": {
+    "en": "Modena",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q753721",
+     "type": "Q2977",
+     "label": {
+      "en": "Modena Cathedral",
+      "sv": "Modenas katedral"
+     },
+     "lat": 44.64623,
+     "lon": 10.92572,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Modena_Cathedral",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q774128",
+     "type": "Q207694",
+     "label": {
+      "en": "Galleria Estense",
+      "sv": "Galleria Estense"
+     },
+     "lat": 44.64825,
+     "lon": 10.92066,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Galleria_Estense",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "ferrara": {
+   "qid": "Q13362",
+   "lat": 44.8392,
+   "lon": 11.6175,
+   "image": "Castello_dall'alto.jpg",
+   "enTitle": "Ferrara",
+   "svTitle": "Ferrara",
+   "summary": {
+    "en": "Ferrara (; Italian: [ferˈraːra] ; Emilian: Fràra [ˈfraːra]) is a city and comune (municipality) in the region of Emilia-Romagna in northern Italy, capital of the province of Ferrara. As of 2026, with a population of 129,048, it is the 29th-largest city in Italy.\nIt is situated 44 kilometres (27 miles) northeast of Bologna, on the Po di Volano, a branch channel of the main stream of the Po River, located 5 km (3 miles) north.",
+    "sv": "Ferrara är en stad, kommun och huvudort i provinsen Ferrara i regionen Emilia-Romagna i norra Italien. Kommunen hade 132 052 invånare (2018). Ferrara är ärkebiskopssäte."
+   },
+   "website": "http://comune.fe.it/",
+   "population": 128754,
+   "wikivoyage": {
+    "en": "Ferrara",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q671933",
+     "type": "Q2977",
+     "label": {
+      "en": "Ferrara Cathedral",
+      "sv": "Ferrara Cathedral"
+     },
+     "lat": 44.835765,
+     "lon": 11.619739,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Ferrara_Cathedral",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q1048836",
+     "type": "Q23413",
+     "label": {
+      "en": "Castello Estense",
+      "sv": "Castello Estense"
+     },
+     "lat": 44.837628,
+     "lon": 11.619426,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Castello_Estense",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q1276962",
+     "type": "Q33506",
+     "label": {
+      "en": "Palazzo Schifanoia",
+      "sv": "Palazzo Schifanoia"
+     },
+     "lat": 44.830474,
+     "lon": 11.628959,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Palazzo_Schifanoia",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "arezzo": {
+   "qid": "Q13378",
+   "lat": 43.46333333,
+   "lon": 11.87833333,
+   "image": "Piazza_Grande,_Arezzo.JPG",
+   "enTitle": "Arezzo",
+   "svTitle": "Arezzo",
+   "summary": {
+    "en": "Arezzo (UK:  ə-RET-soh, arr-ET-soh, US:  ar-ET-soh; Italian: [aˈrettso]) is a city and comune (municipality) and the capital of the province of the same name in the region of Tuscany in Italy. Arezzo is about 80 kilometres (50 miles) southeast of Florence at an elevation of 296 metres (971 ft) above sea level. With a population of 96,506 as of 2026, it is the 4th-largest city in Tuscany and the 48th-largest in Italy.",
+    "sv": "Arezzo (latin: Arretium) är en stad i regionen Toscana i Italien."
+   },
+   "website": "http://www.comune.arezzo.it/",
+   "population": 96471,
+   "wikivoyage": {
+    "en": "Arezzo",
+    "sv": null
+   },
+   "attractions": []
+  },
+  "syracuse": {
+   "qid": "Q13670",
+   "lat": 37.06916667,
+   "lon": 15.2875,
+   "image": "Ortigia_(SR).jpg",
+   "enTitle": "Syracuse, Sicily",
+   "svTitle": "Syrakusa",
+   "summary": {
+    "en": "Syracuse ( SY-rə-kewss, -⁠kewz; Italian: Siracusa [siraˈkuːza] ; Sicilian: Saragusa [saɾaˈuːsa]) is a city and comune (municipality) located in the autonomous island region of Sicily in Southern Italy, and the capital of the free municipal consortium of the same name. As of 2026, with a population of 115,515, it is the 4th-largest city in Sicily, following Palermo, Catania, and Messina.\nSituated on the southeastern coast of the island, Syracuse boasts a millennia-long history: counted among the largest metropolises of the classical age, it rivaled Athens in power and splendor, and Athens unsuccessfully attempted to subjugate it.",
+    "sv": "Syrakusa (italienska Siracusa) är en hamnstad på Siciliens östkust. Staden är huvudort i kommunala konsortiet Siracusa, innan 2015 provinsen Siracusa, och hade 121 605 invånare (2017). Syrakusa listades på Unescos världsarvslista 2005 tillsammans med Pantalicas klipplatåer."
+   },
+   "website": "https://www.comune.siracusa.it",
+   "population": 115358,
+   "wikivoyage": {
+    "en": "Syracuse (Italy)",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q1233234",
+     "type": "Q676050",
+     "label": {
+      "en": "Ortygia",
+      "sv": "Ortygia"
+     },
+     "lat": 37.061,
+     "lon": 15.2945,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Ortygia",
+      "sv": "https://sv.wikipedia.org/wiki/Ortygia"
+     }
+    },
+    {
+     "qid": "Q1736222",
+     "type": "Q16970",
+     "label": {
+      "en": "Cathedral of Syracuse",
+      "sv": "Cathedral of Syracuse"
+     },
+     "lat": 37.05963427205912,
+     "lon": 15.293221076427319,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Cathedral_of_Syracuse",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q1058967",
+     "type": "Q839954",
+     "label": {
+      "en": "Greek Theatre of Syracuse",
+      "sv": "Greek Theatre of Syracuse"
+     },
+     "lat": 37.07611,
+     "lon": 15.275,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Greek_Theatre_of_Syracuse",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q1091447",
+     "type": "Q839954",
+     "label": {
+      "en": "Roman amphitheatre of Syracuse",
+      "sv": "Roman amphitheatre of Syracuse"
+     },
+     "lat": 37.074152777778,
+     "lon": 15.27895,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Roman_amphitheatre_of_Syracuse",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "cefalu": {
+   "qid": "Q235163",
+   "lat": 38.035,
+   "lon": 14.02111111,
+   "image": "Cefalu_View_0832.jpg",
+   "enTitle": "Cefalù",
+   "svTitle": "Cefalù",
+   "summary": {
+    "en": "Cefalù (Italian: [tʃefaˈlu]; Sicilian: Cifalù), classically known as Cephaloedium (Ancient Greek: Κεφαλοίδιον, romanized: Kephaloídion), is a city and comune in the Italian Metropolitan City of Palermo, located on the Tyrrhenian coast of Sicily about 70 km (43 mi) east of the provincial capital and 185 km (115 mi) west of Messina. The town, with its population of just under 14,000, is one of the major tourist attractions in the region. Despite its size, every year it attracts millions of tourists from all parts of Sicily, and also from all over Italy and Europe.",
+    "sv": "Cefalù (på sicilianska Cifalù, grekiska Κεφαλοίδιον, latin Cephaloedium) är en stad och kommun på Siciliens nordkust. Staden tillhör storstadsregionen Palermo, innan 2015 i provinsen Palermo, och ligger cirka 75 kilometer från staden Palermo. Staden hade 14 928 invånare (2017) och är med sin långa sandstrand ett populärt turistmål för skandinaver såväl som fransmän och italienare."
+   },
+   "website": "http://www.comune.cefalu.pa.it",
+   "population": 13775,
+   "wikivoyage": {
+    "en": "Cefalù",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q1354756",
+     "type": "Q2977",
+     "label": {
+      "en": "Cefalù Cathedral",
+      "sv": "Cefalù Cathedral"
+     },
+     "lat": 38.03984,
+     "lon": 14.02341,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Cefal%C3%B9_Cathedral",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "varenna": {
+   "qid": "Q42776",
+   "lat": 46.0108,
+   "lon": 9.2838,
+   "image": "Varenna_20260811.jpg",
+   "enTitle": "Varenna",
+   "svTitle": "Varenna",
+   "summary": {
+    "en": "Varenna (Comasco, Lecchese: Varena) is a comune (municipality) on Lake Como in the Province of Lecco in the Italian region of Lombardy, located about 60 kilometres (37 mi) north of Milan and about 20 kilometres (12 mi) northwest of Lecco.\n\nVarenna was founded by local fishermen in AD 769 and was later allied with the commune of Milan. In 1126 it was destroyed by the rival commune of Como, and later received the refugees from the Isola Comacina, who had met the same fate (1169).",
+    "sv": "Varenna är en italiensk kommun i provinsen Lecco i Lombardiet. Kommunen är belägen invid Comosjön, inte långt från gränsen till Schweiz.\nKommunen hade 729 invånare år 2018 och gränsar till kommunerna Esino Lario, Lierna, Oliveto Lario, Perledo."
+   },
+   "website": "http://www.comune.varenna.lc.it",
+   "population": 640,
+   "wikivoyage": {
+    "en": "Varenna",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q1759446",
+     "type": "Q2087181",
+     "label": {
+      "en": "Villa Balbianello",
+      "sv": "Villa Balbianello"
+     },
+     "lat": 45.970142,
+     "lon": 9.196551,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Villa_del_Balbianello",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q533156",
+     "type": "Q207694",
+     "label": {
+      "en": "Villa Carlotta",
+      "sv": "Villa Carlotta"
+     },
+     "lat": 45.9864,
+     "lon": 9.2308388888889,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Villa_Carlotta",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "alicante": {
+   "qid": "Q11959",
+   "lat": 38.34527778,
+   "lon": -0.48305556,
+   "image": "Alicante,_Spain.jpg",
+   "enTitle": "Alicante",
+   "svTitle": "Alicante",
+   "summary": {
+    "en": "Alicante, in Spanish, or Alacant, in Valencian (officially: Alacant / Alicante), is a city and municipality in the Valencian Community, Spain. It is the capital of the province of Alicante and a historical Mediterranean port. With a population of 371,896 as of 2026, it is the 2nd-largest city in the Valencian Community (after Valencia) and the 10th-largest in Spain.",
+    "sv": "Alicante (spanska: [aliˈkante], valencianska:  Alacant ) är en ort och kommun i regionen Valencia i Spanien. Centrala Alicante har cirka 330 000 invånare. Alicante bildar tillsammans med Elche och fyra andra kommuner ett storstadsområde med cirka 700 000 invånare."
+   },
+   "website": "https://www.alicante.es/",
+   "population": 366221,
+   "wikivoyage": {
+    "en": "Alicante",
+    "sv": "Alicante"
+   },
+   "attractions": [
+    {
+     "qid": "Q429562",
+     "type": "Q23413",
+     "label": {
+      "en": "Santa Bárbara Castle",
+      "sv": "Castillo de Santa Bárbara"
+     },
+     "lat": 38.349,
+     "lon": -0.478,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Santa_B%C3%A0rbara_Castle",
+      "sv": "https://sv.wikipedia.org/wiki/Castillo_de_Santa_B%C3%A1rbara"
+     }
+    }
+   ]
+  },
+  "cuenca": {
+   "qid": "Q15098",
+   "lat": 40.07166667,
+   "lon": -2.13444444,
+   "image": "Casas_Colgadas_de_Cuenca_(cropped).jpg",
+   "enTitle": "Cuenca, Spain",
+   "svTitle": "Cuenca, Spanien",
+   "summary": {
+    "en": "Cuenca (Spanish: [ˈkweŋka] ) is a city and municipality of Spain located in the autonomous community of Castilla–La Mancha and the capital of the province of Cuenca.\nThe primitive urban core developed on a narrow escarpment caged between the Júcar and the Huécar rivers, on the western fringes of the Iberian System mountains. It was probably founded towards the 10th century AD, becoming a stronghold of the Arabised Berber lineage of the Banū Zennum, featuring a fortress, Qal'at Kūnka, which was conquered for the Kingdom of Castile in 1177.",
+    "sv": "Cuenca (spanska: [ˈkweŋka]) är en stad och kommun i den autonoma regionen Kastilien-La Mancha i centrala Spanien. Staden ligger vid floderna Júcar och Huécars sammanflöde, cirka 139 kilometer sydost om Madrid. Cuenca är huvudort i provinsen med samma namn."
+   },
+   "website": "https://www.cuenca.es/",
+   "population": 53781,
+   "wikivoyage": {
+    "en": "Cuenca (Spain)",
+    "sv": null
+   },
+   "attractions": []
+  },
+  "guimaraes": {
+   "qid": "Q170903",
+   "lat": 41.445,
+   "lon": -8.2908,
+   "image": "Guimaraes-Portugal.jpg",
+   "enTitle": "Guimarães",
+   "svTitle": "Guimarães",
+   "summary": {
+    "en": "Guimarães is a city and municipality located in northern Portugal.\nIts historic town centre has been listed as a UNESCO World Heritage Site since 2001, in recognition for being an \"exceptionally well-preserved and authentic example of the evolution of a medieval settlement into a modern town\" in Europe. The Nicolinas are the city's main festivities.",
+    "sv": "Guimarães (portugisiska: [ɡimɐˈɾɐ̃jʃ] ) är en stad och kommun i norra Portugal, 42 km nordost om Porto.\nGuimarães är känd som \"Portugals vagga\", platsen där första kungen föddes och där landets huvudstad låg på 1100-talet.\nStaden har 118 362 invånare (2021), och är huvudorten i kommunen Guimarães, vilken ingår i distriktet Braga, och är också en del av Nuts 2-regionen Norra Portugal (Região do Norte)."
+   },
+   "website": "https://www.cm-guimaraes.pt/",
+   "population": 165554,
+   "wikivoyage": {
+    "en": "Guimarães",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q2658498",
+     "type": "Q23413",
+     "label": {
+      "en": "Castle of Guimarães",
+      "sv": "Castle of Guimarães"
+     },
+     "lat": 41.447834,
+     "lon": -8.290299,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Castle_of_Guimar%C3%A3es",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "cascais": {
+   "qid": "Q273059",
+   "lat": 38.7,
+   "lon": -9.41666667,
+   "image": "Cascais_-_Santa_Marta_(53854018150).jpg",
+   "enTitle": "Cascais",
+   "svTitle": "Cascais",
+   "summary": {
+    "en": "Cascais (European Portuguese pronunciation: [kɐʃˈkajʃ] ) is a town and municipality in the Lisbon District of Portugal, located on the Estoril Coast. The municipality has a total of 214,158 inhabitants in an area of 97.40 km2. Cascais is an important tourist destination.",
+    "sv": "Cascais (portugisiska: [kɐʃˈkajʃ] ) är en stad och kommun i sydvästra Portugal i Distrito de Lisboa.  Den är belägen på den populära Costa do Estoril (\"Estorilkusten\")  väster om Lissabon vid Atlanten.                                                                                                                                                                                                                                                                                                                                                  \n\nStaden har 8 330 invånare (2011) och är en gammal fiskarby som blev en känd badort på 1870-talet."
+   },
+   "website": "https://www.cascais.pt/",
+   "population": 242619,
+   "wikivoyage": {
+    "en": "Cascais",
+    "sv": null
+   },
+   "attractions": []
+  },
+  "thun": {
+   "qid": "Q68978",
+   "lat": 46.76666667,
+   "lon": 7.63333333,
+   "image": "1_thun_castle_view_2012.jpg",
+   "enTitle": "Thun",
+   "svTitle": "Thun",
+   "summary": {
+    "en": "Thun (German pronunciation: [tuːn] ; French: Thoune [tun]) is a town and a municipality in the administrative district of Thun in the canton of Bern in Switzerland. It is located where the Aare flows out of Lake Thun (Thunersee), 30 kilometres (19 miles) southeast of Bern.\nAs of December 2018, the municipality has about 45,000 inhabitants and around 80,000 live in the agglomeration.",
+    "sv": "Thun (franska: Thoune) är en stad och kommun i distriktet Thun i kantonen Bern i Schweiz. Kommunen har 44 125 invånare (2024).\nStaden är belägen vid utflödet av floden Aare från Thunsjön."
+   },
+   "website": "http://www.thun.ch",
+   "population": 43905,
+   "wikivoyage": {
+    "en": "Thun",
+    "sv": null
+   },
+   "attractions": []
+  },
+  "linz": {
+   "qid": "Q41329",
+   "lat": 48.30583333,
+   "lon": 14.28638889,
+   "image": "Linz_Blick_von_Freinbergstrasse_32-2_(cropped).jpg",
+   "enTitle": "Linz",
+   "svTitle": "Linz",
+   "summary": {
+    "en": "Linz ( LIHNTS; Austrian German: [lɪnts] ; Czech: Linec [ˈlɪnɛt͡s]) is the capital of Upper Austria and third-largest city in Austria. Located on the river Danube, the city is in the far north of Austria, 30 km (19 mi) south of the border with Czechia. As of 1 January 2024, the city has a population of 214,064.",
+    "sv": "Linz är huvudstad i det österrikiska förbundslandet Oberösterreich och ligger vid floden Donau. Med sina cirka 210 000 invånare är Linz efter Wien och Graz den tredje största staden i Österrike. Den urbana agglomerationen (‘tätorten’), som inkluderar främst de med Linz sammanvuxna förstäderna Leonding och Traun, har omkring 275 000 invånare."
+   },
+   "website": "https://www.linz.at/",
+   "population": 211944,
+   "wikivoyage": {
+    "en": "Linz",
+    "sv": "Linz"
+   },
+   "attractions": [
+    {
+     "qid": "Q257481",
+     "type": "Q2977",
+     "label": {
+      "en": "New Cathedral, Linz",
+      "sv": "New Cathedral, Linz"
+     },
+     "lat": 48.30023,
+     "lon": 14.28604,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/New_Cathedral%2C_Linz",
+      "sv": null
+     }
+    },
+    {
+     "qid": "Q475667",
+     "type": "Q207694",
+     "label": {
+      "en": "Führermuseum",
+      "sv": "Führermuseum"
+     },
+     "lat": 48.2901,
+     "lon": 14.292,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/F%C3%BChrermuseum",
+      "sv": "https://sv.wikipedia.org/wiki/F%C3%BChrermuseum"
+     }
+    },
+    {
+     "qid": "Q437807",
+     "type": "Q2977",
+     "label": {
+      "en": "Old Cathedral, Linz",
+      "sv": "Old Cathedral, Linz"
+     },
+     "lat": 48.305,
+     "lon": 14.2879,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Old_Cathedral%2C_Linz",
+      "sv": null
+     }
+    }
+   ]
+  },
+  "bodo": {
+   "qid": "Q221119",
+   "lat": 67.2827,
+   "lon": 14.3751,
+   "image": "Bodø_Town_Hall,_South_view_20150608_1.jpg",
+   "enTitle": "Bodø Municipality",
+   "svTitle": "Bodø kommun",
+   "summary": {
+    "en": "Bodø (Lule Sami: Bådåddjo, Swedish: Bodö) is a municipality in Nordland county, Norway. It is part of the traditional region of Salten. The administrative centre of the municipality is the town of Bodø (which is also the capital of Nordland county).",
+    "sv": "Bodø kommun (norska: Bodø kommune) är en kommun i Nordland fylke i norra Norge. Kommunen ligger norr om polcirkeln och har midnattssol från 4 juni till 8 juli. Centralort är staden Bodø."
+   },
+   "website": "https://bodo.kommune.no/",
+   "population": 53638,
+   "wikivoyage": {
+    "en": "Bodø",
+    "sv": null
+   },
+   "attractions": []
+  },
+  "malbork": {
+   "qid": "Q146820",
+   "lat": 54.03333333,
+   "lon": 19.03333333,
+   "image": "Castillo_de_Malbork,_Polonia,_2013-05-19,_DD_05.jpg",
+   "enTitle": "Malbork",
+   "svTitle": "Malbork",
+   "summary": {
+    "en": "Malbork ([ˈmalbɔrk] ; German: Marienburg [maˈʁiːənbʊʁk] ) is a town in the Pomeranian Voivodeship, in northern Poland. It is the seat of Malbork County and has a population of 36,709 people as of 2024. The town is located on the Nogat river, in the region of Powiśle.",
+    "sv": "Malbork (tyska och äldre svenska Marienburg) är en stad i norra Polen i regionen Żuławy. Staden hade 38 101 invånare år 2020 och är residensstad i Powiat Malborski. Staden är belägen i Pommerns vojvodskap sedan 1999, tidigare i Elblągs vojvodskap (1975–1998)."
+   },
+   "website": null,
+   "population": 37635,
+   "wikivoyage": {
+    "en": "Malbork",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q71279",
+     "type": "Q23413",
+     "label": {
+      "en": "Malbork Castle",
+      "sv": "Ordensborgen Malbork"
+     },
+     "lat": 54.039722222222,
+     "lon": 19.027777777778,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Malbork_Castle",
+      "sv": "https://sv.wikipedia.org/wiki/Ordensborgen_Malbork"
+     }
+    }
+   ]
+  },
+  "poprad": {
+   "qid": "Q26393",
+   "lat": 49.05944444,
+   "lon": 20.2975,
+   "image": "Poprad_centrum_01.JPG",
+   "enTitle": "Poprad",
+   "svTitle": "Poprad",
+   "summary": {
+    "en": "Poprad (Slovak: [ˈpɔprat] ; Hungarian: Poprád; German: Deutschendorf) is a city in northern Slovakia at the foot of the High Tatra Mountains, famous for its picturesque historic centre and as a holiday resort. The largest town of the Spiš region and the largest of all towns in the vicinity of the High Tatra Mountains in both Slovakia and Poland, Poprad is the tenth largest city in Slovakia, with a population of approximately 50,000.\nThe Poprad-Tatry Airport is an international airport located just outside the city.",
+    "sv": "Poprad (ty. Deutschendorf) är en stad i norra Slovakien. Poprad har järnväg- och nästan fullständig motorvägförbindelse med Slovakiens huvudstad Bratislava och landets näst största stad Košice."
+   },
+   "website": "https://www.poprad.sk/",
+   "population": 48034,
+   "wikivoyage": {
+    "en": "Poprad",
+    "sv": null
+   },
+   "attractions": []
+  },
+  "sinaia": {
+   "qid": "Q213296",
+   "lat": 45.35,
+   "lon": 25.55138889,
+   "image": "Camil_Iamandescu-Castelul_Peles.jpg",
+   "enTitle": "Sinaia",
+   "svTitle": "Sinaia",
+   "summary": {
+    "en": "Sinaia (Romanian pronunciation: [siˈnaja]) is a town and a mountain resort in Prahova County, Romania. It is situated in the historical region of Muntenia. The town was named after the Sinaia Monastery of 1695, around which it was built.",
+    "sv": "Sinaia är en stad (rumänska: oraș) i den nordvästra delen av länet Prahova i det historiska landskapet Muntenien, den östliga delen av landskapet Valakiet i södra Rumänien. Staden ligger cirka 60 kilometer nordväst om länets centralort Ploiești och cirka 50 kilometer söder om staden Brașov."
+   },
+   "website": "https://www.primaria-sinaia.ro",
+   "population": 9071,
+   "wikivoyage": {
+    "en": "Sinaia",
+    "sv": null
+   },
+   "attractions": [
+    {
+     "qid": "Q917702",
+     "type": "Q16560",
+     "label": {
+      "en": "Peleș Castle",
+      "sv": "Peleș Castle"
+     },
+     "lat": 45.359722222222,
+     "lon": 25.542777777778,
+     "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Pele%C8%99_Castle",
+      "sv": null
+     }
+    }
+   ]
   }
  }
 }

@@ -22,12 +22,13 @@ const TAGS: Tag[] = ["mountains", "coast", "nature", "scenic", "city", "culture"
 
 /** Explore every destination on a calm map. Saved places and places in your trip are highlighted. */
 /** Re-created when the theme changes, so the cartography always matches. */
-export function DiscoverMap(props: { tall?: boolean; showTrip?: boolean } = {}) {
+export function DiscoverMap(props: { tall?: boolean; showTrip?: boolean; ids?: string[]; className?: string } = {}) {
   const theme = useTheme();
   return <DiscoverMapInner key={theme} {...props} />;
 }
 
-function DiscoverMapInner({ tall = false, showTrip = false }: { tall?: boolean; showTrip?: boolean } = {}) {
+/** `ids` limits the map to a filtered set (the Discover explorer) and frames it; the map's own tag chips are then hidden. */
+function DiscoverMapInner({ tall = false, showTrip = false, ids, className }: { tall?: boolean; showTrip?: boolean; ids?: string[]; className?: string } = {}) {
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const { t, locale } = useI18n();
   const el = useRef<HTMLDivElement>(null);
@@ -44,14 +45,14 @@ function DiscoverMapInner({ tall = false, showTrip = false }: { tall?: boolean; 
     () => ({
       type: "FeatureCollection" as const,
       features: destinations
-        .filter((d) => !tag || d.tags.includes(tag))
+        .filter((d) => (ids ? ids.includes(d.id) : !tag || d.tags.includes(tag)))
         .map((d) => ({
           type: "Feature" as const,
           properties: { id: d.id, name: d.name[locale], state: inTrip.has(d.id) ? "trip" : saved.includes(d.id) ? "saved" : "none" },
           geometry: { type: "Point" as const, coordinates: [d.lon, d.lat] },
         })),
     }),
-    [tag, locale, inTrip, saved],
+    [tag, locale, inTrip, saved, ids],
   );
 
   useEffect(() => {
@@ -110,6 +111,26 @@ function DiscoverMapInner({ tall = false, showTrip = false }: { tall?: boolean; 
     if (ready) (mapRef.current?.getSource("places") as GeoJSONSource | undefined)?.setData(data);
   }, [ready, data]);
 
+  // A filtered set is framed so the matching places fill the map; the whole of Europe when nothing is left out.
+  const idsKey = ids?.join(",") ?? "";
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !ids) return;
+    const pts = ids.map((id) => destinationById[id]).filter(Boolean);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!pts.length || pts.length === destinations.length) {
+      map.easeTo({ center: [12, 50], zoom: 3.6, duration: reduce ? 0 : 700 });
+      return;
+    }
+    import("maplibre-gl").then((maplibre) => {
+      const b = new maplibre.LngLatBounds();
+      pts.forEach((p) => b.extend([p.lon, p.lat]));
+      map.fitBounds(b, { padding: 70, maxZoom: 7, duration: reduce ? 0 : 700 });
+    });
+    setSel((s) => (s && ids.includes(s) ? s : null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, idsKey]);
+
   const tripLegs = useMemo(() => {
     if (!showTrip || !trip || !trip.stops.length) return [];
     return evaluate([trip.originId, ...trip.stops.map((x) => x.destinationId)]).legs;
@@ -125,14 +146,14 @@ function DiscoverMapInner({ tall = false, showTrip = false }: { tall?: boolean; 
   const d = sel ? destinationById[sel] : null;
   return (
     <div className="relative">
-      <div className="flex flex-wrap gap-1.5">
+      {!ids && <div className="flex flex-wrap gap-1.5">
         {[null, ...TAGS].map((tg) => (
           <button key={tg ?? "all"} onClick={() => setTag(tg)} aria-pressed={tag === tg} className={cn("rounded-full px-3 py-1.5 text-sm transition-colors", tag === tg ? "bg-forest text-ivory" : "text-ink hover:bg-paper hover:text-night")}>
             {tg ? t.tags[tg] : t.app.picker.all}
           </button>
         ))}
-      </div>
-      <div className={cn("relative mt-4 overflow-hidden rounded-sm border border-line bg-[var(--map-land)]", tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]")}>
+      </div>}
+      <div className={cn("relative overflow-hidden rounded-md border border-line bg-[var(--map-land)]", !ids && "mt-4", className ?? (tall ? "h-[calc(100svh-14rem)] min-h-[460px]" : "h-[70svh] min-h-[420px]"))}>
         <div ref={el} className="h-full w-full" role="region" aria-label={t.discover.mapTitle} />
         {status !== "ready" && (
           <div className={cn("pointer-events-none absolute inset-0 grid place-items-center bg-[var(--map-land)]", status === "loading" && "animate-pulse")} aria-live="polite">
