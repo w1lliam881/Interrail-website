@@ -26,7 +26,7 @@ export default function JourneysPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-8 md:pt-14">
       <Kicker>{j.kicker}</Kicker>
-      <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-[1.02] text-night md:text-7xl">{j.title}</h1>
+      <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-[1.02] text-night md:text-7xl">{j.title(journeys.length)}</h1>
       <p className="mt-5 max-w-2xl text-lg text-ink">{j.lead}</p>
 
       <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label={j.filter}>

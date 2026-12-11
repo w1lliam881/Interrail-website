@@ -817,7 +817,7 @@ export const sv = {
   },
   journeys: {
     kicker: "Resor att låna",
-    title: "Sexton resor åt alla håll i Europa",
+    title: (n: number) => `${n} resor åt alla håll i Europa`,
     lead: "Kuraterade rutter från Atlantkusten till Svarta havet. Varje resa är kontrollerad mot vårt tågnät – sträckor utan känd tågförbindelse märks tydligt. Använd en som den är eller som start för din egen.",
     filter: "Filtrera efter stil", all: "Alla",
     styles: { coast: "Kust", culture: "Kultur", nature: "Natur", cities: "Storstäder", food: "Mat", slow: "Långsamt", adventure: "Äventyr", firstTime: "Första resan" },

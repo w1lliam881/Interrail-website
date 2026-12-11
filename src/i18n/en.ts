@@ -819,7 +819,7 @@ export const en: Dictionary = {
   },
   journeys: {
     kicker: "Journeys to borrow",
-    title: "Sixteen journeys in every direction",
+    title: (n: number) => `${n} journeys in every direction`,
     lead: "Curated routes from the Atlantic coast to the Black Sea. Each is checked against our rail network – sections without a known rail connection are clearly marked. Use one as it is or as the start of your own.",
     filter: "Filter by style", all: "All",
     styles: { coast: "Coast", culture: "Culture", nature: "Nature", cities: "Cities", food: "Food", slow: "Slow", adventure: "Adventure", firstTime: "First trip" },
