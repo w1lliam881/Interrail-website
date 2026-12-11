@@ -103,7 +103,8 @@ function Planner() {
   const [travelMode, setTravelMode] = useState<"pass" | "tickets">("pass");
   const [budget, setBudget] = useState(params.get("budget")?.replace(/\D/g, "") ?? "");
   const [level, setLevel] = useState<(typeof budgetLevels)[number]>("normal");
-  const [method, setMethod] = useState<"auto" | "manual">(preset ? "manual" : "auto");
+  const qMethod = params.get("method");
+  const [method, setMethod] = useState<"auto" | "manual">(qMethod === "manual" || qMethod === "auto" ? qMethod : preset ? "manual" : "auto");
   const [picks, setPicks] = useState<string[]>([]);
   const [selected, setSelected] = useState(0);
   const [picked, setPicked] = useState<string[]>(preset && destinationById[preset] ? [preset] : []);

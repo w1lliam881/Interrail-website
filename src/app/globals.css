@@ -145,8 +145,6 @@ select option, select optgroup { background: var(--color-surface); color: var(--
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
-@keyframes slide-progress { from { width: 0; } to { width: 100%; } }
 .otr-stop em { display: flex; flex-direction: column; line-height: 1.15; padding: 4px 7px; box-shadow: 0 1px 4px rgb(20 32 26 / 0.15); }
 .otr-stop em b { font: 600 12px/1.15 var(--font-plex), sans-serif; }
 .otr-stop em small { font: 400 10px/1.2 var(--font-plexmono), monospace; color: var(--color-muted); }
