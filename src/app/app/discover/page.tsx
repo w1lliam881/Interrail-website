@@ -96,7 +96,7 @@ export default function DiscoverPage() {
       </section>
 
       {/* Section navigation – sticks under the site header */}
-      <nav aria-label={sub.label} className="sticky top-16 z-20 overflow-hidden md:top-[100px] border-b border-line bg-paper/90 backdrop-blur">
+      <nav aria-label={sub.label} className="sticky top-16 z-20 overflow-hidden border-b border-line bg-paper/90 backdrop-blur">
         <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] sm:px-8">
           {subLinks.map(([id, label], i) => (
             <li key={id} className="shrink-0">

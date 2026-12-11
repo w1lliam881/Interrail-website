@@ -36,14 +36,14 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc }: {
   const focusPlaces = focus ? destinations.filter((d) => d.cc === focus && inSelection(d, selection)).sort((a, b) => (b.population ?? 0) - (a.population ?? 0)) : [];
 
   return (
-    <div className="mx-auto max-w-[96rem] px-4 pb-16 pt-6 sm:px-8 lg:pt-10">
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-8 lg:pt-10">
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
         {/* Map – the centrepiece */}
         <div className="lg:col-span-7 xl:col-span-8">
           <div className="lg:hidden">
             <Heading />
           </div>
-          <div className="relative mt-6 overflow-hidden rounded-lg border border-line bg-[var(--map-sea-a)] lg:mt-0">
+          <div className="relative mx-auto mt-6 overflow-hidden rounded-lg border border-line bg-[var(--map-sea-a)] lg:mt-0 lg:max-w-[calc((100svh-15rem)*0.986)]">
             <EuropeMap selection={selection} onToggle={toggle} focusCc={focus} />
             <p className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.16em] text-earth/70">{w.source}</p>
             {eff.length > 0 && (

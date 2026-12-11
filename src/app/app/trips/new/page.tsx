@@ -384,7 +384,7 @@ function Planner() {
         )}
 
         {step === "review" && (
-          <motion.div key="review" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="mx-auto max-w-[96rem] px-4 py-8 sm:px-8 md:py-10">
+          <motion.div key="review" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="mx-auto max-w-7xl px-4 py-8 sm:px-8 md:py-10">
             <h1 className="font-serif text-4xl text-night sm:text-5xl">{method === "auto" ? f.reviewTitle : f.manualTitle}</h1>
             <p className="mt-3 max-w-2xl text-ink">{method === "auto" ? (hasGeo ? p.s2BodyGeo(list.length) : p.s2BodyOpen(list.length)) : t.wizard.step2Body}</p>
             <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-start">
@@ -413,7 +413,7 @@ function Planner() {
       </AnimatePresence>
 
       {/* Docked step bar: back and continue in the same place on every step, never covering the page */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur lg:left-[17rem]" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-8">
           <button type="button" onClick={() => go(STEPS[Math.max(0, stepIndex - 1)])} disabled={stepIndex === 0}
             className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-night hover:bg-paper disabled:opacity-40">

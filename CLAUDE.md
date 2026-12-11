@@ -32,6 +32,11 @@ Rail details, used sparingly and with a purpose: station-sign kickers with a pla
 line diagrams, departure-board lists, ticket edges. Shared building blocks: `ui/button.tsx` (the one button system),
 `ui/kicker.tsx`, `ui/reveal.tsx` (scroll reveal that respects reduced motion), `ui/photo.tsx`.
 Use full-strength text colours on sand – opacity variants fail contrast. The trip page opens on an overview dashboard.
+Navigation: one header on every page (`components/layout/site-header.tsx`), no sidebar or tab bar. At most three menu
+choices – Upptäck ▾ (destinations, journeys, rail map), Planera ▾ (new trip, my trips), Reseguide – plus the "Börja planera"
+button; sub-menus are disclosure dropdowns (accordions in the phone menu). The utility bar (search, saved, language,
+settings, account) scrolls away; only the 4rem primary bar sticks, which sticky maps and sub-navs count on (`top-16`).
+Content aligns with the header (`max-w-7xl`), except full-bleed work views such as the trip builder's map split.
 The planner (`/app/trips/new`) is a focused flow: stations-on-a-line step indicator, one docked step bar (back / progress /
 continue, which also creates the trip) and no mobile tab bar; on phones the chosen route's map comes before the list.
 Inspiring travel magazine + clear planning tool. Clear hierarchy, consistent spacing and components, responsive by

@@ -1,6 +1,18 @@
 export const sv = {
   brand: "On The Rail",
   nav: { journeys: "Färdiga resor", home: "Hem", plan: "Planera resa", map: "Karta", guide: "Reseguide", saved: "Sparade", search: "Sök", menu: "Meny", tagline: "Europa med tåg – planerat med omsorg", start: "Börja planera", discover: "Upptäck", trips: "Mina resor", myTrip: "Min resa", openApp: "Öppna planeraren", route: "Rutten", destinations: "Destinationer", pricing: "Pris" },
+  menu: {
+    explore: "Upptäck",
+    plan: "Planera",
+    guide: "Reseguide",
+    items: {
+      discover: { title: "Destinationer", body: "Platser och regioner att välja bland" },
+      journeys: { title: "Färdiga resor", body: "Kurerade rutter att utgå från" },
+      map: { title: "Järnvägskartan", body: "Nätet och alla destinationer på en karta" },
+      newTrip: { title: "Ny resa", body: "Bygg din rutt steg för steg" },
+      trips: { title: "Mina resor", body: "Resplan, budget och bokningar samlat" },
+    },
+  },
   story: {
     kicker: "Rutten",
     title: "Sju stopp, från Östersjön till Adriatiska havet",
@@ -1020,15 +1032,8 @@ export const sv = {
     home: (p: string) => `Hemma i ${p}`,
   },
   shell: {
-    myTrip: "Min resa",
-    journeys: "Färdiga resor",
-    planner: "Reseplanerare",
-    discover: "Upptäck Europa",
-    map: "Karta",
     profile: "Profil",
     settings: "Inställningar",
-    promoTitle: "Europa väntar – på räls.",
-    promoCta: "Utforska resor",
   },
   settings: {
     title: "Inställningar",
@@ -1048,7 +1053,7 @@ export const sv = {
   tags: { city: "Storstad", coast: "Kust", mountains: "Berg", culture: "Kultur", food: "Mat", nightlife: "Nattliv", nature: "Natur", scenic: "Vackra tågresor" },
   sampleTripName: "Sommar genom Centraleuropa",
   offline: "Du är offline – du ser det som senast sparades på den här enheten.",
-  a11y: { skip: "Hoppa till innehållet", mainNav: "Huvudmeny", appNav: "Appnavigering", footerNav: "Sidfot", close: "Stäng" },
+  a11y: { skip: "Hoppa till innehållet", mainNav: "Huvudmeny", footerNav: "Sidfot", close: "Stäng" },
   language: "Språk",
 };
 

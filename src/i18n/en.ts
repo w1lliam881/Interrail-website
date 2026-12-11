@@ -3,6 +3,18 @@ import type { Dictionary } from "./sv";
 export const en: Dictionary = {
   brand: "On The Rail",
   nav: { journeys: "Journeys", home: "Home", plan: "Plan a trip", map: "Map", guide: "Travel guide", saved: "Saved", search: "Search", menu: "Menu", tagline: "Europe by train – carefully planned", start: "Start planning", discover: "Discover", trips: "My trips", myTrip: "My trip", openApp: "Open planner", route: "The route", destinations: "Destinations", pricing: "Pricing" },
+  menu: {
+    explore: "Discover",
+    plan: "Plan",
+    guide: "Travel guide",
+    items: {
+      discover: { title: "Destinations", body: "Places and regions to choose from" },
+      journeys: { title: "Journeys", body: "Curated routes to start from" },
+      map: { title: "Rail map", body: "The network and every destination on one map" },
+      newTrip: { title: "New trip", body: "Build your route step by step" },
+      trips: { title: "My trips", body: "Itinerary, budget and bookings in one place" },
+    },
+  },
   story: {
     kicker: "The route",
     title: "Seven stops, from the Baltic to the Adriatic",
@@ -1022,15 +1034,8 @@ export const en: Dictionary = {
     home: (p: string) => `Home in ${p}`,
   },
   shell: {
-    myTrip: "My trip",
-    journeys: "Ready-made trips",
-    planner: "Trip planner",
-    discover: "Discover Europe",
-    map: "Map",
     profile: "Profile",
     settings: "Settings",
-    promoTitle: "Europe is waiting – by rail.",
-    promoCta: "Explore trips",
   },
   settings: {
     title: "Settings",
@@ -1050,6 +1055,6 @@ export const en: Dictionary = {
   tags: { city: "Big city", coast: "Coast", mountains: "Mountains", culture: "Culture", food: "Food", nightlife: "Nightlife", nature: "Nature", scenic: "Scenic railways" },
   sampleTripName: "Summer through Central Europe",
   offline: "You're offline – showing what was last saved on this device.",
-  a11y: { skip: "Skip to content", mainNav: "Main menu", appNav: "App navigation", footerNav: "Footer", close: "Close" },
+  a11y: { skip: "Skip to content", mainNav: "Main menu", footerNav: "Footer", close: "Close" },
   language: "Language",
 };
