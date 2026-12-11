@@ -27,6 +27,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const trips = useTrips();
   const mine = trips?.length ? latestTrip(trips) : null;
   const tripActive = pathname.startsWith("/app/trips") && pathname !== "/app/trips/new";
+  // The planner is a focused flow with its own docked step bar; the tab bar would stack on top of it.
+  const focusFlow = pathname === "/app/trips/new";
   const items = [
     { href: "/app/discover", label: t.nav.discover, icon: Compass, active: pathname.startsWith("/app/discover") || pathname.startsWith("/app/place") },
     { href: "/app/trips/new", label: t.nav.plan, icon: PenLine, active: pathname === "/app/trips/new" },
@@ -68,9 +70,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
       <div className="lg:pl-[17rem]">
         <DesktopBar />
-        <main id="main" className="pb-28 md:pb-16">{children}</main>
+        <main id="main" className={focusFlow ? undefined : "pb-28 md:pb-16"}>{children}</main>
       </div>
-      <nav
+      {!focusFlow && <nav
         className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-lg border border-line bg-paper/95 shadow-lift backdrop-blur-md md:hidden"
         style={{ marginBottom: "env(safe-area-inset-bottom)" }}
         aria-label={t.a11y.appNav}
@@ -86,7 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {label}
           </Link>
         ))}
-      </nav>
+      </nav>}
       <Toaster />
     </div>
   );

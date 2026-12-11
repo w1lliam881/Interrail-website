@@ -32,6 +32,8 @@ Rail details, used sparingly and with a purpose: station-sign kickers with a pla
 line diagrams, departure-board lists, ticket edges. Shared building blocks: `ui/button.tsx` (the one button system),
 `ui/kicker.tsx`, `ui/reveal.tsx` (scroll reveal that respects reduced motion), `ui/photo.tsx`.
 Use full-strength text colours on sand – opacity variants fail contrast. The trip page opens on an overview dashboard.
+The planner (`/app/trips/new`) is a focused flow: stations-on-a-line step indicator, one docked step bar (back / progress /
+continue, which also creates the trip) and no mobile tab bar; on phones the chosen route's map comes before the list.
 Inspiring travel magazine + clear planning tool. Clear hierarchy, consistent spacing and components, responsive by
 design (designed for mobile, not scaled down). Avoid overloaded views, sections that each look like a separate dashboard,
 unnecessary features and generic "AI" styling (sparkle icons, chat gimmicks). Every component needs a clear purpose.

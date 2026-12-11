@@ -43,7 +43,7 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc }: {
           <div className="lg:hidden">
             <Heading />
           </div>
-          <div className="relative mt-6 overflow-hidden rounded-lg border border-line bg-[var(--map-sea-b)] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)] lg:mt-0">
+          <div className="relative mt-6 overflow-hidden rounded-lg border border-line bg-[var(--map-sea-a)] lg:mt-0">
             <EuropeMap selection={selection} onToggle={toggle} focusCc={focus} />
             <p className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.16em] text-earth/70">{w.source}</p>
             {eff.length > 0 && (
@@ -62,7 +62,7 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc }: {
                 const on = eff.includes(cc);
                 return (
                   <li key={cc}>
-                    <button type="button" aria-pressed={on} onClick={() => toggle(cc)} className={cn("inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs transition-colors", on ? "border-rail bg-rail text-white" : "border-line text-ink hover:border-sand")}>
+                    <button type="button" aria-pressed={on} onClick={() => toggle(cc)} className={cn("inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs transition-colors", on ? "border-rail bg-rail text-ivory" : "border-line text-ink hover:border-sand")}>
                       {on && <Check className="size-3" aria-hidden />}{countryNames[cc][locale]}
                     </button>
                   </li>
@@ -85,7 +85,7 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc }: {
                   return (
                     <li key={r.id}>
                       <button type="button" aria-pressed={on} title={r.blurb[locale]} onClick={() => { onChange(toggleRegion(selection, r.id)); setFocusCc(null); }}
-                        className={cn("rounded-full border px-3.5 py-1.5 text-sm transition-all", on ? "border-rail bg-rail text-white shadow-[0_0_0_3px_rgba(196,69,45,0.25)]" : "border-line text-ink hover:border-sand hover:text-night")}>
+                        className={cn("rounded-full border px-3.5 py-1.5 text-sm transition-all", on ? "border-rail bg-rail text-ivory ring-2 ring-rail/25 ring-offset-1 ring-offset-bg" : "border-line text-ink hover:border-sand hover:text-night")}>
                         {r.name[locale]}
                       </button>
                     </li>
@@ -115,7 +115,7 @@ export function WhereStep({ selection, onChange, focusCc, setFocusCc }: {
                     ))}
                     {selection.countries.map((cc) => (
                       <motion.li key={"c" + cc} layout={!reduce} initial={reduce ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rail py-1 pl-3 pr-1 text-sm text-white">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rail py-1 pl-3 pr-1 text-sm text-ivory">
                           <button type="button" onClick={() => setFocusCc(cc)} className="hover:underline">{countryNames[cc][locale]}</button>
                           <button type="button" onClick={() => toggle(cc)} aria-label={w.remove(countryNames[cc][locale])} className="grid size-6 place-items-center rounded-full hover:bg-white/15"><X className="size-3.5" aria-hidden /></button>
                         </span>

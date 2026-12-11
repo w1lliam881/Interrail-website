@@ -68,7 +68,18 @@ export default function NewTripPage() {
 const chip = (on: boolean) =>
   cn("inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors", on ? "border-forest bg-forest text-ivory" : "border-line bg-surface text-ink hover:border-forest/60");
 const field = "mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-night outline-none focus:border-forest";
-const card = "rounded-lg bg-paper p-5 shadow-soft sm:p-6";
+const card = "rounded-lg border border-line bg-paper p-5 sm:p-6";
+
+/** A − value + control; module level so its buttons keep focus while the value changes. */
+function Counter({ value, min, max, onChange, label, name }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string; name: string }) {
+  return (
+    <span className="inline-flex items-center rounded-full border border-line bg-surface">
+      <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} className="grid size-10 place-items-center rounded-full text-ink hover:bg-paper disabled:opacity-40" aria-label={`${name}: −1`}><Minus className="size-4" aria-hidden /></button>
+      <span className="min-w-[4.5rem] text-center text-sm text-night" aria-live="polite">{label}</span>
+      <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} className="grid size-10 place-items-center rounded-full text-ink hover:bg-paper disabled:opacity-40" aria-label={`${name}: +1`}><Plus className="size-4" aria-hidden /></button>
+    </span>
+  );
+}
 
 const STEPS = ["where", "when", "style", "review"] as const;
 type Step = (typeof STEPS)[number];
@@ -190,8 +201,8 @@ function Planner() {
   const next = () => (step === "review" ? create() : go(STEPS[stepIndex + 1]));
 
   return (
-    <div className="pb-40 md:pb-28">
-      <Stepper />
+    <div className="pb-28">
+      {stepBar()}
       <AnimatePresence mode="wait">
         {step === "where" && (
           <motion.div key="where" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -16 }}>
@@ -201,7 +212,7 @@ function Planner() {
 
         {step === "when" && (
           <motion.div key="when" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="mx-auto max-w-3xl px-4 py-8 sm:px-8 md:py-12">
-            <GeoSummary />
+            {geoSummary()}
             <h1 className="mt-3 font-serif text-4xl text-night sm:text-5xl">{p.whenTitle}</h1>
             <p className="mt-3 max-w-xl text-ink">{f.defaults}</p>
             <div className={cn(card, "mt-8 grid gap-6 sm:grid-cols-2")}>
@@ -223,11 +234,11 @@ function Planner() {
                   {[7, 10, 14, 21].map((d) => (
                     <button key={d} type="button" aria-pressed={prefs.nights + 1 === d} onClick={() => set("nights", d - 1)} className={chip(prefs.nights + 1 === d)}>{p.days(d)}</button>
                   ))}
-                  <Stepper2 value={prefs.nights + 1} min={3} max={60} onChange={(v) => set("nights", v - 1)} label={p.days(prefs.nights + 1)} name={p.length} />
+                  <Counter value={prefs.nights + 1} min={3} max={60} onChange={(v) => set("nights", v - 1)} label={p.days(prefs.nights + 1)} name={p.length} />
                 </div>
               </fieldset>
               <div className="text-sm font-medium text-night">{p.travellers}
-                <div className="mt-1.5"><Stepper2 value={travellers} min={1} max={20} onChange={setTravellers} label={String(travellers)} name={p.travellers} /></div>
+                <div className="mt-1.5"><Counter value={travellers} min={1} max={20} onChange={setTravellers} label={String(travellers)} name={p.travellers} /></div>
               </div>
             </div>
             <details className={cn(card, "group mt-4")}>
@@ -275,7 +286,7 @@ function Planner() {
 
         {step === "style" && (
           <motion.div key="style" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="mx-auto max-w-4xl px-4 py-8 sm:px-8 md:py-12">
-            <GeoSummary />
+            {geoSummary()}
             <h1 className="mt-3 font-serif text-4xl text-night sm:text-5xl">{p.styleTitle}</h1>
             <p className="mt-3 max-w-xl text-ink">{f.defaults}</p>
 
@@ -287,7 +298,7 @@ function Planner() {
                   const on = level === lv;
                   return (
                     <button key={lv} type="button" role="radio" aria-checked={on} onClick={() => setLevel(lv)}
-                      className={cn("relative rounded-lg border-2 p-4 text-left transition-colors", on ? "border-forest bg-paper shadow-soft" : "border-transparent bg-paper/70 hover:border-forest/40")}>
+                      className={cn("relative rounded-lg border p-4 text-left transition-colors", on ? "border-forest bg-surface ring-1 ring-forest" : "border-line bg-paper hover:border-forest/50")}>
                       {on && <Check className="absolute right-3 top-3 size-4 text-leaf" aria-hidden />}
                       <span className={cn("grid size-10 place-items-center rounded-full", on ? "bg-forest text-ivory" : "bg-mint text-leaf")}><Icon className="size-5" aria-hidden /></span>
                       <span className="mt-3 block font-medium text-night">{t.budget.levels[lv]}</span>
@@ -308,7 +319,7 @@ function Planner() {
                   const on = prefs.pace === k;
                   return (
                     <button key={k} type="button" role="radio" aria-checked={on} onClick={() => set("pace", k)}
-                      className={cn("flex items-center gap-3 rounded-lg border-2 p-4 text-left transition-colors", on ? "border-forest bg-paper shadow-soft" : "border-transparent bg-paper/70 hover:border-forest/40")}>
+                      className={cn("flex items-center gap-3 rounded-lg border p-4 text-left transition-colors", on ? "border-forest bg-surface ring-1 ring-forest" : "border-line bg-paper hover:border-forest/50")}>
                       <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", on ? "bg-forest text-ivory" : "bg-mint text-leaf")}><Icon className="size-5" aria-hidden /></span>
                       <span><span className="block font-medium text-night">{p.paces[k]}</span><span className="text-sm text-muted">{p.paceHint[k]}</span></span>
                     </button>
@@ -336,7 +347,7 @@ function Planner() {
                   const on = method === m;
                   return (
                     <button key={m} type="button" role="radio" aria-checked={on} onClick={() => setMethod(m)}
-                      className={cn("flex items-center gap-3 rounded-lg border-2 p-4 text-left transition-colors", on ? "border-forest bg-paper shadow-soft" : "border-transparent bg-paper/70 hover:border-forest/40")}>
+                      className={cn("flex items-center gap-3 rounded-lg border p-4 text-left transition-colors", on ? "border-forest bg-surface ring-1 ring-forest" : "border-line bg-paper hover:border-forest/50")}>
                       <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", on ? "bg-forest text-ivory" : "bg-mint text-leaf")}><Icon className="size-5" aria-hidden /></span>
                       <span><span className="block font-medium text-night">{f.methods[m]}</span><span className="text-sm text-muted">{f.methodHints[m]}</span></span>
                     </button>
@@ -386,29 +397,34 @@ function Planner() {
                           <SuggestionCard key={s.id} s={s} originId={prefs.originId} selected={i === selected} onSelect={() => setSelected(i)} onChoose={() => document.getElementById("plan-summary")?.scrollIntoView({ behavior: "smooth", block: "start" })} title={label(s)} />
                         ))}
                       </div>
-                      <div className="h-[22rem] overflow-hidden rounded-lg shadow-soft xl:sticky xl:top-24 xl:h-[32rem]">
+                      <div className="order-first h-64 overflow-hidden rounded-lg border border-line sm:h-[22rem] xl:sticky xl:top-24 xl:order-none xl:h-[32rem]">
                         {list[selected] && <SuggestionMap key={list[selected].id} originId={prefs.originId} s={list[selected]} />}
                       </div>
                     </div>
                   )
                 ) : (
-                  <ManualPicker />
+                  manualPicker()
                 )}
               </div>
-              <Summary />
+              {summary()}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Always-visible step navigation – back and continue in the same place on every step */}
-      <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 px-3 md:bottom-4 md:px-6 lg:pl-[17rem]">
-        <div className="mx-auto flex max-w-4xl items-center gap-3 rounded-full bg-paper/95 p-2 shadow-lift backdrop-blur">
+      {/* Docked step bar: back and continue in the same place on every step, never covering the page */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur lg:left-[17rem]" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-8">
           <button type="button" onClick={() => go(STEPS[Math.max(0, stepIndex - 1)])} disabled={stepIndex === 0}
-            className="inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-night hover:bg-surface disabled:opacity-40">
+            className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-night hover:bg-paper disabled:opacity-40">
             <ArrowLeft className="size-4" aria-hidden /> {f.back}
           </button>
-          <p className="hidden flex-1 text-center text-sm text-muted sm:block">{f.stepOf(stepIndex + 1, STEPS.length)} · {f.steps[step]}</p>
+          <div className="hidden flex-1 sm:block" aria-hidden>
+            <p className="meta text-center text-muted">{f.stepOf(stepIndex + 1, STEPS.length)} · {f.steps[step]}</p>
+            <div className="mx-auto mt-2 h-0.5 max-w-xs bg-line">
+              <div className="h-full bg-forest transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }} />
+            </div>
+          </div>
           <button type="button" onClick={next} disabled={!canContinue}
             className="ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-forest px-6 text-sm font-medium text-ivory hover:bg-forest-dark disabled:opacity-40">
             {step === "review" ? f.create : f.continue} <ArrowRight className="size-4" aria-hidden />
@@ -418,21 +434,23 @@ function Planner() {
     </div>
   );
 
-  function Stepper() {
+  function stepBar() {
     return (
       <nav aria-label={p.stepsLabel} className="mx-auto max-w-4xl px-4 pt-6 sm:px-8">
-        <ol className="grid grid-cols-4 gap-2">
+        <ol className="grid grid-cols-4">
           {STEPS.map((s, i) => {
             const done = i < stepIndex, current = i === stepIndex;
             return (
               <li key={s} className="relative flex flex-col items-center">
-                {i > 0 && <span className={cn("absolute right-1/2 top-3.5 h-0.5 w-full -translate-x-4", i <= stepIndex ? "bg-forest" : "bg-line")} aria-hidden />}
+                {i > 0 && <span className={cn("absolute right-1/2 top-[11px] h-0.5 w-full", i <= stepIndex ? "bg-forest" : "bg-line-strong")} aria-hidden />}
                 <button type="button" disabled={!done} onClick={() => done && go(s)} aria-current={current ? "step" : undefined}
-                  className="relative z-10 flex flex-col items-center gap-1.5 text-xs font-medium disabled:cursor-default">
-                  <span className={cn("grid size-7 place-items-center rounded-full border-2 text-[11px]", current ? "border-forest bg-forest text-ivory" : done ? "border-forest bg-paper text-leaf" : "border-line bg-paper text-muted")}>
-                    {done ? <Check className="size-3.5" aria-hidden /> : i + 1}
+                  className="group relative z-10 flex flex-col items-center gap-2 disabled:cursor-default">
+                  <span className={cn("grid size-6 place-items-center rounded-full border-2 transition-colors", current ? "border-forest bg-forest text-ivory" : done ? "border-forest bg-bg text-leaf group-hover:bg-paper" : "border-line-strong bg-bg text-muted")}>
+                    {done ? <Check className="size-3" strokeWidth={3} aria-hidden /> : <span className="size-1.5 rounded-full bg-current" aria-hidden />}
                   </span>
-                  <span className={current || done ? "text-night" : "text-muted"}>{f.steps[s]}</span>
+                  <span className={cn("font-mono text-[10px] uppercase tracking-[0.14em]", current ? "text-night" : done ? "text-ink" : "text-muted")}>
+                    <span className="hidden sm:inline">{String(i + 1).padStart(2, "0")} · </span>{f.steps[s]}
+                  </span>
                 </button>
               </li>
             );
@@ -442,17 +460,7 @@ function Planner() {
     );
   }
 
-  function Stepper2({ value, min, max, onChange, label: l, name }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string; name: string }) {
-    return (
-      <span className="inline-flex items-center rounded-full border border-line bg-surface">
-        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} className="grid size-10 place-items-center rounded-full text-ink hover:bg-paper disabled:opacity-40" aria-label={`${name}: −1`}><Minus className="size-4" aria-hidden /></button>
-        <span className="min-w-[4.5rem] text-center text-sm text-night" aria-live="polite">{l}</span>
-        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} className="grid size-10 place-items-center rounded-full text-ink hover:bg-paper disabled:opacity-40" aria-label={`${name}: +1`}><Plus className="size-4" aria-hidden /></button>
-      </span>
-    );
-  }
-
-  function ManualPicker() {
+  function manualPicker() {
     const others = picked.filter((id) => id !== prefs.originId && id !== endId);
     const travelDays = plan?.travelDays ?? 0;
     const allowed = chosenPass?.kind === "flexi" ? chosenPass.travelDays! : Infinity;
@@ -477,7 +485,7 @@ function Planner() {
     );
   }
 
-  function Summary() {
+  function summary() {
     const eff = effectiveCountries(geo);
     const days = plan ? plan.nights + 1 : prefs.nights + 1;
     const via = plan?.opt?.stops.map((s) => nm(s.destinationId)).join(", ") ?? "";
@@ -503,14 +511,11 @@ function Planner() {
             </div>
           ))}
         </dl>
-        <button type="button" onClick={create} disabled={!plan || !validDate} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-6 py-3.5 font-medium text-ivory hover:bg-forest-dark disabled:opacity-40">
-          {f.create} <ArrowRight className="size-4" aria-hidden />
-        </button>
       </aside>
     );
   }
 
-  function GeoSummary() {
+  function geoSummary() {
     const eff = effectiveCountries(geo);
     return (
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
