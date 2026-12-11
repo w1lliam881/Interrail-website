@@ -235,7 +235,9 @@ function TripMapInner({
       const w = em.offsetWidth, h = em.offsetHeight;
       const right: Box = { x1: p.x + 14, y1: p.y - h / 2, x2: p.x + 14 + w, y2: p.y + h / 2 };
       const left: Box = { x1: p.x - 14 - w, y1: p.y - h / 2, x2: p.x - 14, y2: p.y + h / 2 };
-      const free = (b: Box) => !placed.some((x) => x !== dots[i].box && hit(x, b));
+      const { clientWidth: cw, clientHeight: ch } = map.getContainer();
+      // A name must also stay inside the map: one that would run off the edge flips to the other side.
+      const free = (b: Box) => b.x1 >= 4 && b.x2 <= cw - 4 && b.y1 >= 0 && b.y2 <= ch && !placed.some((x) => x !== dots[i].box && hit(x, b));
       node.classList.remove("otr-left", "otr-nolabel");
       if (free(right)) placed.push(right);
       else if (free(left)) { node.classList.add("otr-left"); placed.push(left); }
