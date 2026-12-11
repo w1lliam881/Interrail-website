@@ -25,9 +25,9 @@ function DayBar({ label, counts, segments, night }: { label: string; counts: boo
   const d = t.guidePage.days;
   return (
     <div className="min-w-0 flex-1">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="meta text-muted">{label}</span>
-        <span className={cn("meta", counts ? "text-leaf" : "text-muted")}>{counts ? d.counts : d.free}</span>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+        <span className="meta whitespace-nowrap text-muted">{label}</span>
+        <span className={cn("meta whitespace-nowrap", counts ? "text-leaf" : "text-muted")}>{counts ? d.counts : d.free}</span>
       </div>
       <div className={cn("relative mt-2 h-9 rounded-sm border", counts ? "border-forest/60 bg-mint" : "border-dashed border-line-strong bg-surface")}>
         {segments.map(([a, b], i) => (
@@ -77,7 +77,7 @@ export function TravelDays() {
             <span className="font-medium">{d.night}</span>
             <span className="font-mono text-xs text-leaf">{d.nightResult}</span>
           </p>
-          <div className="mt-3 flex gap-3">
+          <div className="mt-3 flex items-end gap-3">
             <DayBar label={d.day(1)} counts={false} segments={[[20.5, 24]]} night />
             <DayBar label={d.day(2)} counts segments={[[0, 7.5]]} night />
           </div>
