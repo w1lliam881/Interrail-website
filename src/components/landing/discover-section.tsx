@@ -34,12 +34,12 @@ export function DiscoverSection() {
     <section className="border-b border-line bg-bg" aria-labelledby="discover-h">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 md:py-28">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <Kicker no={1}>{d.kicker}</Kicker>
             <h2 id="discover-h" className="mt-4 font-serif text-[clamp(2.25rem,5vw,4rem)] leading-[1.02] text-night">{d.title}</h2>
             <p className="mt-4 max-w-lg text-lg text-ink">{d.body}</p>
           </div>
-          <div className="lg:col-span-6 lg:justify-self-end">
+          <div className="min-w-0 lg:col-span-6 lg:justify-self-end">
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="tablist" aria-label={d.tabs}>
               {CATS.map((c) => (
                 <button

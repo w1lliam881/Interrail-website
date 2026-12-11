@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Playfair_Display } from "next/font/google";
 import { I18nProvider } from "@/i18n/provider";
 import { AuthProvider } from "@/features/auth/provider";
+import { Motion } from "@/components/layout/motion";
 import { Pwa } from "@/components/layout/pwa";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
@@ -33,8 +34,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh">
         <I18nProvider>
           <AuthProvider>
-            {children}
-            <Pwa />
+            <Motion>
+              {children}
+              <Pwa />
+            </Motion>
           </AuthProvider>
         </I18nProvider>
       </body>
