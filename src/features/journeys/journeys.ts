@@ -197,6 +197,77 @@ export const journeys: Journey[] = [
     style: ["coast", "food", "adventure"],
     stops: [{ id: "rome", nights: 2 }, { id: "naples", nights: 2 }, { id: "palermo", nights: 3 }, { id: "taormina", nights: 3 }],
   },
+  // Dec 2026: journeys through the newly added destinations. Intros only restate the places' own descriptions.
+  {
+    id: "along-the-danube",
+    title: { sv: "Längs Donau", en: "Along the Danube" },
+    intro: {
+      sv: "Från Regensburgs medeltida stenbro via trefloddsstaden Passau och Linz till Wien, Bratislava och Budapest – sex städer vid samma flod.",
+      en: "From Regensburg's medieval stone bridge via Passau, the City of Three Rivers, and Linz to Vienna, Bratislava and Budapest – six cities on the same river.",
+    },
+    cover: "passau",
+    style: ["culture", "slow"],
+    stops: [{ id: "regensburg", nights: 2 }, { id: "passau", nights: 1 }, { id: "linz", nights: 1 }, { id: "vienna", nights: 3 }, { id: "bratislava", nights: 1 }, { id: "budapest", nights: 3 }],
+  },
+  {
+    id: "madrid-to-the-med",
+    title: { sv: "Från Madrid till Medelhavet", en: "From Madrid to the Mediterranean" },
+    intro: {
+      sv: "Prado och Madrids nattliv, Cuencas gamla stad på en smal klippa, paella i Valencia och Medelhavshamnen Alicante under borgen Santa Bárbara.",
+      en: "The Prado and Madrid's nightlife, Cuenca's old town on a narrow escarpment, paella in Valencia and the Mediterranean port of Alicante beneath Santa Bárbara Castle.",
+    },
+    cover: "alicante",
+    style: ["culture", "coast", "food"],
+    stops: [{ id: "madrid", nights: 3 }, { id: "cuenca", nights: 1 }, { id: "valencia", nights: 3 }, { id: "alicante", nights: 2 }],
+  },
+  {
+    id: "ireland-by-rail",
+    title: { sv: "Irland på räls", en: "Ireland by Rail" },
+    intro: {
+      sv: "Hamnstaden Belfast vid floden Lagan, Dublins georgianska torg, matstaden Cork och sjöarna i Killarney nationalpark.",
+      en: "The port city of Belfast on the River Lagan, Dublin's Georgian squares, food-loving Cork and the lakes of Killarney National Park.",
+    },
+    cover: "killarney",
+    style: ["nature", "culture"],
+    stops: [{ id: "belfast", nights: 2 }, { id: "dublin", nights: 3 }, { id: "cork", nights: 2 }, { id: "killarney", nights: 2 }],
+  },
+  {
+    id: "north-to-the-arctic",
+    title: { sv: "Norrut mot polcirkeln", en: "North to the Arctic Circle" },
+    intro: {
+      sv: "Från Oslo via OS-staden Lillehammer till Nidarosdomen i Trondheim – sedan vidare till Bodø, norr om polcirkeln, med midnattssol i början av sommaren.",
+      en: "From Oslo via the Olympic town of Lillehammer to Nidaros Cathedral in Trondheim – then on to Bodø, north of the Arctic Circle, with midnight sun in early summer.",
+    },
+    cover: "bodo",
+    style: ["nature", "adventure", "slow"],
+    stops: [{ id: "oslo", nights: 2 }, { id: "lillehammer", nights: 1 }, { id: "trondheim", nights: 2 }, { id: "bodo", nights: 3 }],
+    note: {
+      sv: "Trondheim–Bodø är en lång sträcka där det även går nattåg – ofta inte varje dag och med platsbokning. Kontrollera trafikdagarna.",
+      en: "Trondheim–Bodø is a long stretch that also has a night train – often not daily and with a seat reservation. Check the operating days.",
+    },
+  },
+  {
+    id: "into-the-carpathians",
+    title: { sv: "In i Karpaterna", en: "Into the Carpathians" },
+    intro: {
+      sv: "Från Bukarest upp till bergsorten Sinaia och slottet Peleș, Brașovs medeltida torg under Karpaterna och Sibius hus med ögon i taket.",
+      en: "From Bucharest up to the mountain resort of Sinaia and Peleș Castle, Brașov's medieval square beneath the Carpathians and the houses of Sibiu with eyes in their roofs.",
+    },
+    cover: "sinaia",
+    style: ["nature", "culture"],
+    stops: [{ id: "bucharest", nights: 2 }, { id: "sinaia", nights: 2 }, { id: "brasov", nights: 3 }, { id: "sibiu", nights: 2 }],
+  },
+  {
+    id: "around-bologna",
+    title: { sv: "Städerna kring Bologna", en: "The Cities Around Bologna" },
+    intro: {
+      sv: "Domen i Modena, Bolognas arkader och matkök, Castello Estense i Ferrara, Giottos fresker i Padua – och sist Venedig. Korta tågresor hela vägen.",
+      en: "Modena's cathedral, Bologna's arcades and kitchen, Castello Estense in Ferrara, Giotto's frescoes in Padua – and Venice to finish. Short train rides all the way.",
+    },
+    cover: "ferrara",
+    style: ["food", "culture", "firstTime"],
+    stops: [{ id: "modena", nights: 2 }, { id: "bologna", nights: 3 }, { id: "ferrara", nights: 1 }, { id: "padua", nights: 2 }, { id: "venice", nights: 2 }],
+  },
 ];
 
 export const journeyById: Record<string, Journey> = Object.fromEntries(journeys.map((j) => [j.id, j]));

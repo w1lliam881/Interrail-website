@@ -77,7 +77,7 @@ export function SuggestionCard({ s, originId, selected, onSelect, onChoose, titl
     s.metrics.longDays > 0 ? t.engine.longDays(s.metrics.longDays) : null,
   ].filter(Boolean) as string[];
   return (
-    <article className={cn("overflow-hidden rounded-md border transition-colors", selected ? "border-sand/60 bg-paper shadow-lift" : "border-line hover:border-sand/40")}>
+    <article className={cn("overflow-hidden rounded-md border transition-colors", selected ? "border-forest bg-paper ring-1 ring-forest" : "border-line bg-bg hover:border-forest/50")}>
       <button onClick={onSelect} className="block w-full text-left" aria-pressed={selected}>
         <div className="flex gap-4 p-4">
           {lead && <Photo id={lead.id} alt="" className="size-24 shrink-0 [&>div]:rounded-sm" sizes="96px" />}

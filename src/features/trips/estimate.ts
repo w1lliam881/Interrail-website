@@ -85,3 +85,17 @@ export function dailyEstimate(cc: string, level: Trip["planning"]["budgetLevel"]
   const fx = eurTo[currency] ?? 1;
   return round(estimateCategories.reduce((a, c) => a + base[level][c], 0) * levelFactor[priceLevelOf(cc)] * fx);
 }
+
+/** Rough per-person cost of the stays in a list of stops (stay, food, local transport, activities, other) – no train costs. */
+export function stopsEstimate(stops: { cc: string; nights: number }[], level: Trip["planning"]["budgetLevel"], currency: string) {
+  return round(stops.reduce((a, s) => a + dailyEstimate(s.cc, level, currency) * s.nights, 0));
+}
+
+/** The default assumption for one seat reservation, in a currency (same as the trip estimate). */
+export const reservationEstimate = (currency: string) => round(RESERVATION_EUR * (eurTo[currency] ?? 1));
+
+/** Rough per-person daily cost at a price level (1–4) and budget level – the same model, for filters and legends. */
+export function levelDaily(level: PriceLevel, budget: Trip["planning"]["budgetLevel"], currency: string) {
+  const fx = eurTo[currency] ?? 1;
+  return round(estimateCategories.reduce((a, c) => a + base[budget][c], 0) * levelFactor[level] * fx);
+}

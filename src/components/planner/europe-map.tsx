@@ -89,18 +89,15 @@ export function EuropeMap({ selection, onToggle, focusCc }: { selection: GeoSele
 
   return (
     <div ref={wrap} className="relative">
-      <svg viewBox={vb.join(" ")} preserveAspectRatio="xMidYMid meet" className="mx-auto block h-auto max-h-[calc(100svh-11rem)] w-full select-none" role="group" aria-label={t.where.mapLabel} aria-busy={!data}>
+      <svg viewBox={vb.join(" ")} preserveAspectRatio="xMidYMid meet" overflow="visible" className="mx-auto block h-auto max-h-[calc(100svh-15rem)] w-full select-none" role="group" aria-label={t.where.mapLabel} aria-busy={!data}>
         <defs>
-          <radialGradient id="sea" cx="50%" cy="45%" r="70%">
-            <stop offset="0%" stopColor="var(--map-sea-a)" />
-            <stop offset="100%" stopColor="var(--map-sea-b)" />
-          </radialGradient>
           <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="3" result="b" />
             <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </defs>
-        <rect x={vb[0]} y={vb[1]} width={vb[2]} height={vb[3]} fill="url(#sea)" />
+        {/* Flat sea, drawn past the frame so a letterboxed map has no seams at its sides */}
+        <rect x={vb[0] - vb[2]} y={vb[1] - vb[3]} width={vb[2] * 3} height={vb[3] * 3} fill="var(--map-sea-a)" />
         <path d={graticule} fill="none" stroke="var(--color-earth)" strokeOpacity={0.1} strokeWidth={0.6} />
         {!data && <text x={0} y={0} textAnchor="middle" className="fill-[var(--color-muted)] text-[14px]">{t.where.loading}</text>}
         {data?.countries.filter((c) => !c.selectable).map((c) => (
@@ -135,7 +132,7 @@ export function EuropeMap({ selection, onToggle, focusCc }: { selection: GeoSele
           );
         })}
         {/* Our places inside the selection – real data, so the map shows what the planner will work with. */}
-        {dots.map((d) => <circle key={d.id} cx={d.p[0]} cy={d.p[1]} r={1.7} className="pointer-events-none fill-[#e9b99f]" opacity={0.85} />)}
+        {dots.map((d) => <circle key={d.id} cx={d.p[0]} cy={d.p[1]} r={1.7} className="pointer-events-none fill-[var(--color-clay)]" opacity={0.85} />)}
         {pulse && anchors[pulse.cc] && (
           <circle key={pulse.k} cx={anchors[pulse.cc][0]} cy={anchors[pulse.cc][1]} r={6} className="otr-pulse pointer-events-none fill-none stroke-[var(--color-leaf)]" strokeWidth={1.2} />
         )}
@@ -145,8 +142,8 @@ export function EuropeMap({ selection, onToggle, focusCc }: { selection: GeoSele
             x={x}
             y={y - 6}
             textAnchor="middle"
-            className="pointer-events-none fill-[#f6f1e8] font-serif text-[13px] [paint-order:stroke] [stroke-linejoin:round]"
-            stroke="#1e382e"
+            className="pointer-events-none fill-[var(--color-ivory)] font-serif text-[13px] [paint-order:stroke] [stroke-linejoin:round]"
+            stroke="var(--color-deep)"
             strokeWidth={3}
             strokeOpacity={0.55}
           >

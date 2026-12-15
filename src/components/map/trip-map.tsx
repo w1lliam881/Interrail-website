@@ -121,6 +121,7 @@ function TripMapInner({
   const markersRef = useRef<Marker[]>([]);
   const trainRef = useRef<Marker | null>(null);
   const rafRef = useRef<number>(0);
+  const drawRaf = useRef<number>(0);
   const readyRef = useRef(false);
   const key =
     points.map((p) => `${p.lat},${p.lon},${p.label},${p.sub ?? ""}`).join("|") +
@@ -176,12 +177,12 @@ function TripMapInner({
             },
           });
           map.addLayer({ id: "network-day", type: "line", source: "network", filter: ["==", ["get", "night"], false], paint: { "line-color": C().sand, "line-width": 1.4, "line-opacity": 0.55 } });
-          map.addLayer({ id: "network-night", type: "line", source: "network", filter: ["==", ["get", "night"], true], paint: { "line-color": "#8fb0c9", "line-width": 1.6, "line-dasharray": [2, 1.5], "line-opacity": 0.8 } });
+          map.addLayer({ id: "network-night", type: "line", source: "network", filter: ["==", ["get", "night"], true], paint: { "line-color": mapPalette().nightLine, "line-width": 1.6, "line-dasharray": [2, 1.5], "line-opacity": 0.8 } });
         }
-        map.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        map.addSource("route", { type: "geojson", lineMetrics: true, data: { type: "FeatureCollection", features: [] } });
         map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": C().glow, "line-width": 10, "line-opacity": 0.22, "line-blur": 4 }, layout: { "line-cap": "round", "line-join": "round" } });
         map.addLayer({ id: "route-line", type: "line", source: "route", filter: ["all", ["!=", ["get", "kind"], "estimated"], ["!=", ["get", "kind"], "user"]], paint: { "line-color": C().line, "line-width": 2.6 }, layout: { "line-cap": "round", "line-join": "round" } });
-        map.addLayer({ id: "route-user", type: "line", source: "route", filter: ["==", ["get", "kind"], "user"], paint: { "line-color": "#a7b99a", "line-width": 3 }, layout: { "line-cap": "round", "line-join": "round" } });
+        map.addLayer({ id: "route-user", type: "line", source: "route", filter: ["==", ["get", "kind"], "user"], paint: { "line-color": mapPalette().userLine, "line-width": 3 }, layout: { "line-cap": "round", "line-join": "round" } });
         map.addLayer({ id: "route-estimated", type: "line", source: "route", filter: ["==", ["get", "kind"], "estimated"], paint: { "line-color": C().glow, "line-width": 2.2, "line-dasharray": [1.5, 1.5] }, layout: { "line-cap": "round" } });
         readyRef.current = true;
       });
@@ -189,6 +190,7 @@ function TripMapInner({
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafRef.current);
+      cancelAnimationFrame(drawRaf.current);
       mapRef.current?.remove();
       mapRef.current = null;
       readyRef.current = false;
@@ -206,6 +208,30 @@ function TripMapInner({
       map.fitBounds(b, { padding: { top: 60, bottom: 60, left: 50, right: 50 }, maxZoom: 6.5, duration: animate && !reduce ? 900 : 0 });
     });
   };
+
+  /**
+   * Draws the route in from each leg's start when the places change: a short, one-off reveal that says
+   * "this is your line". Skipped with prefers-reduced-motion; afterwards the plain line colours apply again.
+   */
+  function drawIn() {
+    const map = mapRef.current;
+    cancelAnimationFrame(drawRaf.current);
+    if (!map || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const layers: [string, string][] = [["route-line", C().line], ["route-glow", C().glow], ["route-user", mapPalette().userLine]];
+    const paint = (p: number | null) => layers.forEach(([id, color]) => {
+      if (map.getLayer(id)) map.setPaintProperty(id, "line-gradient", p === null ? undefined : ["step", ["line-progress"], color, p, "rgba(0,0,0,0)"]);
+    });
+    let start = 0;
+    const step = (ts: number) => {
+      if (!mapRef.current) return;
+      if (!start) start = ts;
+      const k = Math.min(1, (ts - start) / 1100);
+      if (k >= 1) return paint(null);
+      paint(Math.max(0.001, 1 - Math.pow(1 - k, 3)));
+      drawRaf.current = requestAnimationFrame(step);
+    };
+    drawRaf.current = requestAnimationFrame(step);
+  }
 
   /**
    * Show as many place names and leg times as fit without overlapping: the selected place first, then the
@@ -235,7 +261,9 @@ function TripMapInner({
       const w = em.offsetWidth, h = em.offsetHeight;
       const right: Box = { x1: p.x + 14, y1: p.y - h / 2, x2: p.x + 14 + w, y2: p.y + h / 2 };
       const left: Box = { x1: p.x - 14 - w, y1: p.y - h / 2, x2: p.x - 14, y2: p.y + h / 2 };
-      const free = (b: Box) => !placed.some((x) => x !== dots[i].box && hit(x, b));
+      const { clientWidth: cw, clientHeight: ch } = map.getContainer();
+      // A name must also stay inside the map: one that would run off the edge flips to the other side.
+      const free = (b: Box) => b.x1 >= 4 && b.x2 <= cw - 4 && b.y1 >= 0 && b.y2 <= ch && !placed.some((x) => x !== dots[i].box && hit(x, b));
       node.classList.remove("otr-left", "otr-nolabel");
       if (free(right)) placed.push(right);
       else if (free(left)) { node.classList.add("otr-left"); placed.push(left); }
@@ -299,6 +327,7 @@ function TripMapInner({
       if (points.length && placesKey !== lastFit.current) {
         lastFit.current = placesKey;
         fit(false);
+        drawIn();
       }
       layoutRef.current = layoutLabels;
       layoutLabels();

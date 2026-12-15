@@ -155,7 +155,7 @@ function Journey({ trip }: { trip: Trip }) {
   useEffect(() => { if (mode === "overview" && !order.length) setMode("route"); }, [mode, order.length]);
   if (mode === "overview" && order.length) {
     return (
-      <div className="mx-auto max-w-[96rem] px-4 pb-16 pt-6 sm:px-8">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-8">
         <Link href="/app/trips" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-night">
           <ArrowLeft className="size-4" aria-hidden /> {t.nav.trips}
         </Link>

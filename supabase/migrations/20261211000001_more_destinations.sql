@@ -1,0 +1,30 @@
+-- Expanded catalogue (Dec 2026): 26 more destinations as reference data. Additive and safe to re-run.
+-- trips.origin_id still references public.destinations, so these rows must exist before a trip can start in one of them.
+insert into public.destinations (id, name_sv, name_en, country, lat, lon, tags) values
+  ('haarlem', 'Haarlem', 'Haarlem', 'Netherlands', 52.3814, 4.6356, '{culture}'),
+  ('durham', 'Durham', 'Durham', 'United Kingdom', 54.7761, -1.5733, '{culture}'),
+  ('canterbury', 'Canterbury', 'Canterbury', 'United Kingdom', 51.28, 1.08, '{culture}'),
+  ('penzance', 'Penzance', 'Penzance', 'United Kingdom', 50.119, -5.537, '{coast,scenic}'),
+  ('belfast', 'Belfast', 'Belfast', 'United Kingdom', 54.5967, -5.93, '{city,culture}'),
+  ('killarney', 'Killarney', 'Killarney', 'Ireland', 52.0588, -9.5072, '{nature,mountains}'),
+  ('reims', 'Reims', 'Reims', 'France', 49.2628, 4.0347, '{culture,food}'),
+  ('bremen', 'Bremen', 'Bremen', 'Germany', 53.0758, 8.8072, '{city,culture}'),
+  ('aachen', 'Aachen', 'Aachen', 'Germany', 50.7756, 6.0836, '{culture}'),
+  ('passau', 'Passau', 'Passau', 'Germany', 48.5744, 13.4647, '{culture}'),
+  ('modena', 'Modena', 'Modena', 'Italy', 44.6469, 10.9256, '{food,culture}'),
+  ('ferrara', 'Ferrara', 'Ferrara', 'Italy', 44.8392, 11.6175, '{culture}'),
+  ('arezzo', 'Arezzo', 'Arezzo', 'Italy', 43.4633, 11.8783, '{culture}'),
+  ('syracuse', 'Syrakusa', 'Syracuse', 'Italy', 37.0692, 15.2875, '{coast,culture}'),
+  ('cefalu', 'Cefalù', 'Cefalù', 'Italy', 38.035, 14.0211, '{coast}'),
+  ('varenna', 'Varenna', 'Varenna', 'Italy', 46.0108, 9.2838, '{nature}'),
+  ('alicante', 'Alicante', 'Alicante', 'Spain', 38.3453, -0.4831, '{coast,city}'),
+  ('cuenca', 'Cuenca', 'Cuenca', 'Spain', 40.0717, -2.1344, '{culture,nature}'),
+  ('guimaraes', 'Guimarães', 'Guimarães', 'Portugal', 41.445, -8.2908, '{culture}'),
+  ('cascais', 'Cascais', 'Cascais', 'Portugal', 38.7, -9.4167, '{coast}'),
+  ('thun', 'Thun', 'Thun', 'Switzerland', 46.7667, 7.6333, '{mountains,nature}'),
+  ('linz', 'Linz', 'Linz', 'Austria', 48.3058, 14.2864, '{city,culture}'),
+  ('bodo', 'Bodø', 'Bodø', 'Norway', 67.2827, 14.3751, '{nature,coast,scenic}'),
+  ('malbork', 'Malbork', 'Malbork', 'Poland', 54.0333, 19.0333, '{culture}'),
+  ('poprad', 'Poprad', 'Poprad', 'Slovakia', 49.0594, 20.2975, '{mountains,nature}'),
+  ('sinaia', 'Sinaia', 'Sinaia', 'Romania', 45.35, 25.5514, '{mountains,culture}')
+on conflict (id) do update set name_sv = excluded.name_sv, name_en = excluded.name_en, country = excluded.country, lat = excluded.lat, lon = excluded.lon, tags = excluded.tags;

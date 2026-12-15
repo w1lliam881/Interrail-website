@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "signal" | "secondary" | "ghost";
+type Variant = "primary" | "signal" | "secondary" | "ghost" | "light";
 type Size = "sm" | "md" | "lg";
 
+/** The one button system: primary (forest) for the main action, secondary (outlined) next to it, light on photos/dark panels. */
 const variants: Record<Variant, string> = {
   primary: "bg-forest text-ivory hover:bg-forest-dark",
   signal: "bg-rail text-white hover:bg-forest-dark",
-  secondary: "bg-transparent text-night border border-night/20 hover:border-night",
-  ghost: "text-night hover:bg-surface",
+  secondary: "bg-transparent text-night border border-night/25 hover:border-night",
+  ghost: "text-night hover:bg-paper",
+  light: "bg-ivory text-deep hover:bg-cream",
 };
 const sizes: Record<Size, string> = { sm: "h-9 px-4 text-sm", md: "h-11 px-5 text-sm", lg: "h-13 px-7 text-base" };
 

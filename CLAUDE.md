@@ -19,13 +19,31 @@ feeds or community now. Prefer technical choices that keep this possible (e.g. t
 with an owner, ids that are not user-scoped) without complicating today's product.
 
 ## Design
-"Warm Earth": sand page (#D8CBB5), natural-beige cards (#E9E0D2), forest-green actions (#29483C), olive/sage for
-secondary data, terracotta (#B87559) sparingly for accents. Tokens live in `src/app/globals.css` (`night` = strongest
-text, `ink` = body, `deep` = dark overlay on photos). Rounded cards (18–24px), soft shadows, Playfair headings, IBM Plex UI.
+"Warm Earth", editorial edition (Dec 2026 redesign): warm off-white page (`bg` #F5F0E7), sand (`band` #D8CBB5) as a
+section tone for whole bands, natural-beige panels (`paper` #EBE3D5), near-black headings (`night` #1F1C18), charcoal
+body (`ink`), forest-green actions (#29483C), olive/sage for secondary data, terracotta (#B87559) sparingly for accents
+(`cream`/`clay` = small text/accents on photos and dark panels). Tokens live in `src/app/globals.css` (`deep` = dark
+overlay on photos); every text token passes WCAG AA on bg, paper, band and surface in both themes.
+Restrained corners: photos and cards 6–10px (`rounded-sm/md/lg`; larger Tailwind radii are capped at 10px), pills only
+for buttons, chips and dots. Flat, printed feel: hairlines structure the page, shadows only on what floats. No decorative
+gradients – a scrim on a photo is the only allowed one, and only to keep text legible. Playfair headings, IBM Plex UI,
+IBM Plex Mono for times, distances and route data.
+Rail details, used sparingly and with a purpose: station-sign kickers with a platform number (`components/ui/kicker.tsx`),
+line diagrams, departure-board lists, ticket edges. Shared building blocks: `ui/button.tsx` (the one button system),
+`ui/kicker.tsx`, `ui/reveal.tsx` (scroll reveal that respects reduced motion), `ui/photo.tsx`.
 Use full-strength text colours on sand – opacity variants fail contrast. The trip page opens on an overview dashboard.
-Modern, minimal SaaS clarity + warm travel-magazine aesthetics. Clear hierarchy, consistent spacing and components,
-responsive by design. Avoid overloaded views, unnecessary features and generic "AI" styling (sparkle icons, chat
-gimmicks). Every component needs a clear purpose.
+Navigation: one header on every page (`components/layout/site-header.tsx`), no sidebar or tab bar. At most three menu
+choices – Upptäck ▾ (destinations, journeys, rail map), Planera ▾ (new trip, my trips), Reseguide – plus the "Börja planera"
+button; sub-menus are disclosure dropdowns (accordions in the phone menu). The utility bar (search, saved, language,
+settings, account) scrolls away; only the 4rem primary bar sticks, which sticky maps and sub-navs count on (`top-16`).
+Content aligns with the header (`max-w-7xl`), except full-bleed work views such as the trip builder's map split.
+The planner (`/app/trips/new`) is a focused flow: stations-on-a-line step indicator, one docked step bar (back / progress /
+continue, which also creates the trip) and no mobile tab bar; on phones the chosen route's map comes before the list.
+Inspiring travel magazine + clear planning tool. Clear hierarchy, consistent spacing and components, responsive by
+design (designed for mobile, not scaled down). Avoid overloaded views, sections that each look like a separate dashboard,
+unnecessary features and generic "AI" styling (sparkle icons, chat gimmicks). Every component needs a clear purpose.
+Motion: subtle and purposeful, always disabled with `prefers-reduced-motion` (`MotionConfig reducedMotion="user"` wraps the app in
+`components/layout/motion.tsx`; hand-written rAF/CSS motion must check the media query itself, as the trip map's route draw-in does).
 Themes: light (Warm Earth) and dark ("Warm Earth Dark") are the same tokens redefined under `:root[data-theme="dark"]` –
 never hard-code hex colours in components; use tokens (`leaf` = green text that works in both themes) and the
 `--map-*` / `--chart-*` variables for maps and charts. Preference: `src/features/theme/store.ts` (light / dark / auto,
@@ -52,6 +70,13 @@ No paid APIs, map providers or services without the owner's explicit approval.
   `planning.homeward.stopIds`, always last, kept in sync by `store.update`).
 - Route engine: `src/features/route/` (suggestions, metrics, optimiser), rail network + geometry in `src/features/rail/`.
 - Maps: MapLibre with OpenFreeMap (`src/components/map/`); country selection map is a separate SVG (`components/planner/europe-map.tsx`).
+  MapLibre sets an inline `opacity` on markers, so hide a marker with `visibility`, not an opacity class.
+- Discover (`/app/discover`): one explorer (`components/discover/explorer.tsx`: search, experience, travel time from an origin via
+  `getLeg`, price level, list/map) that the featured places, experience collections and country index feed. Destination data:
+  `scripts/destinations/catalog.tsv` → `build.mjs` → `compile.mjs`; every new destination also needs a Supabase migration
+  (latest: `20261211000001_more_destinations.sql`), an editorial line and, where it has a rail link, network edges.
+- Journeys: `src/features/journeys/journeys.ts` (intros only restate facts from the places' own data). Travel guide visuals and
+  checklist: `components/guide/` – derived from the guide copy, the pass catalogue and the network, never new facts.
 - Copy: `src/i18n/sv.ts` (source, typed) and `src/i18n/en.ts`.
 - Data builds (manual, never at runtime): `scripts/destinations/`, `scripts/rail/`, `scripts/geo/`, `scripts/photos/`.
 
